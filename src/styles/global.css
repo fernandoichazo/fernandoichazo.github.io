@@ -69,16 +69,18 @@
   }
 }
 
-/* Móviles (vertical, o en horizontal con poca altura): tipografía más compacta. */
+/* Móviles (vertical, o en horizontal con poca altura): escala fija y más compacta que la fluida.
+   Sigue las pautas de legibilidad móvil: cuerpo a 16px (base web recomendada, cercana a los 17pt
+   de iOS y en el rango de 14–16sp de Material) y nada por debajo de 14px en texto secundario. */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-height: 540px) {
   :root {
-    --step--1: 0.8125rem;
-    --step-0: 0.875rem;
-    --step-1: 1.125rem;
-    --step-2: 1.375rem;
+    --step--1: 0.875rem; /* 14px: texto secundario, metadatos */
+    --step-0: 1rem; /* 16px: cuerpo */
+    --step-1: 1.125rem; /* 18px */
+    --step-2: 1.375rem; /* 22px */
     --step-display: clamp(2.25rem, min(1rem + 5vw, var(--screen-h) * 0.09), 3rem);
-    --step-nav: 1.375rem;
-    --step-who: 0.8125rem;
+    --step-nav: 1.375rem; /* 22px en VT323, que se ve como ~16px de una fuente normal */
+    --step-who: 0.875rem; /* 14px */
   }
 }
 
