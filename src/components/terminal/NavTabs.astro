@@ -138,6 +138,13 @@ const t = traducir(idioma);
     border-right: 0;
   }
 
+  /* Móviles: sin guía V.A.T.S. (misma consulta que la tipografía móvil de global.css). */
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-height: 540px) {
+    .vats {
+      display: none;
+    }
+  }
+
   .echo {
     margin-top: clamp(0.5rem, var(--screen-h) * 0.015, 1rem);
     min-height: 1.5em;
