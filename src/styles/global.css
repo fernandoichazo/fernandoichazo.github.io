@@ -23,6 +23,8 @@
   --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
   --step-2: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
   --step-display: clamp(2.75rem, min(1.2rem + 5.6vw, var(--screen-h) * 0.11), 6rem);
+  --step-nav: clamp(1.625rem, 1.2rem + 1vw, 2rem); /* opciones de menú y comando de regreso */
+  --step-who: clamp(0.95rem, 0.55rem + 0.6vw, 1.25rem); /* línea de identidad del inicio */
 
   --gutter: clamp(1rem, 0.5rem + 1.5vw, 2.5rem);
   --glow: 0 0 6px var(--phosphor-glow);
@@ -64,6 +66,19 @@
     --bezel-rubber: 2px;
     --bezel-recess: 5px;
     --bezel-edge: 7px;
+  }
+}
+
+/* Móviles (vertical, o en horizontal con poca altura): tipografía más compacta. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-height: 540px) {
+  :root {
+    --step--1: 0.8125rem;
+    --step-0: 0.875rem;
+    --step-1: 1.125rem;
+    --step-2: 1.375rem;
+    --step-display: clamp(2.25rem, min(1rem + 5vw, var(--screen-h) * 0.09), 3rem);
+    --step-nav: 1.375rem;
+    --step-who: 0.8125rem;
   }
 }
 
