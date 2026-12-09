@@ -92,6 +92,14 @@ const rule = '='.repeat(240);
       display: none;
     }
   }
+
+  /* Móviles: el texto corrido va en minúsculas (global.css), pero el bloque de identidad no. */
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-height: 540px) {
+    .who {
+      text-transform: uppercase;
+      letter-spacing: var(--tracking);
+    }
+  }
 </style>
 
 <script>

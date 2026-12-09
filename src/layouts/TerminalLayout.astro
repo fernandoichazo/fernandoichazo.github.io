@@ -90,6 +90,7 @@ const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
             var target = event.target;
             if (target && target.closest && target.closest('input, textarea, select, [contenteditable]')) return;
             if (root.dataset.boot === 'run') return; // la intro del Pip-Boy usa ESC para saltarse
+            if (root.dataset.prefs === 'open') return; // ESC cierra el panel de ajustes (SystemStatus)
             // El botón está al final del body: si aún no se parseó, se vuelve igual al menú.
             var back = document.querySelector('[data-back]');
             if (!back && root.dataset.pagina === 'inicio') return;

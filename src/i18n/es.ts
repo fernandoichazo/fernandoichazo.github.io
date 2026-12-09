@@ -21,6 +21,7 @@ export const es: Diccionario = {
   },
   controles: {
     grupo: 'Preferencias de pantalla',
+    ajustes: 'Ajustes',
     crt: 'CRT',
     sonido: 'SONIDO',
   },

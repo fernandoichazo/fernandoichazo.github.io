@@ -25,6 +25,7 @@ export const en = {
   },
   controles: {
     grupo: 'Display preferences',
+    ajustes: 'Settings',
     crt: 'CRT',
     sonido: 'SOUND',
   },

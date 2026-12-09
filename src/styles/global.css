@@ -122,6 +122,20 @@ body {
   text-shadow: var(--glow);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Móviles: el texto corrido conserva sus minúsculas, con un tracking más ceñido (el amplio solo
+   ayuda a las mayúsculas). Títulos, menús y controles siguen en mayúsculas; las etiquetas de
+   interfaz ya están escritas así en los diccionarios de src/i18n/. Va después de body para ganarle. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) and (max-height: 540px) {
+  body {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  :where(h1, h2, h3, h4, h5, h6, nav, button, dt, .title, .name) {
+    text-transform: uppercase;
+    letter-spacing: var(--tracking);
+  }
+}
 ol,
 ul {
   list-style: none;
