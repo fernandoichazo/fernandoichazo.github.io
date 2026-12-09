@@ -1,0 +1,27 @@
+---
+// Escena de la intro en móviles: el Pip-Phone 3000 de pie, centrado, que sube a cuadro y se
+// enciende. Comparte con PipBoyScene las clases pb-* que anima PipBoyIntro; el dispositivo
+// ocupa el lienzo 0 0 864 1152 y el viewBox deja margen para la luz derramada.
+import PipPhoneDevice from '@components/pipboy/PipPhoneDevice.astro';
+---
+
+<svg class="pp-scene" xmlns="http://www.w3.org/2000/svg" viewBox="-160 -120 1184 1392" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="pp-spill" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1bff80" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#1bff80" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pp-shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Luz de la pantalla derramada sobre la escena -->
+  <ellipse class="pb-spill" cx="441" cy="629" rx="560" ry="660" fill="url(#pp-spill)"/>
+
+  <g class="pb-rig">
+    <ellipse cx="440" cy="1130" rx="340" ry="40" fill="url(#pp-shadow)"/>
+    <PipPhoneDevice />
+  </g>
+</svg>

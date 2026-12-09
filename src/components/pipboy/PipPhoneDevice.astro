@@ -1,0 +1,282 @@
+---
+// Pip-Phone 3000 vectorizado a partir de pib-boy-pocket.jpeg (lienzo 864×1152).
+// Versión de bolsillo del Pip-Boy para móviles: se incrusta como <svg> anidado en PipPhoneScene.
+// Comparte las clases de animación de PipBoyDevice que usa PipBoyIntro: pb-glass (cristal,
+// referencia del acercamiento), pb-glow (encendido), pb-beam (haz de fósforo) y pb-led (foco
+// verde y piloto). pb-switch es la palanca POWER, que hace el gesto de encendido.
+// Los ids de <defs> usan el prefijo pp- para no chocar con los de PipBoyDevice en la misma página.
+interface Props {
+  x?: number;
+  y?: number;
+  width?: number;
+}
+
+const { x = 0, y = 0, width = 864 } = Astro.props;
+const height = (width * 1152) / 864;
+
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const punto = (cx: number, cy: number, r: number, deg: number) =>
+  [cx + r * Math.cos(rad(deg)), cy + r * Math.sin(rad(deg))].map((n) => n.toFixed(1));
+
+// Escala de la perilla TUNE: arco por encima de la perilla, marcas cada 20°.
+const tune = { cx: 283, cy: 1040 };
+const marcasTune = Array.from({ length: 13 }, (_, i) => {
+  const deg = -210 + i * 20;
+  const largo = i % 3 === 0 ? 60 : 55;
+  const [x1, y1] = punto(tune.cx, tune.cy, 48, deg);
+  const [x2, y2] = punto(tune.cx, tune.cy, largo, deg);
+  return `M${x1} ${y1} L${x2} ${y2}`;
+}).join(' ');
+const [arcoX1, arcoY1] = punto(tune.cx, tune.cy, 48, -210);
+const [arcoX2, arcoY2] = punto(tune.cx, tune.cy, 48, 30);
+const moleteado = Array.from({ length: 28 }, (_, i) => {
+  const [x1, y1] = punto(tune.cx, tune.cy, 26, i * (360 / 28));
+  const [x2, y2] = punto(tune.cx, tune.cy, 32, i * (360 / 28));
+  return `M${x1} ${y1} L${x2} ${y2}`;
+}).join(' ');
+
+// Placa hexagonal del interruptor POWER.
+const power = { cx: 592, cy: 1025 };
+const hexagono = Array.from({ length: 6 }, (_, i) => punto(power.cx, power.cy, 31, i * 60 - 90).join(',')).join(' ');
+
+// Marcas del medidor.
+const medidor = { cx: 492, cy: 236 };
+const marcasMedidor = Array.from({ length: 9 }, (_, i) => {
+  const deg = -150 + i * 15;
+  const [x1, y1] = punto(medidor.cx, medidor.cy, 38, deg);
+  const [x2, y2] = punto(medidor.cx, medidor.cy, i % 2 === 0 ? 47 : 44, deg);
+  return `M${x1} ${y1} L${x2} ${y2}`;
+}).join(' ');
+const [zonaX1, zonaY1] = punto(medidor.cx, medidor.cy, 44, -50);
+const [zonaX2, zonaY2] = punto(medidor.cx, medidor.cy, 44, -30);
+
+const tornillos: [number, number][] = [
+  [205, 112], [265, 96], [545, 96], [182, 268], [682, 268],
+  [180, 992], [185, 1062], [684, 992], [678, 1062],
+];
+---
+
+<svg class="pp-device" x={x} y={y} width={width} height={height} viewBox="0 0 864 1152" overflow="visible" style="text-transform: none; letter-spacing: normal">
+  <defs>
+    <linearGradient id="pp-shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#77755a"/>
+      <stop offset="0.5" stop-color="#626049"/>
+      <stop offset="1" stop-color="#4e4c39"/>
+    </linearGradient>
+    <linearGradient id="pp-plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6c6a51"/>
+      <stop offset="0.5" stop-color="#605e47"/>
+      <stop offset="1" stop-color="#575541"/>
+    </linearGradient>
+    <linearGradient id="pp-bezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6e6c52"/>
+      <stop offset="1" stop-color="#4c4a38"/>
+    </linearGradient>
+    <linearGradient id="pp-brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2e0d2"/>
+      <stop offset="1" stop-color="#a9a698"/>
+    </linearGradient>
+    <linearGradient id="pp-knob-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a2a24"/>
+      <stop offset="0.45" stop-color="#5e5d52"/>
+      <stop offset="1" stop-color="#34342c"/>
+    </linearGradient>
+    <radialGradient id="pp-knob" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#6c6b60"/>
+      <stop offset="1" stop-color="#2a2a24"/>
+    </radialGradient>
+    <radialGradient id="pp-dial" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#f1ecd2"/>
+      <stop offset="1" stop-color="#cfc7a2"/>
+    </radialGradient>
+    <radialGradient id="pp-glass" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#1c3526"/>
+      <stop offset="0.55" stop-color="#11211a"/>
+      <stop offset="1" stop-color="#070e0a"/>
+    </radialGradient>
+    <radialGradient id="pp-glass-on" cx="0.5" cy="0.48" r="0.62">
+      <stop offset="0" stop-color="#1bff80" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#0f7740" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#020503" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pp-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1bff80" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1bff80"/>
+      <stop offset="1" stop-color="#1bff80" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pp-lamp-off" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1d4a2a"/>
+      <stop offset="0.45" stop-color="#3f8a52"/>
+      <stop offset="1" stop-color="#173d22"/>
+    </linearGradient>
+    <radialGradient id="pp-lamp-on" cx="0.5" cy="0.55" r="0.6">
+      <stop offset="0" stop-color="#e2ffd6"/>
+      <stop offset="0.35" stop-color="#7dff8f"/>
+      <stop offset="1" stop-color="#21b84f"/>
+    </radialGradient>
+    <radialGradient id="pp-lamp-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5dff7e" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1bff80" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pp-led" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffc06a"/>
+      <stop offset="0.6" stop-color="#f47d2b"/>
+      <stop offset="1" stop-color="#b8471c"/>
+    </radialGradient>
+    <radialGradient id="pp-led-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.4" stop-color="#f47d2b" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#f47d2b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pp-screw" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#bdbaa8"/>
+      <stop offset="1" stop-color="#7d7b6c"/>
+    </radialGradient>
+    <linearGradient id="pp-toggle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a69a6a"/>
+      <stop offset="1" stop-color="#6b6142"/>
+    </linearGradient>
+    <g id="pp-screw-g">
+      <circle r="13" fill="#2b2c20"/>
+      <circle r="10" fill="url(#pp-screw)"/>
+      <path d="M-6.5 -6.5 L6.5 6.5" stroke="#3e3f2d" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Perillas laterales izquierdas (detrás de la carcasa) -->
+  <rect x="104" y="180" width="44" height="96" rx="14" fill="url(#pp-knob-side)" stroke="#1d1d18" stroke-width="3"/>
+  <path d="M110 194 H142 M110 204 H142 M110 214 H142 M110 224 H142 M110 234 H142 M110 244 H142 M110 254 H142 M110 264 H142" stroke="#1d1d18" stroke-width="2.5"/>
+  <rect x="106" y="356" width="42" height="98" rx="18" fill="url(#pp-knob-side)" stroke="#1d1d18" stroke-width="3"/>
+  <path d="M118 366 Q114 405 118 444" fill="none" stroke="#8a897c" stroke-width="3" opacity="0.5"/>
+
+  <!-- Cable lateral derecho -->
+  <path d="M716 300 Q760 304 757 342 Q754 382 716 386" fill="none" stroke="#1d1d18" stroke-width="9" stroke-linecap="round"/>
+  <path d="M718 302 Q755 308 752 342" fill="none" stroke="#5e5d52" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Carcasa -->
+  <path d="M180 58 H558 Q588 58 588 88 V202 Q588 228 614 228 H692 Q722 228 722 258 V1072 Q722 1110 684 1110 H180 Q142 1110 142 1072 V96 Q142 58 180 58 Z" fill="url(#pp-shell)" stroke="#2b2c20" stroke-width="6"/>
+  <path d="M182 66 H556 Q580 66 580 90 M714 260 V1070" fill="none" stroke="#8f8c6c" stroke-width="3" opacity="0.6"/>
+  <!-- Placa interior en relieve -->
+  <path d="M190 76 H546 Q570 76 570 100 V214 Q570 246 602 246 H676 Q704 246 704 274 V1060 Q704 1092 672 1092 H190 Q160 1092 160 1060 V106 Q160 76 190 76 Z" fill="url(#pp-plate)" stroke="#3a3a2a" stroke-width="3"/>
+  <path d="M192 82 H544 M166 108 V1058" fill="none" stroke="#86836a" stroke-width="2" opacity="0.6"/>
+
+  <!-- Agarre estriado derecho -->
+  <rect x="690" y="404" width="54" height="188" rx="10" fill="url(#pp-shell)" stroke="#2b2c20" stroke-width="4"/>
+  <g>
+    <rect x="706" y="426" width="44" height="16" rx="5" fill="#3d3c2d"/>
+    <rect x="706" y="455" width="44" height="16" rx="5" fill="#3d3c2d"/>
+    <rect x="706" y="484" width="44" height="16" rx="5" fill="#3d3c2d"/>
+    <rect x="706" y="513" width="44" height="16" rx="5" fill="#3d3c2d"/>
+    <rect x="706" y="542" width="44" height="16" rx="5" fill="#3d3c2d"/>
+  </g>
+  <path d="M708 428 H748 M708 457 H748 M708 486 H748 M708 515 H748 M708 544 H748" stroke="#7d7a5e" stroke-width="2.5"/>
+
+  <!-- Ranura de tarjeta derecha -->
+  <rect x="702" y="664" width="38" height="164" rx="7" fill="#4c4b3a" stroke="#2b2c20" stroke-width="4"/>
+  <rect x="715" y="684" width="12" height="70" rx="3" fill="#16160f"/>
+  <rect x="713" y="768" width="16" height="42" rx="3" fill="#2f2f24"/>
+  <path d="M716 776 H726 M716 784 H726 M716 792 H726 M716 800 H726" stroke="#8f8b72" stroke-width="2"/>
+
+  <!-- Placa de identificación -->
+  <rect x="292" y="88" width="226" height="62" rx="6" fill="url(#pp-brass)" stroke="#55554a" stroke-width="3"/>
+  <rect x="297" y="93" width="216" height="52" rx="4" fill="none" stroke="#f4f2e6" stroke-width="1.5" opacity="0.7"/>
+  <g fill="#6d6b5e">
+    <circle cx="302" cy="98" r="3.5"/><circle cx="508" cy="98" r="3.5"/>
+    <circle cx="302" cy="140" r="3.5"/><circle cx="508" cy="140" r="3.5"/>
+  </g>
+  <g font-family="'Courier New', Courier, monospace" font-weight="700" fill="#2c2b24" text-anchor="middle">
+    <text x="405" y="116" font-size="20" textLength="178" lengthAdjust="spacingAndGlyphs">ROBCO INDUSTRIES</text>
+    <text x="405" y="139" font-size="18" textLength="150" lengthAdjust="spacingAndGlyphs">PIP-PHONE 3000</text>
+  </g>
+
+  <!-- Piloto naranja -->
+  <circle class="pb-led" cx="210" cy="215" r="26" fill="url(#pp-led-halo)"/>
+  <circle cx="210" cy="215" r="12" fill="#3a2f1f"/>
+  <circle cx="210" cy="215" r="9" fill="url(#pp-led)"/>
+  <circle cx="207" cy="212" r="3" fill="#ffe2b0" opacity="0.8"/>
+
+  <!-- Altavoz -->
+  <rect x="243" y="165" width="172" height="100" rx="12" fill="#56553f" stroke="#2e2f22" stroke-width="3"/>
+  <rect x="252" y="174" width="154" height="82" rx="8" fill="#4a4936"/>
+  <g fill="#23241a">
+    <rect x="261" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="278" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="295" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="312" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="329" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="346" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="363" y="184" width="9" height="62" rx="4.5"/>
+    <rect x="380" y="184" width="9" height="62" rx="4.5"/>
+  </g>
+  <path d="M254 176 H404" stroke="#6f6d55" stroke-width="2"/>
+
+  <!-- Medidor -->
+  <rect x="440" y="165" width="105" height="100" rx="10" fill="#3b3b2c" stroke="#2b2c20" stroke-width="3"/>
+  <g fill="#6d6b5a"><circle cx="451" cy="176" r="4"/><circle cx="534" cy="176" r="4"/><circle cx="451" cy="254" r="4"/><circle cx="534" cy="254" r="4"/></g>
+  <circle cx="492" cy="214" r="42" fill="#232419"/>
+  <path d="M456 236 A40 40 0 1 1 528 236 Z" fill="url(#pp-dial)"/>
+  <path d={marcasMedidor} stroke="#3a3a2c" stroke-width="2" stroke-linecap="round"/>
+  <path d={`M${zonaX1} ${zonaY1} A44 44 0 0 1 ${zonaX2} ${zonaY2}`} fill="none" stroke="#c0392b" stroke-width="5"/>
+  <text x="488" y="226" font-family="'Courier New', monospace" font-size="9" fill="#55543f" text-anchor="middle">VD</text>
+  <path d="M492 236 L470 196" stroke="#2a2a22" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M456 236 H528" stroke="#232419" stroke-width="4"/>
+  <circle cx="492" cy="236" r="5" fill="#2a2a22"/>
+
+  <!-- Foco verde con jaula -->
+  <circle class="pb-led" cx="655" cy="140" r="96" fill="url(#pp-lamp-halo)"/>
+  <path d="M614 202 V112 Q614 70 655 70 Q696 70 696 112 V202 Z" fill="url(#pp-lamp-off)"/>
+  <rect x="640" y="118" width="30" height="72" rx="13" fill="#2f7a44"/>
+  <g class="pb-led">
+    <path d="M614 202 V112 Q614 70 655 70 Q696 70 696 112 V202 Z" fill="url(#pp-lamp-on)" opacity="0.85"/>
+    <rect x="640" y="118" width="30" height="72" rx="13" fill="#f2ffe9"/>
+  </g>
+  <path d="M624 186 V116 Q624 88 640 80" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+  <g fill="none" stroke="#3e3f33" stroke-width="5" stroke-linecap="round">
+    <path d="M610 204 V110 Q610 64 655 64 Q700 64 700 110 V204"/>
+    <path d="M655 64 V204"/>
+    <path d="M632 70 Q624 90 624 112 V204 M678 70 Q686 90 686 112 V204"/>
+    <path d="M610 112 H700 M610 158 H700"/>
+  </g>
+  <circle cx="655" cy="58" r="8" fill="none" stroke="#3e3f33" stroke-width="5"/>
+  <path d="M604 196 H706 L712 212 H598 Z" fill="#2f2f24"/>
+  <rect x="594" y="210" width="122" height="28" rx="4" fill="#3a3a2c" stroke="#232419" stroke-width="3"/>
+  <path d="M598 214 H712" stroke="#5e5d4b" stroke-width="2"/>
+
+  <!-- Marco de la pantalla -->
+  <rect x="185" y="282" width="510" height="694" rx="38" fill="url(#pp-bezel)" stroke="#2b2c20" stroke-width="4"/>
+  <path d="M200 340 Q200 292 248 292 H632 Q684 292 684 340" fill="none" stroke="#8f8c6c" stroke-width="3" opacity="0.6"/>
+  <rect x="198" y="296" width="484" height="666" rx="32" fill="#3a3a2b"/>
+  <rect x="207" y="305" width="466" height="648" rx="30" fill="#1b1c15"/>
+  <path class="pb-glass" d="M262 318 Q441 310 620 318 Q662 320 664 362 Q670 629 664 896 Q662 938 620 940 Q441 948 262 940 Q220 938 218 896 Q212 629 218 362 Q220 320 262 318 Z" fill="url(#pp-glass)"/>
+  <path d="M250 336 Q380 326 520 330 Q330 352 268 470 Q236 530 234 600 Q226 420 250 336 Z" fill="#ffffff" opacity="0.05"/>
+  <path class="pb-glow" d="M262 318 Q441 310 620 318 Q662 320 664 362 Q670 629 664 896 Q662 938 620 940 Q441 948 262 940 Q220 938 218 896 Q212 629 218 362 Q220 320 262 318 Z" fill="url(#pp-glass-on)"/>
+  <rect class="pb-beam" x="218" y="622" width="446" height="12" fill="url(#pp-beam)"/>
+
+  <!-- Perilla TUNE -->
+  <path d={`M${arcoX1} ${arcoY1} A48 48 0 0 1 ${arcoX2} ${arcoY2}`} fill="none" stroke="#c9b98a" stroke-width="2"/>
+  <path d={marcasTune} stroke="#c9b98a" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx={tune.cx} cy={tune.cy} r="36" fill="#1d1d18"/>
+  <circle cx={tune.cx} cy={tune.cy} r="32" fill="url(#pp-knob)"/>
+  <path d={moleteado} stroke="#1d1d18" stroke-width="2"/>
+  <circle cx={tune.cx} cy={tune.cy} r="22" fill="url(#pp-knob)" stroke="#1d1d18" stroke-width="1.5"/>
+  <path d="M283 1012 V1030" stroke="#d8d0b0" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Rótulos -->
+  <g font-family="'Arial Narrow', 'Roboto Condensed', Arial, sans-serif" font-stretch="condensed" font-weight="700" fill="#d6c68c" text-anchor="middle">
+    <text x="348" y="1001" font-size="15" textLength="40" lengthAdjust="spacingAndGlyphs">TUNE</text>
+    <text x="433" y="1034" font-size="21" textLength="130" lengthAdjust="spacingAndGlyphs">PROPERTY OF</text>
+    <text x="433" y="1066" font-size="30" textLength="138" lengthAdjust="spacingAndGlyphs">VAULT-TEC</text>
+    <text x="592" y="1084" font-size="15" textLength="56" lengthAdjust="spacingAndGlyphs">POWER</text>
+  </g>
+
+  <!-- Interruptor POWER -->
+  <polygon points={hexagono} fill="url(#pp-toggle)" stroke="#3a3424" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx={power.cx} cy={power.cy} r="17" fill="#5c5338" stroke="#3a3424" stroke-width="2"/>
+  <circle cx={power.cx} cy={power.cy} r="11" fill="#8a7f55"/>
+  <g class="pb-switch">
+    <path d="M586 1025 L598 1025 L597 1050 Q592 1058 587 1050 Z" fill="#c4b98f" stroke="#4a4330" stroke-width="2"/>
+    <circle cx="592" cy="1055" r="6.5" fill="#d8cfa8" stroke="#4a4330" stroke-width="2"/>
+  </g>
+
+  <!-- Tornillos -->
+  {tornillos.map(([tx, ty]) => <use href="#pp-screw-g" transform={`translate(${tx} ${ty})`}/>)}
+</svg>

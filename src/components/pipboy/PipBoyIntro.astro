@@ -3,7 +3,10 @@
 // la pantalla se enciende y la cámara se acerca hasta que solo queda el marco.
 // Solo corre cuando TerminalLayout marca data-boot="run" (primera visita de la sesión,
 // sin reducción de movimiento). Se omite con clic, espacio, Enter o Esc.
+// En móviles (pantalla estrecha o táctil sin puntero fino) la escena es el Pip-Phone 3000 de pie:
+// sube, se acciona la palanca POWER, se enciende el foco y la cámara entra en la pantalla.
 import PipBoyScene from '@components/pipboy/PipBoyScene.astro';
+import PipPhoneScene from '@components/pipboy/PipPhoneScene.astro';
 import { idiomaDe, traducir } from '@i18n';
 
 const t = traducir(idiomaDe(Astro)).arranque;
@@ -12,6 +15,7 @@ const t = traducir(idiomaDe(Astro)).arranque;
 <div class="intro" aria-hidden="true">
   <div class="intro__camera">
     <PipBoyScene />
+    <PipPhoneScene />
   </div>
   <span class="intro__target"></span>
   <p class="intro__skip">{t.omitir}</p>
@@ -43,11 +47,15 @@ const t = traducir(idiomaDe(Astro)).arranque;
     inset: 0;
     transform-origin: 0 0;
   }
-  .intro__camera :global(.pb-scene) {
+  .intro__camera :global(.pb-scene),
+  .intro__camera :global(.pp-scene) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .intro__camera :global(.pp-scene) {
+    display: none;
   }
 
   /* Estados de partida de la escena (el timeline los lleva a reposo). */
@@ -59,6 +67,15 @@ const t = traducir(idiomaDe(Astro)).arranque;
   .intro :global(.pb-hand) {
     transform-box: view-box;
     transform-origin: 1290px 540px;
+  }
+  /* Pip-Phone: entra desde abajo con un leve giro; la palanca pivota sobre su placa. */
+  .intro :global(.pp-scene .pb-rig) {
+    transform-origin: 432px 576px;
+    transform: translate(0, 1150px) rotate(7deg);
+  }
+  .intro :global(.pb-switch) {
+    transform-box: view-box;
+    transform-origin: 592px 1025px;
   }
   .intro :global(.pb-led),
   .intro :global(.pb-beam),
@@ -88,15 +105,13 @@ const t = traducir(idiomaDe(Astro)).arranque;
     color: var(--phosphor-soft);
   }
 
-  /* Pantallas estrechas: el antebrazo sube en vertical, con la pantalla de pie. */
-  @media (max-width: 720px) {
+  /* Móviles: el Pip-Phone sustituye al antebrazo. Misma consulta que PHONE_QUERY del script. */
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
     .intro__camera :global(.pb-scene) {
-      inset: auto;
-      left: 50%;
-      top: 50%;
-      width: 100vh;
-      height: 100vw;
-      transform: translate(-50%, -50%) rotate(-90deg);
+      display: none;
+    }
+    .intro__camera :global(.pp-scene) {
+      display: block;
     }
   }
 
@@ -114,10 +129,17 @@ const t = traducir(idiomaDe(Astro)).arranque;
   const root = document.documentElement;
   const intro = document.querySelector<HTMLElement>('.intro');
 
+  // Debe coincidir con la media query que muestra .pp-scene en el CSS de arriba.
+  const PHONE_QUERY = '(max-width: 720px), (hover: none) and (pointer: coarse)';
+
   if (root.dataset.boot === 'run' && intro) {
+    const scene = intro.querySelector<SVGSVGElement>(
+      window.matchMedia(PHONE_QUERY).matches ? '.pp-scene' : '.pb-scene',
+    )!;
     const pick = <T extends Element>(selector: string) => intro.querySelector<T>(selector)!;
+    const inScene = <T extends Element>(selector: string) => scene.querySelector<T>(selector);
     const camera = pick<HTMLElement>('.intro__camera');
-    const glass = pick<SVGElement>('.pb-glass');
+    const glass = inScene<SVGElement>('.pb-glass')!;
     const target = pick<HTMLElement>('.intro__target');
     const running: Animation[] = [];
     const timers: number[] = [];
@@ -154,21 +176,38 @@ const t = traducir(idiomaDe(Astro)).arranque;
       }
     }
 
-    // 0–0.7s: el antebrazo sube y gira hasta quedar de frente.
-    play(pick('.pb-rig'), [{ transform: 'translate(0, 320px) rotate(-8deg)' }, { transform: 'none' }], {
+    // 0–0.7s: el dispositivo sube y gira hasta quedar de frente (punto de partida en el CSS).
+    const rig = inScene<SVGGElement>('.pb-rig')!;
+    play(rig, [{ transform: getComputedStyle(rig).transform }, { transform: 'none' }], {
       duration: 700,
       easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
     });
-    // 0.68–1.06s: giro seco de muñeca.
-    play(pick('.pb-hand'), [{ transform: 'none' }, { transform: 'rotate(-20deg)', offset: 0.45 }, { transform: 'none' }], {
-      duration: 380,
-      delay: 680,
-      easing: 'ease-in-out',
-    });
+    // 0.68–1.06s: gesto de encendido. Pip-Boy: giro seco de muñeca; Pip-Phone: palanca POWER.
+    const hand = inScene('.pb-hand');
+    if (hand) {
+      play(hand, [{ transform: 'none' }, { transform: 'rotate(-20deg)', offset: 0.45 }, { transform: 'none' }], {
+        duration: 380,
+        delay: 680,
+        easing: 'ease-in-out',
+      });
+    }
+    const toggle = inScene('.pb-switch');
+    if (toggle) {
+      play(toggle, [{ transform: 'none' }, { transform: 'scaleY(-1.08)', offset: 0.7 }, { transform: 'scaleY(-1)' }], {
+        duration: 180,
+        delay: 680,
+        easing: 'cubic-bezier(0.5, 0, 0.75, 0)',
+      });
+    }
     // 0.86s: LED; 0.9s: línea de fósforo; 1.1s: la pantalla se ilumina.
-    play(pick('.pb-led'), [{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 860 });
+    scene.querySelectorAll('.pb-led').forEach((led) =>
+      play(led, [{ opacity: 0 }, { opacity: 0.6, offset: 0.3 }, { opacity: 0.15, offset: 0.5 }, { opacity: 1 }], {
+        duration: 160,
+        delay: 860,
+      }),
+    );
     play(
-      pick('.pb-beam'),
+      inScene('.pb-beam')!,
       [
         { opacity: 0, transform: 'scaleX(0)' },
         { opacity: 1, transform: 'scaleX(1)', offset: 0.4 },
@@ -176,8 +215,8 @@ const t = traducir(idiomaDe(Astro)).arranque;
       ],
       { duration: 450, delay: 900, easing: 'ease-out' },
     );
-    play(pick('.pb-glow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 1100 });
-    play(pick('.pb-spill'), [{ opacity: 0.25 }, { opacity: 1 }], { duration: 400, delay: 900 });
+    play(inScene('.pb-glow')!, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 1100 });
+    play(inScene('.pb-spill')!, [{ opacity: 0.25 }, { opacity: 1 }], { duration: 400, delay: 900 });
     at(860, () => beep(660, 0.12));
 
     // 1.3–2.3s: la cámara se acerca hasta encajar la pantalla en la ventana del marco.
