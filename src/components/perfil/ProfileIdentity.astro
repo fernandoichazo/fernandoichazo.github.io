@@ -128,6 +128,12 @@ const t = traducir(idiomaDe(Astro));
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
     }
+    /* En móvil el retrato se centra y crece para protagonizar la ficha. */
+    .dossier :global(.portrait) {
+      justify-self: center;
+      width: min(72cqi, 18rem);
+      text-align: center;
+    }
     .handle {
       display: none;
     }
