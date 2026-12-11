@@ -1237,3 +1237,30 @@ body::after {
 
 /* Detalle visible según el proyecto abierto (data-project en <html>): las reglas, una por proyecto,
    las genera ProjectsContent.astro a partir de proyectos.json. */
+
+/* ---------- Certificaciones: lista a la izquierda, holograma de la puerta a la derecha ----------
+   Mismo reparto 60/40 que el perfil; en pantallas angostas solo queda la lista. */
+.vdoor { display: none; margin: 0; }
+@container screen (min-width: 46rem) {
+  .certs {
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    column-gap: clamp(1rem, 3 * var(--sw), 4rem); align-items: start;
+  }
+  .certs__list { min-width: 0; }
+  .vdoor { display: block; align-self: stretch; }
+}
+.vdoor__sticky {
+  position: sticky; top: calc(var(--bar-h) + 4.5rem);
+  height: min(calc(100cqh - var(--bar-h) - 7rem), 42rem); min-height: 18rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+}
+.vdoor__stage { position: relative; flex: 1 1 0; min-height: 0; align-self: stretch; }
+.vdoor__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+.vdoor__canvas.is-dragging { cursor: grabbing; }
+:root[data-crt='on'] .vdoor__canvas { filter: drop-shadow(0 0 3px var(--phos-glow)); }
+.vdoor__caption { display: grid; justify-items: center; gap: 0.25rem; white-space: nowrap; padding-top: 0.5rem; border-top: 1px solid var(--rule); width: min(100%, 15rem); }
+.vdoor__title { color: var(--ink-2); }
+.vdoor__state { color: var(--phos); }
+.vdoor.is-open .vdoor__state { color: var(--amber); }
+.vdoor__dot { animation: holo-blink 2.4s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .vdoor__dot { animation: none; } }

@@ -1,0 +1,36 @@
+---
+// Vault-Tec Holo-Lock: la puerta de engranaje de la bóveda en alambre de fósforo, a la derecha de
+// las certificaciones en pantallas anchas (src/scripts/puerta.js). Clic (o Enter/Espacio) la abre:
+// sale del marco y rueda a un lado; arrastrando con el botón presionado se gira.
+import type { Diccionario } from '@i18n';
+
+interface Props {
+  textos: Diccionario['certificaciones']['puerta'];
+}
+
+const { textos } = Astro.props;
+---
+
+<figure
+  class="vdoor"
+  data-cerrada={textos.cerrada}
+  data-abierta={textos.abierta}
+  data-abrir={textos.abrir}
+  data-cerrar={textos.cerrar}
+>
+  <div class="vdoor__sticky">
+    <div class="vdoor__stage">
+      <canvas class="vdoor__canvas" tabindex="0" role="button" aria-pressed="false" aria-label={textos.abrir}
+      ></canvas>
+    </div>
+    <figcaption class="vdoor__caption data">
+      <span class="vdoor__title">{textos.titulo}</span><span class="vdoor__state"
+        ><span class="vdoor__dot" aria-hidden="true">●</span> <span class="vdoor__text">{textos.cerrada}</span></span
+      >
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import '../../scripts/puerta.js';
+</script>

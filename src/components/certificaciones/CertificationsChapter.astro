@@ -1,7 +1,8 @@
 ---
 // Certificaciones: una lista por categoría (técnicas, competencias, cursos e idiomas), las destacadas
-// primero y después la más reciente.
+// primero y después la más reciente. A la derecha, en pantallas anchas, el holograma de la puerta.
 import Chapter from '@components/robco/Chapter.astro';
+import VaultDoor from '@components/certificaciones/VaultDoor.astro';
 import { directives } from '@data/site';
 import type { CredencialDetalle } from '@interfaces/certificaciones';
 import { CredencialService } from '@services/certificaciones';
@@ -34,6 +35,8 @@ function detalle(credencial: CredencialDetalle): { texto: string; ejemplo: boole
   titulo={t.inicio.directivas.certificaciones.titulo}
   nota={t.certificaciones.nota}
 >
+  <div class="certs">
+    <div class="certs__list">
   {
     grupos.map((grupo) => (
       <>
@@ -65,5 +68,8 @@ function detalle(credencial: CredencialDetalle): { texto: string; ejemplo: boole
       </>
     ))
   }
+    </div>
+    <VaultDoor textos={t.certificaciones.puerta} />
+  </div>
   <p class="chapter__back"><a href={rutaDe(idioma, 'inicio')} class="link" data-home>{t.ui.volverMenu}</a></p>
 </Chapter>

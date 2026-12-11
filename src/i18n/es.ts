@@ -140,6 +140,13 @@ export const es: Diccionario = {
     },
     enCurso: (progreso) => `en curso · ${progreso} %`,
     horas: (horas) => `${horas} h`,
+    puerta: {
+      titulo: 'Vault-Tec Holo-Lock',
+      cerrada: 'Puerta sellada',
+      abierta: 'Puerta abierta',
+      abrir: 'Abrir la puerta de la bóveda',
+      cerrar: 'Cerrar la puerta de la bóveda',
+    },
   },
   acerca: {
     nota: 'Lo que no cabe en un CV.',

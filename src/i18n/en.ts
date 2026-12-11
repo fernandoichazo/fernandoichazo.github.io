@@ -143,6 +143,13 @@ export const en = {
     } satisfies Record<CategoriaCredencial, string>,
     enCurso: (progreso: number) => `in progress · ${progreso}%`,
     horas: (horas: number) => `${horas} h`,
+    puerta: {
+      titulo: 'Vault-Tec Holo-Lock',
+      cerrada: 'Door sealed',
+      abierta: 'Door open',
+      abrir: 'Open the vault door',
+      cerrar: 'Close the vault door',
+    },
   },
   acerca: {
     nota: "What doesn't fit on a CV.",
