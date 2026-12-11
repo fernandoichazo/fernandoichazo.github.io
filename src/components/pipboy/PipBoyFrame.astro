@@ -1,47 +1,92 @@
 ---
-// Marco del Pip-Boy 3000 alrededor de la pantalla, tras el acercamiento de la intro: la cámara
-// queda tan cerca que solo asoma un filo del bisel y de la carcasa, y el tubo ocupa casi toda
-// la ventana. Los colores siguen al dispositivo vectorizado (PipBoyDevice).
+// Marco permanente: el dispositivo completo queda alrededor de la pantalla. En escritorio es el
+// antebrazo con el Pip-Boy 3000 (PipBoyScene); en móviles en vertical, el Pip-Phone 3000 sostenido
+// por la mano (PipPhoneScene). Cada escena se coloca con las variables de global.css para que su
+// cristal caiga justo en la ventana --win-*, donde CRTScreen pinta el contenido por encima.
+// La intro (PipBoyIntro) anima esta misma escena y termina exactamente en este encuadre.
 // Todo es decorativo y no intercepta el puntero.
+import PipBoyScene from '@components/pipboy/PipBoyScene.astro';
+import PipPhoneScene from '@components/pipboy/PipPhoneScene.astro';
 ---
 
-<div class="frame" aria-hidden="true">
-  <div class="frame__shade"></div>
-  <div class="frame__bezel"></div>
+<div class="stage" aria-hidden="true">
+  <div class="stage__camera">
+    <PipBoyScene />
+    <PipPhoneScene />
+  </div>
 </div>
 
 <style>
-  .frame > * {
+  .stage {
     position: fixed;
-    z-index: 30;
-    pointer-events: none;
-  }
-
-  /* Bisel: goma, hueco oscuro y canto claro que siguen el radio del tubo; el último pinta la carcasa. */
-  .frame__bezel {
-    inset: var(--win-top) var(--win-right) var(--win-bottom) var(--win-left);
-    border-radius: var(--tube-radius);
-    view-transition-name: pipos-bezel; /* fijo sobre el tubo durante el cambio de pantalla */
-    box-shadow:
-      inset 0 0 18px 6px rgb(0 0 0 / 0.65),
-      0 0 0 var(--bezel-rubber) var(--casing-rubber),
-      0 0 0 var(--bezel-recess) var(--casing-recess),
-      0 0 0 var(--bezel-edge) var(--casing-edge),
-      0 0 0 100vmax var(--casing);
-  }
-
-  /* Luz rasante y desgaste de la carcasa, con un hueco alrededor del bisel. */
-  .frame__shade {
     inset: 0;
-    z-index: 31;
-    view-transition-name: pipos-shade;
-    padding: calc(var(--win-top) - var(--bezel-edge)) calc(var(--win-right) - var(--bezel-edge))
-      calc(var(--win-bottom) - var(--bezel-edge)) calc(var(--win-left) - var(--bezel-edge));
-    background:
-      linear-gradient(180deg, rgb(255 250 210 / 0.16) 0, transparent 30%, transparent 70%, rgb(0 0 0 / 0.35) 100%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) content-box;
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) content-box;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 50% 45%, #07110b 0%, var(--void) 70%);
+    view-transition-name: pipos-stage; /* fijo detrás del tubo durante el cambio de pantalla */
+  }
+
+  .stage__camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+
+  /* Cada escena se escala con --k (px por unidad de su viewBox) y se desplaza para que la
+     esquina del cristal quede en (--win-left, --win-top). */
+  .stage :global(.pb-scene),
+  .stage :global(.pp-scene) {
+    position: absolute;
+    overflow: visible;
+  }
+  /* Pip-Boy 3000: viewBox 0 0 1600 1000, cristal desde (606, 278.4). */
+  .stage :global(.pb-scene) {
+    left: calc(var(--win-left) - 606 * var(--k));
+    top: calc(var(--win-top) - 278.4 * var(--k));
+    width: calc(1600 * var(--k));
+    height: calc(1000 * var(--k));
+  }
+  /* Pip-Phone 3000: viewBox -160 -120 1184 1392, cristal desde (218, 318). */
+  .stage :global(.pp-scene) {
+    display: none;
+    left: calc(var(--win-left) - (218 + 160) * var(--k));
+    top: calc(var(--win-top) - (318 + 120) * var(--k));
+    width: calc(1184 * var(--k));
+    height: calc(1392 * var(--k));
+  }
+
+  /* Estado de reposo del dispositivo encendido. Los puntos de giro los usa la intro. */
+  .stage :global(.pb-beam) {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .stage :global(.pb-rig) {
+    transform-box: view-box;
+    transform-origin: 800px 500px;
+  }
+  .stage :global(.pb-hand) {
+    transform-box: view-box;
+    transform-origin: 1290px 540px;
+  }
+  .stage :global(.pp-scene .pb-rig) {
+    transform-origin: 432px 576px;
+  }
+  /* Palanca POWER del Pip-Phone: queda accionada. */
+  .stage :global(.pb-switch) {
+    transform-box: view-box;
+    transform-origin: 592px 1025px;
+    transform: scaleY(-1);
+  }
+
+  /* Misma consulta que --glass-* en global.css y PHONE_QUERY en PipBoyIntro. */
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) and (orientation: portrait) {
+    .stage :global(.pb-scene) {
+      display: none;
+    }
+    .stage :global(.pp-scene) {
+      display: block;
+    }
   }
 </style>

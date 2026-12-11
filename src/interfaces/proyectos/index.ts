@@ -6,3 +6,4 @@ export type {
   EstadoProyecto,
   ResumenProyectos,
 } from './Proyecto';
+export type { Diagrama, DiagramasProyecto, ElementoDiagrama } from './Diagrama';

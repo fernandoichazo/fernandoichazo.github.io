@@ -1,0 +1,67 @@
+---
+// Ficha de un proyecto en el listado: fila ancha (destacados) o tarjeta de la rejilla (archivo).
+// Toda la ficha abre el detalle sin recargar (src/scripts/proyectos.js).
+import StatusMark from '@components/robco/StatusMark.astro';
+import type { ProyectoDetalle } from '@interfaces/proyectos';
+import { fechaRobco } from '@lib/fechas';
+import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  proyecto: ProyectoDetalle;
+  idioma: Idioma;
+  variante: 'wide' | 'grid';
+}
+
+const { proyecto, idioma, variante } = Astro.props;
+const t = traducir(idioma).robco.proyectos;
+const titulo = `pc-${idioma}-${proyecto.id}`;
+---
+
+<article class={`pcard pcard--${variante}`} aria-labelledby={titulo}>
+  {
+    variante === 'wide' && (
+      <>
+        <span class="reg reg--tl" aria-hidden="true" />
+        <span class="reg reg--tr" aria-hidden="true" />
+        <span class="reg reg--bl" aria-hidden="true" />
+        <span class="reg reg--br" aria-hidden="true" />
+      </>
+    )
+  }
+  <p class="pcard__meta data">
+    <StatusMark estado={proyecto.estado} idioma={idioma} /><span>{fechaRobco(proyecto.fecha, idioma)}</span><span
+      class="dim">{proyecto.nombreCategoria}</span
+    >
+  </p>
+  {
+    variante === 'wide' ? (
+      <div class="pcard__text">
+        <h4 class="pcard__title" id={titulo}>
+          {proyecto.nombre}
+        </h4>
+        <p class="pcard__sub">{proyecto.tagline}</p>
+      </div>
+    ) : (
+      <>
+        <h4 class="pcard__title" id={titulo}>
+          {proyecto.nombre}
+        </h4>
+        <p class="pcard__sub">{proyecto.tagline}</p>
+      </>
+    )
+  }
+  <ul class="badges pcard__badges" role="list" aria-label={t.tecnologias}>
+    {proyecto.stack.map((tecnologia) => <li class="badge">{tecnologia}</li>)}
+    {proyecto.arquitecturas.map((arquitectura) => <li class="badge badge--arch">{arquitectura}</li>)}
+  </ul>
+  <a
+    class="pcard__more"
+    href={rutaDe(idioma, paginaProyecto(proyecto.id))}
+    data-open={proyecto.id}
+    aria-describedby={titulo}
+    ><span>{t.verMas}</span><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
+      ><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"
+      ></path></svg
+    ></a
+  >
+</article>

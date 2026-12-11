@@ -1,0 +1,68 @@
+---
+// Barra del cristal: marca, regreso al menú, apartado actual y engranaje con los ajustes
+// (idioma, CRT y sonido). Los textos van en los dos idiomas: CSS muestra el activo.
+// El comportamiento vive en ShellScript.astro.
+import { IDIOMAS, rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco.ui;
+const inicio = rutaDe(idioma, 'inicio');
+const textos = IDIOMAS.map((l) => [l, traducir(l).robco.ui] as const);
+---
+
+<header class="bar">
+  <a class="bar__brand" href={inicio} data-home><b>RobCo</b>&nbsp;<span class="long">· FIC-26</span></a>
+  <a class="bar__back" href={inicio} data-home
+    ><span aria-hidden="true">‹</span>&nbsp;{textos.map(([l, ui]) => <span data-l={l}>{ui.menu}</span>)}
+    <span class="bar__esc" aria-hidden="true">[Esc]</span></a
+  >
+  <p class="bar__here data" data-here aria-live="polite"></p>
+  <div class="bar__tools">
+    <button
+      type="button"
+      class="gear"
+      data-gear
+      aria-expanded="false"
+      aria-controls="ajustes"
+      aria-label={t.ajustes}
+      ><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"
+        ><path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M10.3 1.5h3.4l.5 2.9c.7.2 1.3.5 1.9.9l2.4-1.7 2.4 2.4-1.7 2.4c.4.6.7 1.2.9 1.9l2.9.5v3.4l-2.9.5c-.2.7-.5 1.3-.9 1.9l1.7 2.4-2.4 2.4-2.4-1.7c-.6.4-1.2.7-1.9.9l-.5 2.9h-3.4l-.5-2.9c-.7-.2-1.3-.5-1.9-.9l-2.4 1.7-2.4-2.4 1.7-2.4c-.4-.6-.7-1.2-.9-1.9l-2.9-.5v-3.4l2.9-.5c.2-.7.5-1.3.9-1.9L3.1 6l2.4-2.4 2.4 1.7c.6-.4 1.2-.7 1.9-.9zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"
+        ></path></svg
+      ></button
+    >
+    <div class="prefs" id="ajustes" data-prefs hidden>
+      <p class="prefs__title data">{textos.map(([l, ui]) => <span data-l={l}>{ui.ajustes}</span>)}</p>
+      <div class="prefs__row">
+        <span class="data dim">{textos.map(([l, ui]) => <span data-l={l}>{ui.idioma}</span>)}</span>
+        <div class="seg" role="group" aria-label="Idioma / Language">
+          {
+            IDIOMAS.map((l) => (
+              <button type="button" data-set-lang={l} aria-pressed={String(l === idioma)} lang={l}>
+                {l.toUpperCase()}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="prefs__row">
+        <span class="data dim">CRT</span>
+        <button type="button" class="toggle" data-crt-toggle aria-pressed="true"
+          ><span data-crt-state>{t.si}</span></button
+        >
+      </div>
+      <div class="prefs__row">
+        <span class="data dim">{textos.map(([l, ui]) => <span data-l={l}>{ui.sonido}</span>)}</span>
+        <button type="button" class="toggle" data-sound-toggle aria-pressed="false"
+          ><span data-sound-state>{t.no}</span></button
+        >
+      </div>
+    </div>
+  </div>
+</header>

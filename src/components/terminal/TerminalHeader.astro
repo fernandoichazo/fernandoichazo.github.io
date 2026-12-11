@@ -60,8 +60,8 @@ const words = (text: string) => text.split(' ');
     white-space: normal;
   }
 
-  /* Pantalla de Pip-Boy: cabecera corta y sin log, para que el menú quepa. */
-  @media (max-width: 640px) {
+  /* Cristal estrecho (Pip-Phone): cabecera corta y sin log, para que el menú quepa. */
+  @container screen (max-width: 40rem) {
     .os-long,
     .log {
       display: none;
@@ -71,8 +71,8 @@ const words = (text: string) => text.split(' ');
     }
   }
 
-  /* Pantallas bajas: el log de arranque cede su sitio al menú. */
-  @media (min-width: 641px) and (max-height: 820px) {
+  /* Cristal bajo: el log de arranque cede su sitio al menú. */
+  @container screen (max-height: 50rem) {
     .log {
       display: none;
     }

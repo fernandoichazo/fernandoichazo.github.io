@@ -1,0 +1,21 @@
+---
+// Estado de un proyecto: círculo lleno (en producción), medio (en desarrollo) o vacío (archivado).
+import type { EstadoProyecto } from '@interfaces/proyectos';
+import { traducir, type Idioma } from '@i18n';
+
+interface Props {
+  estado: EstadoProyecto;
+  idioma: Idioma;
+}
+
+const { estado, idioma } = Astro.props;
+const etiqueta = traducir(idioma).robco.estados[estado];
+---
+
+<span class={`state state--${estado}`}
+  ><svg class="mark" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"
+    >{estado === 'online' && <circle cx="7" cy="7" r="5" fill="currentColor" />}{
+      estado !== 'online' && <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    }{estado === 'desarrollo' && <path d="M7 2a5 5 0 0 1 0 10z" fill="currentColor" />}</svg
+  > {etiqueta}</span
+>

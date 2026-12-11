@@ -1,0 +1,183 @@
+---
+// Detalle de un proyecto: cabecera con datos, del problema al resultado, arquitectura con sus
+// diagramas (en pestañas si hay varios), cómo se usa y anterior/siguiente.
+// Se muestra cuando data-project en <html> es su id (src/styles/robco.css).
+import StatusMark from '@components/robco/StatusMark.astro';
+import SchemaDiagram from '@components/proyectos/SchemaDiagram.astro';
+import type { ProyectoDetalle } from '@interfaces/proyectos';
+import { ProyectoService } from '@services/proyectos';
+import { fechaRobco } from '@lib/fechas';
+import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  proyecto: ProyectoDetalle;
+  anterior: ProyectoDetalle;
+  siguiente: ProyectoDetalle;
+  idioma: Idioma;
+}
+
+const { proyecto, anterior, siguiente, idioma } = Astro.props;
+const t = traducir(idioma).robco;
+const p = t.proyectos;
+const base = `pd-${idioma}-${proyecto.id}`;
+const diagramas = await ProyectoService.getDiagramas(idioma, proyecto.id);
+const conPestanas = diagramas.length > 1;
+const pasos = [
+  ['problema', p.problema, proyecto.problema],
+  ['solucion', p.solucion, proyecto.solucion],
+  ['resultado', p.resultado, proyecto.resultado],
+].filter((paso): paso is [string, string, string] => paso[2] !== null);
+const flecha = 'M0 8h36M30 2l7 6-7 6';
+---
+
+<section
+  class="chapter pd"
+  id={`${base}-top`}
+  aria-labelledby={`${base}-h`}
+  data-project={proyecto.id}
+>
+  <div class="chapter__body">
+    <p class="pd-back">
+      <a class="link" href={rutaDe(idioma, 'proyectos')} data-list
+        ><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
+          ><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"
+          ></path></svg
+        > {p.todosLosProyectos}</a
+      >
+    </p>
+    <header class="pd-head">
+      <div class="pd-head__main">
+        <h2 class="h2 pd-title" id={`${base}-h`}>{proyecto.nombre}</h2>
+        <p class="case__tagline">{proyecto.tagline}</p>
+        <p class="pd-desc">{proyecto.descripcion}</p>
+      </div>
+      <dl class="pd-facts">
+        <div>
+          <dt class="data dim">{p.estado}</dt><dd class="data"><StatusMark estado={proyecto.estado} idioma={idioma} /></dd>
+        </div>
+        <div><dt class="data dim">{p.inicio}</dt><dd class="data">{fechaRobco(proyecto.fecha, idioma)}</dd></div>
+        <div><dt class="data dim">{p.categoria}</dt><dd class="data pd-up">{proyecto.nombreCategoria}</dd></div>
+        <div><dt class="data dim">{p.rol}</dt><dd class="data">{proyecto.rol}</dd></div>
+      </dl>
+    </header>
+    <nav class="ptabs" aria-label={p.secciones}>
+      <ol class="ptabs__list" role="list">
+        <li><a class="ptabs__link" href={`#${base}-caso`} data-ptab aria-current="true">{p.caso}</a></li>
+        <li><a class="ptabs__link" href={`#${base}-arq`} data-ptab>{p.arquitectura}</a></li>
+        {proyecto.uso && <li><a class="ptabs__link" href={`#${base}-uso`} data-ptab>{p.uso}</a></li>}
+      </ol>
+    </nav>
+    <section class="pd-band psec" id={`${base}-caso`} aria-labelledby={`${base}-caso-h`}>
+      <h3 class="h3" id={`${base}-caso-h`}>{p.caso}</h3>
+      <ol class="pd-flow" role="list">
+        {
+          pasos.map(([clave, etiqueta, texto], i) => (
+            <>
+              {i > 0 && (
+                <li class="pd-flow__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 40 16" width="40" height="16">
+                    <path d={flecha} fill="none" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </li>
+              )}
+              <li class={`pd-step pd-step--${clave}`}>
+                <p class="pd-step__label data">{etiqueta}</p>
+                <p class="pd-step__text">
+                  {texto}
+                  {clave === 'resultado' && (
+                    <>
+                      {' '}
+                      <span class="sample">{t.ui.datoEjemplo}</span>
+                    </>
+                  )}
+                </p>
+              </li>
+            </>
+          ))
+        }
+      </ol>
+    </section>
+    <section class="pd-band psec" id={`${base}-arq`} aria-labelledby={`${base}-arq-h`}>
+      <h3 class="h3" id={`${base}-arq-h`}>{p.arquitectura}</h3>
+      <div class="pd-arch">
+        <div class="pd-arch__side">
+          {
+            proyecto.arquitecturas.length > 0 && (
+              <div class="pd-group">
+                <p class="data dim">{p.patrones}</p>
+                <ul class="badges badges--lg" role="list">
+                  {proyecto.arquitecturas.map((a) => (
+                    <li class="badge badge--arch">{a}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+          <div class="pd-group">
+            <p class="data dim">{p.tecnologias}</p>
+            <ul class="badges badges--lg" role="list">
+              {proyecto.stack.map((tecnologia) => <li class="badge">{tecnologia}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="pd-arch__main" data-diagrams>
+          {
+            conPestanas && (
+              <div class="dtabs" role="tablist" aria-label={p.diagramas} data-dtabs hidden>
+                {diagramas.map((diagrama, n) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="dtab"
+                    id={`${base}-t${n}`}
+                    aria-controls={`${base}-d${n}`}
+                    aria-selected={String(n === 0)}
+                    tabindex={n === 0 ? 0 : -1}
+                  >
+                    <span class="dtab__n">{n + 1}</span>
+                    {diagrama.titulo}
+                  </button>
+                ))}
+              </div>
+            )
+          }
+          {
+            diagramas.map((diagrama, n) => (
+              <SchemaDiagram
+                diagrama={diagrama}
+                numero={n + 1}
+                id={`${base}-d${n}`}
+                pestana={conPestanas ? `${base}-t${n}` : undefined}
+                marcador={`s-arrow-${idioma}-${proyecto.id}-${n}`}
+                idioma={idioma}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+    <div class="pd-end">
+      {
+        proyecto.uso && (
+          <section class="pd-band psec" id={`${base}-uso`} aria-labelledby={`${base}-uso-h`}>
+            <h3 class="h3" id={`${base}-uso-h`}>
+              {p.uso}
+            </h3>
+            <p class="pd-use">{proyecto.uso}</p>
+          </section>
+        )
+      }
+      <nav class="pd-pager" aria-label={p.navegacion}>
+        <a class="pd-pager__link" href={rutaDe(idioma, paginaProyecto(anterior.id))} data-open={anterior.id}
+          ><span class="data dim">{p.anterior}</span><span class="pd-pager__name">{anterior.nombre}</span></a
+        >
+        <a
+          class="pd-pager__link pd-pager__link--next"
+          href={rutaDe(idioma, paginaProyecto(siguiente.id))}
+          data-open={siguiente.id}
+          ><span class="data dim">{p.siguiente}</span><span class="pd-pager__name">{siguiente.nombre}</span></a
+        >
+      </nav>
+    </div>
+  </div>
+</section>

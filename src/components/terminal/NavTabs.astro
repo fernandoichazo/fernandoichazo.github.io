@@ -168,14 +168,52 @@ const t = traducir(idioma);
     }
   }
 
-  @media (max-width: 640px) {
+  /* Columna estrecha (junto al monitor o en el Pip-Phone): el archivo se oculta y la fila queda
+     en una línea; el eco de abajo lo sigue mostrando al pasar el cursor o enfocar. */
+  @container (max-width: 38rem) {
     .row {
-      grid-template-columns: 3rem 1fr;
-      row-gap: 0;
-      padding-block: 0.6rem;
+      grid-template-columns: 4rem 1fr;
     }
     .file {
-      grid-column: 2;
+      display: none;
+    }
+  }
+  @container (max-width: 26rem) {
+    .row {
+      grid-template-columns: 2.75rem 1fr;
+      gap: 0.5rem;
+      padding-inline: 0.625rem;
+    }
+  }
+
+  /* Pantallas táctiles: sin cursor que haga eco, y la indicación de teclado o cursor no aplica. */
+  @media (hover: none) {
+    .echo {
+      display: none;
+    }
+  }
+  @container screen (max-width: 30rem) {
+    .prompt {
+      display: none;
+    }
+    .list {
+      margin-top: 0;
+    }
+  }
+
+  /* Cristal bajo: menos aire para que las cuatro opciones quepan sin desplazar. */
+  @container screen (max-height: 40rem) {
+    .nav {
+      margin-top: 0.75rem;
+    }
+    .row {
+      padding-block: 0.125rem;
+    }
+    .row {
+      min-height: 40px;
+    }
+    .echo {
+      display: none;
     }
   }
 </style>

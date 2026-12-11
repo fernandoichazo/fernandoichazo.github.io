@@ -1,0 +1,30 @@
+---
+// Pantalla de proyectos en un idioma: el listado y el detalle de cada proyecto. Cuál se ve lo
+// decide data-project en <html>; abrir una ficha no recarga la página (src/scripts/proyectos.js).
+import ProjectListChapter from '@components/proyectos/ProjectListChapter.astro';
+import ProjectDossier from '@components/proyectos/ProjectDossier.astro';
+import { ProyectoService } from '@services/proyectos';
+import type { Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+// Mismo orden que el listado (destacados y luego el resto); anterior/siguiente dan la vuelta.
+const proyectos = await ProyectoService.getAll(idioma);
+// Detalle visible según el proyecto abierto (data-project en <html>).
+const visibles = proyectos
+  .map((p) => `:root[data-project='${p.id}'] .page > .pd[data-project='${p.id}']`)
+  .join(',\n');
+const vecino = (i: number) => proyectos[(i + proyectos.length) % proyectos.length];
+---
+
+<ProjectListChapter idioma={idioma} />
+{proyectos.map((proyecto, i) => <ProjectDossier proyecto={proyecto} anterior={vecino(i - 1)} siguiente={vecino(i + 1)} idioma={idioma} />)}
+
+<style is:inline set:html={`${visibles} { display: grid; }`}></style>
+
+<script>
+  import '../../scripts/proyectos.js';
+</script>

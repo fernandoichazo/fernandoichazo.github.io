@@ -81,7 +81,8 @@ const rule = '='.repeat(240);
     visibility: hidden;
   }
 
-  @media (max-width: 640px) {
+  /* Cristal estrecho (Pip-Phone): identidad en tres líneas. */
+  @container screen (max-width: 40rem) {
     .who {
       flex-direction: column;
     }
@@ -90,6 +91,33 @@ const rule = '='.repeat(240);
     }
     .sep {
       display: none;
+    }
+  }
+
+  /* Cristal bajo: reglas y márgenes más ceñidos para que el menú quepa sin desplazar. */
+  @container screen (max-height: 40rem) {
+    .hero {
+      margin-top: 0.5rem;
+    }
+    .rule {
+      font-size: 1rem;
+    }
+    .welcome {
+      margin-block: 0.25rem 0.125rem;
+    }
+    .who {
+      line-height: 1.4;
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  /* Cristal muy bajo (móvil en horizontal): sin reglas, el menú tiene prioridad. */
+  @container screen (max-height: 25rem) {
+    .rule {
+      display: none;
+    }
+    .hero {
+      margin-top: 0.25rem;
     }
   }
 

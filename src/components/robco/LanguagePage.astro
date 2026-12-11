@@ -1,0 +1,15 @@
+---
+// Contenido de una pantalla en un idioma. Cada página lleva uno por idioma y CSS muestra el activo
+// (data-lang en <html>), así el cambio de idioma de los ajustes es inmediato.
+import type { Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+---
+
+<div class="page" data-l={idioma} lang={idioma}>
+  <slot />
+</div>

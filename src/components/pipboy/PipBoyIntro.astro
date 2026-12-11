@@ -1,23 +1,19 @@
 ---
-// Intro (~2.4s): el antebrazo con el Pip-Boy sube, la muñeca hace el gesto de encendido,
-// la pantalla se enciende y la cámara se acerca hasta que solo queda el marco.
-// Solo corre cuando TerminalLayout marca data-boot="run" (primera visita de la sesión,
-// sin reducción de movimiento). Se omite con clic, espacio, Enter o Esc.
-// En móviles (pantalla estrecha o táctil sin puntero fino) la escena es el Pip-Phone 3000 de pie:
-// sube, se acciona la palanca POWER, se enciende el foco y la cámara entra en la pantalla.
-import PipBoyScene from '@components/pipboy/PipBoyScene.astro';
-import PipPhoneScene from '@components/pipboy/PipPhoneScene.astro';
+// Intro (~2.3s) sobre la escena del marco (PipBoyFrame): el antebrazo con el Pip-Boy sube, la
+// muñeca hace el gesto de encendido, la pantalla se enciende y la cámara se acerca hasta el
+// encuadre permanente del marco, donde se enciende el terminal. No hay corte: el último cuadro
+// de la intro es el marco tal como queda.
+// Solo corre cuando TerminalLayout marca data-boot="run" (primera visita de la sesión, sin
+// reducción de movimiento). Se omite con clic, espacio, Enter o Esc.
+// En móviles en vertical la escena es el Pip-Phone 3000 de pie: sube, se acciona la palanca
+// POWER, se enciende el foco y la cámara entra en la pantalla.
+// Estados en <html>: data-intro="play" mientras corre y "done" al terminar u omitirse.
 import { idiomaDe, traducir } from '@i18n';
 
 const t = traducir(idiomaDe(Astro)).arranque;
 ---
 
 <div class="intro" aria-hidden="true">
-  <div class="intro__camera">
-    <PipBoyScene />
-    <PipPhoneScene />
-  </div>
-  <span class="intro__target"></span>
   <p class="intro__skip">{t.omitir}</p>
 </div>
 
@@ -26,75 +22,14 @@ const t = traducir(idiomaDe(Astro)).arranque;
     display: none;
   }
 
-  :global(:root[data-boot='run']) .intro {
+  /* Capa transparente que recoge el clic para omitir. */
+  :global(:root[data-boot='run']:not([data-intro='done'])) .intro {
     position: fixed;
     inset: 0;
     z-index: 40;
     display: block;
-    overflow: hidden;
-    background: var(--void);
     cursor: pointer;
-    /* Salida de seguridad si el script no llega a ejecutarse. */
     animation: intro-failsafe 0s linear 4s forwards;
-  }
-  :global(:root[data-boot='run']) .intro.is-done,
-  :global(:root[data-boot='skip']) .intro {
-    display: none;
-  }
-
-  .intro__camera {
-    position: absolute;
-    inset: 0;
-    transform-origin: 0 0;
-  }
-  .intro__camera :global(.pb-scene),
-  .intro__camera :global(.pp-scene) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .intro__camera :global(.pp-scene) {
-    display: none;
-  }
-
-  /* Estados de partida de la escena (el timeline los lleva a reposo). */
-  .intro :global(.pb-rig) {
-    transform-box: view-box;
-    transform-origin: 800px 500px;
-    transform: translate(0, 320px) rotate(-8deg);
-  }
-  .intro :global(.pb-hand) {
-    transform-box: view-box;
-    transform-origin: 1290px 540px;
-  }
-  /* Pip-Phone: entra desde abajo con un leve giro; la palanca pivota sobre su placa. */
-  .intro :global(.pp-scene .pb-rig) {
-    transform-origin: 432px 576px;
-    transform: translate(0, 1150px) rotate(7deg);
-  }
-  .intro :global(.pb-switch) {
-    transform-box: view-box;
-    transform-origin: 592px 1025px;
-  }
-  .intro :global(.pb-led),
-  .intro :global(.pb-beam),
-  .intro :global(.pb-glow) {
-    opacity: 0;
-  }
-  .intro :global(.pb-beam) {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .intro :global(.pb-spill) {
-    opacity: 0.25;
-  }
-
-  /* Ventana final del marco: el acercamiento encaja la pantalla aquí. */
-  .intro__target {
-    position: fixed;
-    inset: var(--win-top) var(--win-right) var(--win-bottom) var(--win-left);
-    pointer-events: none;
   }
 
   .intro__skip {
@@ -105,20 +40,50 @@ const t = traducir(idiomaDe(Astro)).arranque;
     color: var(--phosphor-soft);
   }
 
-  /* Móviles: el Pip-Phone sustituye al antebrazo. Misma consulta que PHONE_QUERY del script. */
-  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
-    .intro__camera :global(.pb-scene) {
-      display: none;
-    }
-    .intro__camera :global(.pp-scene) {
-      display: block;
-    }
+  /* ── Puntos de partida de la escena (el timeline los lleva al reposo del marco) ──
+     Si el script no llegara a ejecutarse, a los 4s todo salta al estado final. */
+  :global(:root[data-boot='run']:not([data-intro])) :global(.stage__camera) {
+    visibility: hidden; /* hasta que el script coloca la cámara en el plano general */
+    animation: intro-failsafe-show 0s linear 4s forwards;
+  }
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(.crt) {
+    opacity: 0; /* el terminal se enciende al final del acercamiento */
+    animation: intro-failsafe-show 0s linear 4s forwards;
+  }
+  :global(.crt) {
+    transition: opacity 260ms ease-out;
+  }
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(.pb-rig) {
+    transform: translate(0, 320px) rotate(-8deg);
+    animation: intro-failsafe-show 0s linear 4s forwards;
+  }
+  /* Pip-Phone: entra desde abajo con un leve giro, con la palanca aún sin accionar. */
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(.pp-scene .pb-rig) {
+    transform: translate(0, 1150px) rotate(7deg);
+  }
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(.pb-switch) {
+    transform: none;
+  }
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(:is(.pb-led, .pb-glow)) {
+    opacity: 0;
+    animation: intro-failsafe-show 0s linear 4s forwards;
+  }
+  :global(:root[data-boot='run']:not([data-intro='done'])) :global(.pb-spill) {
+    opacity: 0.25;
+    animation: intro-failsafe-show 0s linear 4s forwards;
   }
 
   @keyframes intro-failsafe {
     to {
       visibility: hidden;
       pointer-events: none;
+    }
+  }
+  @keyframes intro-failsafe-show {
+    to {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
     }
   }
 </style>
@@ -128,19 +93,16 @@ const t = traducir(idiomaDe(Astro)).arranque;
 
   const root = document.documentElement;
   const intro = document.querySelector<HTMLElement>('.intro');
+  const camera = document.querySelector<HTMLElement>('.stage__camera');
 
-  // Debe coincidir con la media query que muestra .pp-scene en el CSS de arriba.
-  const PHONE_QUERY = '(max-width: 720px), (hover: none) and (pointer: coarse)';
+  // Debe coincidir con la consulta que muestra .pp-scene en PipBoyFrame y --glass-* en global.css.
+  const PHONE_QUERY = '(max-width: 720px), (hover: none) and (pointer: coarse) and (orientation: portrait)';
 
-  if (root.dataset.boot === 'run' && intro) {
-    const scene = intro.querySelector<SVGSVGElement>(
+  if (root.dataset.boot === 'run' && intro && camera) {
+    const scene = camera.querySelector<SVGSVGElement>(
       window.matchMedia(PHONE_QUERY).matches ? '.pp-scene' : '.pb-scene',
     )!;
-    const pick = <T extends Element>(selector: string) => intro.querySelector<T>(selector)!;
     const inScene = <T extends Element>(selector: string) => scene.querySelector<T>(selector);
-    const camera = pick<HTMLElement>('.intro__camera');
-    const glass = inScene<SVGElement>('.pb-glass')!;
-    const target = pick<HTMLElement>('.intro__target');
     const running: Animation[] = [];
     const timers: number[] = [];
     let finished = false;
@@ -151,14 +113,15 @@ const t = traducir(idiomaDe(Astro)).arranque;
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
 
     // Final natural: data-boot sigue en "run" para que el terminal termine de imprimirse.
-    // Omitir: data-boot pasa a "skip" y todo aparece de inmediato.
+    // Omitir: data-boot pasa a "skip" y todo aparece de inmediato. En ambos casos el estado de
+    // reposo del CSS coincide con el último cuadro, así que cancelar las animaciones no salta.
     const finish = (skipped: boolean) => {
       if (finished) return;
       finished = true;
       timers.forEach(clearTimeout);
-      running.forEach((animation) => animation.cancel());
-      intro.classList.add('is-done');
+      root.dataset.intro = 'done';
       if (skipped) root.dataset.boot = 'skip';
+      running.forEach((animation) => animation.cancel());
       try {
         sessionStorage.setItem('pipos:booted', '1');
       } catch {
@@ -175,6 +138,19 @@ const t = traducir(idiomaDe(Astro)).arranque;
         finish(true);
       }
     }
+
+    // Plano general: la escena completa cabe en la ventana. El encuadre del marco es la
+    // transformación identidad de la cámara, así que el acercamiento termina en "none".
+    const box = scene.getBoundingClientRect();
+    const scale = Math.min(window.innerWidth / box.width, window.innerHeight / box.height);
+    const x = (window.innerWidth - box.width * scale) / 2 - box.left * scale;
+    const y = (window.innerHeight - box.height * scale) / 2 - box.top * scale;
+    // 1.3–2.3s: la cámara se acerca hasta el encuadre del marco.
+    play(camera, [{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: 'none' }], {
+      duration: 1000,
+      delay: 1300,
+      easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+    });
 
     // 0–0.7s: el dispositivo sube y gira hasta quedar de frente (punto de partida en el CSS).
     const rig = inScene<SVGGElement>('.pb-rig')!;
@@ -219,21 +195,9 @@ const t = traducir(idiomaDe(Astro)).arranque;
     play(inScene('.pb-spill')!, [{ opacity: 0.25 }, { opacity: 1 }], { duration: 400, delay: 900 });
     at(860, () => beep(660, 0.12));
 
-    // 1.3–2.3s: la cámara se acerca hasta encajar la pantalla en la ventana del marco.
-    at(1300, () => {
-      const from = glass.getBoundingClientRect();
-      const to = target.getBoundingClientRect();
-      const scale = Math.max(to.width / from.width, to.height / from.height);
-      const x = to.left + to.width / 2 - (from.left + from.width / 2) * scale;
-      const y = to.top + to.height / 2 - (from.top + from.height / 2) * scale;
-      play(camera, [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${scale})` }], {
-        duration: 1000,
-        easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-      });
-    });
-    // 2.15–2.4s: fundido al marco fijo.
-    play(intro, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 2150 });
-    at(2400, () => finish(false));
+    root.dataset.intro = 'play';
+    // 2.3s: el acercamiento termina en el marco y el terminal se enciende en el cristal.
+    at(2300, () => finish(false));
 
     intro.addEventListener('click', () => finish(true));
     window.addEventListener('keydown', onKey, true);

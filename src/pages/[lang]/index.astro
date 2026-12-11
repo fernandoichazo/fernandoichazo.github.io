@@ -1,24 +1,19 @@
 ---
-import TerminalLayout from '@layouts/TerminalLayout.astro';
-import TerminalHeader from '@components/terminal/TerminalHeader.astro';
-import HeroIntro from '@components/hero/HeroIntro.astro';
-import NavTabs from '@components/terminal/NavTabs.astro';
-import { PersonalService } from '@services/perfil';
-import { idiomaDe, rutasPorIdioma, traducir } from '@i18n';
+// Portada: bienvenida y menú de las cuatro directivas, con la intro del Pip-Boy la primera vez.
+import RobcoLayout from '@layouts/RobcoLayout.astro';
+import LanguagePage from '@components/robco/LanguagePage.astro';
+import HomeMenu from '@components/inicio/HomeMenu.astro';
+import { IDIOMAS, rutasPorIdioma } from '@i18n';
 
 export const getStaticPaths = rutasPorIdioma;
-
-const idioma = idiomaDe(Astro);
-const personal = await PersonalService.getPersonal(idioma);
 ---
 
-<TerminalLayout
-  title={`${personal.nombreCompleto} · ${personal.titular}`}
-  description={traducir(idioma).meta.inicioDescripcion(personal.nombreCompleto, personal.titular)}
-  pagina="inicio"
-  boot
->
-  <TerminalHeader />
-  <HeroIntro personal={personal} />
-  <NavTabs />
-</TerminalLayout>
+<RobcoLayout pagina="inicio" vista="home" meta="inicio">
+  {
+    IDIOMAS.map((idioma) => (
+      <LanguagePage idioma={idioma}>
+        <HomeMenu idioma={idioma} />
+      </LanguagePage>
+    ))
+  }
+</RobcoLayout>

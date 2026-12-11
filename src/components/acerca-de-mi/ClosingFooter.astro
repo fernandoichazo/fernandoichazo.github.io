@@ -1,0 +1,40 @@
+---
+// Cierre de "Acerca de mí": la pregunta final, LinkedIn o los proyectos, y el colofón.
+import ChapterIcon from '@components/robco/ChapterIcon.astro';
+import { directives } from '@data/site';
+import { BiografiaService } from '@services/acerca-de-mi';
+import { PersonalService } from '@services/perfil';
+import { rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco;
+const biografia = await BiografiaService.getBiografia(idioma);
+const personal = await PersonalService.getPersonal(idioma);
+const key = directives.find((d) => d.id === 'acerca-de-mi')!.key;
+const proyectos = directives.find((d) => d.id === 'proyectos')!;
+const lugar = `${personal.ubicacion.ciudad}, ${personal.ubicacion.pais}`;
+---
+
+<footer class="close" aria-labelledby={`close-${idioma}`} data-key={key}>
+  <div class="margin"></div>
+  <div class="close__body">
+    <h2 id={`close-${idioma}`} class="close__q">{biografia.cierre}</h2>
+    <div class="cover__actions">
+      <a class="btn btn--primary" href={personal.contacto.linkedin} target="_blank" rel="noopener"
+        >{t.cierre.linkedin}
+        <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
+          ><path d="M5 11 11 5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"
+          ></path></svg
+        ><span class="sr">{t.ui.nuevaPestana}</span></a
+      >
+      <a class="btn btn--ghost" href={rutaDe(idioma, 'proyectos')} data-jump={proyectos.key}
+        ><span class="key"><ChapterIcon id="proyectos" class="key__ico" /></span> {t.cierre.verProyectos}</a
+      >
+    </div>
+    <p class="colophon data dim">{t.cierre.colofon(personal.nombreCompleto, lugar, new Date().getFullYear())}</p>
+  </div>
+</footer>

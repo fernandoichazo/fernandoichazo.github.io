@@ -1,0 +1,60 @@
+---
+// Bloque inferior del inicio: menú de directivas y, en el espacio que queda libre, el monitor
+// GeoScope. Ocupa todo el alto que sobra en la pantalla hasta la barra de estado.
+// - Pantalla ancha (cristal del Pip-Boy 3000): dos columnas, como el Pip-Boy muestra la lista a
+//   la izquierda y la imagen del objeto a la derecha.
+// - Pantalla estrecha (Pip-Phone): el monitor va debajo del menú solo si queda hueco suficiente.
+import NavTabs from '@components/terminal/NavTabs.astro';
+import GeoScope from '@components/hero/GeoScope.astro';
+---
+
+<div class="deck" data-deck>
+  <NavTabs />
+  <div class="deck__scope reveal" style="--i:7">
+    <GeoScope />
+  </div>
+</div>
+
+<style>
+  /* La columna principal del inicio crece hasta la barra de estado para repartir el hueco. */
+  :global(main:has(> [data-deck])) {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deck {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Hueco con tamaño propio: GeoScope se ajusta a él y se oculta si no alcanza. */
+  .deck__scope {
+    min-height: 0;
+    container: scope / size;
+    padding-block: 0.25rem 0.5rem;
+  }
+  .deck__scope > :global(*) {
+    height: 100%;
+  }
+  /* .deck delante: debe ganarle al display propio de GeoScope. */
+  @container scope (max-height: 3.5rem) {
+    .deck .deck__scope > :global(*) {
+      display: none;
+    }
+  }
+
+  @container screen (min-width: 40rem) {
+    .deck {
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.62fr);
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: clamp(1.5rem, 3 * var(--sw), 3rem);
+    }
+    .deck__scope {
+      min-height: 11rem;
+      padding-block: clamp(1rem, var(--screen-h) * 0.03, 3rem) 0.75rem;
+    }
+  }
+</style>

@@ -18,54 +18,73 @@
   --font-text: 'Share Tech Mono', ui-monospace, monospace;
   --tracking: 0.08em;
 
-  --step--1: clamp(0.875rem, 0.82rem + 0.2vw, 1rem);
-  --step-0: clamp(1rem, 0.94rem + 0.3vw, 1.25rem);
-  --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
-  --step-2: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
-  --step-display: clamp(2.75rem, min(1.2rem + 5.6vw, var(--screen-h) * 0.11), 6rem);
-  --step-nav: clamp(1.625rem, 1.2rem + 1vw, 2rem); /* opciones de menú y comando de regreso */
-  --step-who: clamp(0.95rem, 0.55rem + 0.6vw, 1.25rem); /* línea de identidad del inicio */
+  /* La tipografía escala con el ancho de la pantalla del Pip-Boy (--sw = 1% del cristal),
+     no con el del navegador: el dispositivo ocupa parte del viewport. */
+  --step--1: clamp(0.875rem, 0.82rem + 0.2 * var(--sw), 1rem);
+  --step-0: clamp(1rem, 0.94rem + 0.3 * var(--sw), 1.25rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.6 * var(--sw), 1.625rem);
+  --step-2: clamp(1.625rem, 1.3rem + 1.2 * var(--sw), 2rem);
+  --step-display: clamp(2.5rem, min(0.6rem + 5.2 * var(--sw), var(--screen-h) * 0.1), 5.5rem);
+  --step-nav: clamp(1.5rem, 1.1rem + 1 * var(--sw), 2rem); /* opciones de menú y comando de regreso */
+  --step-who: clamp(0.9rem, 0.5rem + 0.6 * var(--sw), 1.2rem); /* línea de identidad del inicio */
 
-  --gutter: clamp(1rem, 0.5rem + 1.5vw, 2.5rem);
+  --gutter: clamp(1rem, 0.4rem + 2.2 * var(--sw), 2.5rem);
   --glow: 0 0 6px var(--phosphor-glow);
   --glow-strong: 0 0 16px var(--phosphor-glow), 0 0 2px var(--phosphor);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --boot-duration: 2.3s; /* intro del Pip-Boy hasta que el terminal empieza a imprimir */
 
-  /* Carcasa del Pip-Boy 3000 (misma paleta que el dispositivo vectorizado). */
-  --casing: #615f42;
-  --casing-rubber: #141510;
-  --casing-recess: #3e3f2d;
-  --casing-edge: #8a8461;
+  /* ── Pantalla dentro del dispositivo ──────────────────────────
+     El Pip-Boy completo queda como marco (PipBoyFrame) y la pantalla del sitio es su cristal.
+     --k es el tamaño en px de una unidad de la escena SVG: el cristal (rectángulo entre las
+     esquinas de .pb-glass, en unidades de la escena) se escala al mayor tamaño que cabe en el
+     viewport dejando los márgenes --stage-*, y se centra. CRTScreen, PipBoyFrame y PipBoyIntro
+     leen las variables --win-* que salen de aquí.
+     Pip-Boy 3000 (PipBoyScene): cristal de 426.4 × 345.6 con origen en (606, 278.4). */
+  --glass-w: 426.4;
+  --glass-h: 345.6;
+  --stage-side: clamp(16px, 4vw, 96px);
+  --stage-top: clamp(16px, 5dvh, 64px);
+  --stage-bottom: clamp(24px, 9dvh, 120px);
+  --tube-corner: 30; /* radio de las esquinas del cristal, en unidades de la escena */
 
-  /* Ventana de la pantalla dentro del marco: la comparten CRTScreen, PipBoyFrame y PipBoyIntro.
-     El marco es apenas un filo para que la pantalla ocupe casi todo el viewport. */
-  --win-top: 18px;
-  --win-right: 18px;
-  --win-bottom: 18px;
-  --win-left: 18px;
-  --tube-radius: 26px;
-  --bezel-rubber: 3px;
-  --bezel-recess: 9px;
-  --bezel-edge: 12px;
-  --screen-h: calc(100dvh - var(--win-top) - var(--win-bottom));
+  --k: min(
+    (100vw - 2 * var(--stage-side)) / var(--glass-w),
+    (100dvh - var(--stage-top) - var(--stage-bottom)) / var(--glass-h)
+  );
+  --win-w: calc(var(--k) * var(--glass-w));
+  --win-h: calc(var(--k) * var(--glass-h));
+  --win-left: calc((100vw - var(--win-w)) / 2);
+  --win-right: var(--win-left);
+  --win-top: calc(var(--stage-top) + (100dvh - var(--stage-top) - var(--stage-bottom) - var(--win-h)) / 2);
+  --win-bottom: calc(100dvh - var(--win-top) - var(--win-h));
+  --tube-radius: calc(var(--k) * var(--tube-corner));
+  --screen-h: var(--win-h);
+  --sw: calc(var(--win-w) / 100);
 
   color-scheme: dark;
   accent-color: var(--phosphor);
 }
 
-/* Pantallas estrechas: el filo se adelgaza todavía más. */
-@media (max-width: 720px) {
+/* Móviles en vertical (y ventanas estrechas): el marco es el Pip-Phone 3000 de pie (PipPhoneScene),
+   cristal de 446 × 622 con origen en (218, 318). Misma consulta que PHONE_QUERY de PipBoyIntro. */
+/* Pantallas muy bajas (móvil en horizontal): el marco se reduce al mínimo. */
+@media (max-height: 540px) {
   :root {
-    --win-top: 10px;
-    --win-right: 10px;
-    --win-bottom: 10px;
-    --win-left: 10px;
-    --tube-radius: 16px;
-    --bezel-rubber: 2px;
-    --bezel-recess: 5px;
-    --bezel-edge: 7px;
+    --stage-top: 6px;
+    --stage-bottom: 6px;
+  }
+}
+
+@media (max-width: 720px), (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  :root {
+    --glass-w: 446;
+    --glass-h: 622;
+    --stage-side: clamp(12px, 9vw - 22px, 96px);
+    --stage-top: clamp(16px, 7dvh - 20px, 96px);
+    --stage-bottom: clamp(16px, 7dvh - 20px, 96px);
+    --tube-corner: 40;
   }
 }
 
@@ -78,7 +97,7 @@
     --step-0: 0.9375rem; /* 15px: cuerpo */
     --step-1: 1.0625rem; /* 17px */
     --step-2: 1.25rem; /* 20px */
-    --step-display: clamp(2rem, min(0.875rem + 4.5vw, var(--screen-h) * 0.08), 2.75rem);
+    --step-display: clamp(1.75rem, min(0.5rem + 5.5 * var(--sw), var(--screen-h) * 0.08), 2.75rem);
     --step-nav: 1.25rem; /* 20px en VT323, que se ve como ~15px de una fuente normal */
     --step-who: 0.8125rem; /* 13px */
   }

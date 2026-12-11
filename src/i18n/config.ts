@@ -14,7 +14,7 @@ export const NOMBRES_NATIVOS: Record<Idioma, string> = {
 };
 
 /** Clave de localStorage con la elección manual del visitante; gana sobre el idioma del navegador. */
-export const CLAVE_IDIOMA = 'pipos:lang';
+export const CLAVE_IDIOMA = 'fic:lang';
 
 export function esIdioma(valor: unknown): valor is Idioma {
   return typeof valor === 'string' && (IDIOMAS as readonly string[]).includes(valor);

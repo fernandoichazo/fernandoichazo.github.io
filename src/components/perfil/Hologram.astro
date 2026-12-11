@@ -1,0 +1,24 @@
+---
+// RobCo Holo-Link: el operador en alambre de fósforo, proyectado a la derecha del perfil en
+// pantallas anchas (src/scripts/holograma.js). Se arrastra para girarlo.
+interface Props {
+  estado: string;
+}
+
+const { estado } = Astro.props;
+---
+
+<figure class="holo" aria-hidden="true">
+  <div class="holo__sticky">
+    <div class="holo__stage"><canvas class="holo__canvas"></canvas></div>
+    <figcaption class="holo__caption data">
+      <span class="holo__title">RobCo Holo-Link</span><span class="holo__state"
+        ><span class="holo__dot">●</span> {estado}</span
+      >
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import '../../scripts/holograma.js';
+</script>

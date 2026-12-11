@@ -1,0 +1,44 @@
+---
+// Apartado (perfil, proyectos, certificaciones, acerca de mí): icono, título y nota; el cuerpo va en el slot.
+// data-key decide qué apartado se ve según data-view en <html> (src/styles/robco.css).
+import ChapterIcon from '@components/robco/ChapterIcon.astro';
+import { directives, type DirectivaId } from '@data/site';
+
+interface Props {
+  directiva: DirectivaId;
+  /** id del <section> (el slug del apartado en ese idioma). */
+  id: string;
+  titulo: string;
+  nota: string;
+  /** Sin columna de margen (listado de proyectos). */
+  sinMargen?: boolean;
+  class?: string;
+}
+
+const { directiva, id, titulo, nota, sinMargen = false, class: clase } = Astro.props;
+const key = directives.find((item) => item.id === directiva)!.key;
+---
+
+<section class:list={['chapter', clase]} id={id} aria-labelledby={`h-${id}`} data-key={key}>
+  <header class="chapter__head">
+    {
+      !sinMargen && (
+        <div class="margin">
+          <span class="chapter__num" aria-hidden="true">
+            <ChapterIcon id={directiva} class="chapter__ico" />
+          </span>
+        </div>
+      )
+    }
+    <div class="chapter__titles">
+      <h2 id={`h-${id}`} class="h2">
+        <span class="h2__key"><ChapterIcon id={directiva} class="h2__ico" /></span>{titulo}
+      </h2>
+      <p class="chapter__note">{nota}</p>
+      <slot name="titulos" />
+    </div>
+  </header>
+  <div class="chapter__body">
+    <slot />
+  </div>
+</section>

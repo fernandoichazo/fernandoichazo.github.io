@@ -1,0 +1,69 @@
+---
+// Certificaciones: una lista por categoría (técnicas, competencias, cursos e idiomas), las destacadas
+// primero y después la más reciente.
+import Chapter from '@components/robco/Chapter.astro';
+import { directives } from '@data/site';
+import type { CredencialDetalle } from '@interfaces/certificaciones';
+import { CredencialService } from '@services/certificaciones';
+import { fechaRobco } from '@lib/fechas';
+import { rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco;
+const slug = directives.find((d) => d.id === 'certificaciones')!.slugs[idioma];
+const grupos = await CredencialService.getAgrupadas(idioma);
+
+/** Lo que se muestra a la derecha: avance si sigue en curso, resultado o duración. */
+function detalle(credencial: CredencialDetalle): { texto: string; ejemplo: boolean } {
+  if (credencial.progreso !== null && credencial.progreso < 100) {
+    return { texto: t.certificaciones.enCurso(credencial.progreso), ejemplo: false };
+  }
+  if (credencial.resultado) return { texto: credencial.resultado, ejemplo: true };
+  if (credencial.horas !== null) return { texto: t.certificaciones.horas(credencial.horas), ejemplo: false };
+  return { texto: '', ejemplo: false };
+}
+---
+
+<Chapter
+  directiva="certificaciones"
+  id={slug}
+  titulo={t.inicio.directivas.certificaciones.titulo}
+  nota={t.certificaciones.nota}
+>
+  {
+    grupos.map((grupo) => (
+      <>
+        <h3 class="h3">{t.certificaciones.grupos[grupo.categoria]}</h3>
+        <ul class="creds" role="list">
+          {grupo.credenciales.map((credencial) => {
+            const { texto, ejemplo } = detalle(credencial);
+            return (
+              <li class:list={['cred', { 'is-star': credencial.destacado }]}>
+                <p class="cred__when data">{fechaRobco(credencial.emision, idioma)}</p>
+                <div class="cred__what">
+                  <h4 class="h4">{credencial.titulo}</h4>
+                  <p class="dim">{credencial.emisor}</p>
+                </div>
+                <p class="cred__detail data">
+                  {texto}
+                  {ejemplo && (
+                    <>
+                      {' '}
+                      <span class="sample">{t.ui.datoEjemplo}</span>
+                    </>
+                  )}
+                </p>
+                <p class="cred__link" />
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    ))
+  }
+  <p class="chapter__back"><a href={rutaDe(idioma, 'inicio')} class="link" data-home>{t.ui.volverMenu}</a></p>
+</Chapter>

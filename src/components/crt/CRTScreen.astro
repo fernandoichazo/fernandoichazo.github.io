@@ -1,7 +1,7 @@
 ---
 // Cristal del tubo: superficie abombada, viñeta, scanlines y flicker.
-// Ocupa la ventana que deja libre el marco del Pip-Boy (tokens --win-*); el contenido
-// se desplaza bajo el marco fijo, que recorta las esquinas del tubo.
+// Ocupa el cristal del dispositivo que dibuja PipBoyFrame detrás (tokens --win-*); el contenido
+// se desplaza dentro del tubo, que recorta sus propias esquinas.
 ---
 
 <div class="crt">
@@ -18,16 +18,20 @@
   /* La página no se desplaza: la pantalla es el contenedor de scroll, dentro del cristal. */
   .crt {
     position: relative;
+    z-index: 1; /* por encima del dispositivo (PipBoyFrame) */
     height: 100dvh;
     overflow: hidden;
     padding: var(--win-top) var(--win-right) var(--win-bottom) var(--win-left);
-    background: var(--casing);
+    pointer-events: none; /* el margen alrededor del cristal deja ver el dispositivo */
     /* Lo que cambia al navegar es el tubo; el marco queda fijo (src/styles/transitions.css). */
     view-transition-name: pipos-screen;
   }
 
   .crt__content {
     position: relative;
+    pointer-events: auto;
+    container: screen / size; /* las pantallas se adaptan al tamaño del cristal */
+    width: var(--win-w);
     height: var(--screen-h);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -60,6 +64,9 @@
   /* Elipse con la forma del tubo: oscurece las esquinas, no el borde de la columna. */
   .crt__vignette {
     background: radial-gradient(ellipse farthest-corner, transparent 78%, rgb(0 0 0 / 0.7) 100%);
+    box-shadow:
+      inset 0 0 18px 6px rgb(0 0 0 / 0.65),
+      0 0 0 2px rgb(0 0 0 / 0.55);
   }
 
   .crt__scanlines {

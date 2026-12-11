@@ -15,15 +15,12 @@
 /* La carcasa no debe parpadear: el documento y el marco se intercambian sin fundido. */
 ::view-transition-old(root),
 ::view-transition-new(root),
-::view-transition-old(pipos-bezel),
-::view-transition-new(pipos-bezel),
-::view-transition-old(pipos-shade),
-::view-transition-new(pipos-shade) {
+::view-transition-old(pipos-stage),
+::view-transition-new(pipos-stage) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-group(pipos-bezel),
-::view-transition-group(pipos-shade) {
+::view-transition-group(pipos-stage) {
   animation: none;
 }
 

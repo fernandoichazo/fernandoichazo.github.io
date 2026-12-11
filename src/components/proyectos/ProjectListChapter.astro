@@ -1,0 +1,92 @@
+---
+// Listado de proyectos: resumen, casos destacados en filas anchas y el archivo en rejilla con
+// filtros por categoría (se activan con JS; sin él se ven todos).
+import Chapter from '@components/robco/Chapter.astro';
+import ProjectFile from '@components/proyectos/ProjectFile.astro';
+import { directives } from '@data/site';
+import { ProyectoService } from '@services/proyectos';
+import { fechaRobco } from '@lib/fechas';
+import { rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco;
+const slug = directives.find((d) => d.id === 'proyectos')!.slugs[idioma];
+const resumen = await ProyectoService.getResumen(idioma);
+const destacados = await ProyectoService.getDestacados(idioma);
+const archivo = await ProyectoService.getArchivo(idioma);
+const categorias = await ProyectoService.getCategorias(idioma, archivo);
+---
+
+<Chapter
+  class="plist"
+  directiva="proyectos"
+  id={slug}
+  titulo={t.inicio.directivas.proyectos.titulo}
+  nota={t.proyectos.nota}
+  sinMargen
+>
+  <p class="pl-summary data" slot="titulos">
+    <span>{t.proyectos.total(resumen.total)}</span><span class="sep" aria-hidden="true">//</span><span
+      >{t.proyectos.online(resumen.online)}</span
+    >{
+      resumen.ultimaActualizacion && (
+        <>
+          <span class="sep" aria-hidden="true">
+            //
+          </span>
+          <span>{t.proyectos.actualizado(fechaRobco(resumen.ultimaActualizacion, idioma))}</span>
+        </>
+      )
+    }
+  </p>
+  {
+    destacados.length > 0 && (
+      <section aria-labelledby={`pl-dest-${idioma}`}>
+        <h3 class="h3" id={`pl-dest-${idioma}`}>
+          {t.proyectos.destacados}
+        </h3>
+        <ul class="pl-wide" role="list">
+          {destacados.map((proyecto) => (
+            <li>
+              <ProjectFile proyecto={proyecto} idioma={idioma} variante="wide" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    archivo.length > 0 && (
+      <section class="pl-archive" aria-labelledby={`pl-arch-${idioma}`} data-filter-list>
+        <div class="pl-archive__head">
+          <h3 class="h3" id={`pl-arch-${idioma}`}>
+            {t.proyectos.archivo}
+          </h3>
+          <div class="chips" role="group" aria-label={t.proyectos.filtrar} data-filters hidden>
+            <button type="button" class="chip" data-filter="*" aria-pressed="true">
+              {t.proyectos.todos}
+            </button>
+            {categorias.map((categoria) => (
+              <button type="button" class="chip" data-filter={categoria.id} aria-pressed="false">
+                {categoria.nombre}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p class="pl-count data dim" aria-live="polite" data-count data-template={t.proyectos.mostrando} />
+        <ul class="pl-grid" role="list">
+          {archivo.map((proyecto) => (
+            <li data-cat={proyecto.categoriaId}>
+              <ProjectFile proyecto={proyecto} idioma={idioma} variante="grid" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <p class="chapter__back"><a href={rutaDe(idioma, 'inicio')} class="link" data-home>{t.ui.volverMenu}</a></p>
+</Chapter>

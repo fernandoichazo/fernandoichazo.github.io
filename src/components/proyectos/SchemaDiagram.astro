@@ -1,0 +1,59 @@
+---
+// Un diagrama de arquitectura en fósforo (src/data/<idioma>/proyectos/diagramas.json).
+// Con varios diagramas cada figura es un panel de las pestañas de ProjectDossier.
+import type { Diagrama } from '@interfaces/proyectos';
+import { traducir, type Idioma } from '@i18n';
+
+interface Props {
+  diagrama: Diagrama;
+  /** Número de figura (1, 2…). */
+  numero: number;
+  /** id de la figura; el de la flecha y la pestaña se derivan de él. */
+  id: string;
+  /** id de la pestaña que la controla, si hay pestañas. */
+  pestana?: string;
+  marcador: string;
+  idioma: Idioma;
+}
+
+const { diagrama, numero, id, pestana, marcador, idioma } = Astro.props;
+const pie = `Fig. ${numero} — ${diagrama.descripcion}`;
+const muestra = traducir(idioma).robco.ui.diagramaEjemplo;
+---
+
+<figure
+  class="plate schema pd-fig"
+  id={id}
+  role={pestana ? 'tabpanel' : undefined}
+  aria-labelledby={pestana}
+  data-dpanel
+>
+  <div class="plate__frame schema__frame">
+    <svg viewBox={diagrama.viewBox} role="img" aria-label={pie} class="schema__svg"
+      ><defs
+        ><marker
+          id={marcador}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+          ><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor" stroke-width="1.5"></path></marker
+        ></defs
+      >{
+        diagrama.elementos.map((elemento) => {
+          const Tag = elemento.tipo;
+          return (
+            <Tag {...elemento.atributos} marker-end={elemento.flecha ? `url(#${marcador})` : undefined}>
+              {elemento.texto}
+            </Tag>
+          );
+        })
+      }</svg
+    ><span class="reg reg--tl" aria-hidden="true"></span><span class="reg reg--tr" aria-hidden="true"></span><span
+      class="reg reg--bl"
+      aria-hidden="true"></span><span class="reg reg--br" aria-hidden="true"></span>
+  </div>
+  <figcaption>{pie} <span class="sample">{muestra}</span></figcaption>
+</figure>

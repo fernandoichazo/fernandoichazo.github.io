@@ -1,0 +1,68 @@
+---
+// Iconos Fallout de cada directiva (placa, engranaje, medalla, holocinta): heredan el color del fósforo.
+// Se usan en el menú (toc__ico), en el título de cada apartado (h2__ico) y en botones (key__ico).
+import type { DirectivaId } from '@data/site';
+
+interface Props {
+  id: DirectivaId;
+  class: string;
+}
+
+const { id, class: clase } = Astro.props;
+---
+
+<svg
+  class={clase}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    id === 'perfil' && (
+      <>
+        <path d="M8 2 12 6 16 2" />
+        <rect x="5" y="6" width="14" height="16" rx="3" />
+        <circle cx="12" cy="10" r="1" fill="currentColor" stroke="none" />
+        <path d="M8 14h8M8 18h5" />
+      </>
+    )
+  }
+  {
+    id === 'proyectos' && (
+      <>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      </>
+    )
+  }
+  {
+    id === 'certificaciones' && (
+      <>
+        <path d="M8 2l2 7M16 2l-2 7" />
+        <circle cx="12" cy="15" r="7" />
+        <path
+          d="M12 11l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L8 13.9l2.8-.3z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </>
+    )
+  }
+  {
+    id === 'acerca-de-mi' && (
+      <>
+        <rect x="2" y="5" width="20" height="14" rx="1" />
+        <rect x="6" y="8" width="12" height="5" />
+        <circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none" />
+        <path d="M7 19l1.5-3h7l1.5 3" />
+      </>
+    )
+  }
+</svg>

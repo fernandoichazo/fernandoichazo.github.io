@@ -3,6 +3,8 @@
 import type { ImageMetadata } from 'astro';
 import type {
   CategoriaProyecto,
+  Diagrama,
+  DiagramasProyecto,
   Proyecto,
   ProyectoDetalle,
   ResumenProyectos,
@@ -13,6 +15,8 @@ import proyectosEs from '@data/es/proyectos/proyectos.json';
 import categoriasEs from '@data/es/proyectos/categorias.json';
 import proyectosEn from '@data/en/proyectos/proyectos.json';
 import categoriasEn from '@data/en/proyectos/categorias.json';
+import diagramasEs from '@data/es/proyectos/diagramas.json';
+import diagramasEn from '@data/en/proyectos/diagramas.json';
 
 // El JSON infiere `estado` como string; la interfaz lo acota a la unión.
 const proyectos: PorIdioma<Proyecto[]> = {
@@ -23,6 +27,21 @@ const categorias: PorIdioma<CategoriaProyecto[]> = { es: categoriasEs, en: categ
 
 verificarIds('proyectos/proyectos.json', proyectos);
 verificarIds('proyectos/categorias.json', categorias);
+
+// El JSON infiere `tipo` como string; la interfaz lo acota a las primitivas del SVG.
+const diagramas: PorIdioma<DiagramasProyecto[]> = {
+  es: diagramasEs as DiagramasProyecto[],
+  en: diagramasEn as DiagramasProyecto[],
+};
+verificarIds('proyectos/diagramas.json', diagramas);
+for (const [idioma, lista] of cadaIdioma(diagramas)) {
+  const ids = new Set(enIdioma(proyectos, idioma).map((proyecto) => proyecto.id));
+  for (const item of lista) {
+    if (!ids.has(item.id)) {
+      throw new Error(`${idioma}/proyectos/diagramas.json: el proyecto "${item.id}" no existe en proyectos.json.`);
+    }
+  }
+}
 
 // El id es el segmento de URL del detalle: minúsculas, números y guiones.
 const ID_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -102,6 +121,11 @@ export const ProyectoService = {
     const proyecto = enIdioma(proyectos, idioma).find((item) => item.id === id);
     if (!proyecto) throw new Error(`${idioma}/proyectos/proyectos.json: no existe el proyecto "${id}".`);
     return detallar(idioma, [proyecto])[0];
+  },
+
+  /** Diagramas de arquitectura del proyecto (lista vacía si no tiene). */
+  async getDiagramas(idioma: Idioma, id: string): Promise<Diagrama[]> {
+    return enIdioma(diagramas, idioma).find((item) => item.id === id)?.diagramas ?? [];
   },
 
   /** Capturas del proyecto desde src/images/proyectos/; lista vacía si no tiene. */

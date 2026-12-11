@@ -1,0 +1,15 @@
+---
+// Intro del Pip-Boy (solo en la portada): escena completa del dispositivo, aviso para omitirla y su
+// animación (src/scripts/intro.js). Corre una vez por sesión; data-boot="run" en <html> la activa.
+import PipBoyStage from '@components/robco/PipBoyStage.astro';
+import { IDIOMAS, traducir } from '@i18n';
+---
+
+<PipBoyStage />
+<div class="intro" aria-hidden="true">
+  <p class="intro__skip">{IDIOMAS.map((l) => <span data-l={l}>{traducir(l).robco.ui.omitirIntro}</span>)}</p>
+</div>
+
+<script>
+  import '../../scripts/intro.js';
+</script>

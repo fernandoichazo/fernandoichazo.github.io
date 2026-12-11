@@ -1,0 +1,162 @@
+---
+// Perfil: pestañas de sección, retrato con resumen, estado, holograma del operador, experiencia
+// y ficha (habilidades, fortalezas y formación).
+import { getImage } from 'astro:assets';
+import Chapter from '@components/robco/Chapter.astro';
+import Hologram from '@components/perfil/Hologram.astro';
+import { directives } from '@data/site';
+import { ExperienciaService, FormacionService, HabilidadService, PersonalService } from '@services/perfil';
+import { periodoRobco } from '@lib/fechas';
+import { rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco;
+const slug = directives.find((d) => d.id === 'perfil')!.slugs[idioma];
+
+const personal = await PersonalService.getPersonal(idioma);
+const experiencia = await ExperienciaService.getAll(idioma);
+const habilidades = await HabilidadService.getAgrupadasPorCategoria(idioma);
+const fortalezas = await PersonalService.getFortalezas(idioma);
+const formacion = await FormacionService.getAll(idioma);
+const foto = await PersonalService.getFoto(idioma);
+const retrato = foto ? await getImage({ src: foto, width: 720, format: 'webp' }) : null;
+const lugar = `${personal.ubicacion.ciudad}, ${personal.ubicacion.pais}`;
+
+// Ids de sección: el apartado y el nombre de la pestaña sin tildes (perfil-experiencia, profile-skills).
+const idDe = (nombre: string) =>
+  `${slug}-${nombre
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()}`;
+const s = {
+  resumen: idDe(t.perfil.resumen),
+  experiencia: idDe(t.perfil.experiencia),
+  habilidades: idDe(t.perfil.habilidades),
+  fortalezas: idDe(t.perfil.fortalezas),
+  formacion: idDe(t.perfil.formacion),
+};
+const pestanas = [
+  [s.resumen, t.perfil.resumen],
+  [s.experiencia, t.perfil.experiencia],
+  [s.habilidades, t.perfil.habilidades],
+  [s.fortalezas, t.perfil.fortalezas],
+  [s.formacion, t.perfil.formacion],
+];
+---
+
+<Chapter
+  directiva="perfil"
+  id={slug}
+  titulo={t.inicio.directivas.perfil.titulo}
+  nota={t.perfil.nota(experiencia.length)}
+>
+  <nav class="ptabs" aria-label={t.perfil.secciones}>
+    <ol class="ptabs__list" role="list">
+      {
+        pestanas.map(([id, texto], i) => (
+          <li>
+            <a class="ptabs__link" href={`#${id}`} data-ptab aria-current={i === 0 ? 'true' : undefined}>
+              {texto}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="dossier psec" id={s.resumen}>
+    <figure class="plate dossier__plate">
+      <div class="plate__frame">
+        <div
+          class="plate__img"
+          role="img"
+          aria-label={t.perfil.retrato(personal.nombreCompleto)}
+          style={retrato ? `--retrato: url('${retrato.src}')` : undefined}
+        >
+        </div>
+        <span class="reg reg--tl" aria-hidden="true"></span><span class="reg reg--tr" aria-hidden="true"></span>
+        <span class="reg reg--bl" aria-hidden="true"></span><span class="reg reg--br" aria-hidden="true"></span>
+      </div>
+      <figcaption>{t.perfil.figura(lugar)}</figcaption>
+    </figure>
+    <div class="dossier__text">
+      <p class="cover__summary">{personal.resumen}</p>
+    </div>
+  </div>
+  <p class="cover__status dossier__status">
+    <span class="data"
+      ><svg class="mark" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"
+        ><circle cx="7" cy="7" r="5" fill="currentColor"></circle></svg
+      > {t.perfil.disponible}</span
+    >
+    <span class="sep" aria-hidden="true">//</span> <span class="data">{lugar}</span>
+    <span class="sep" aria-hidden="true">//</span>
+    <a class="link" href={personal.contacto.linkedin} target="_blank" rel="noopener"
+      >{t.perfil.escribirme}
+      <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
+        ><path d="M5 11 11 5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"
+        ></path></svg
+      ><span class="sr">{t.ui.nuevaPestana}</span></a
+    >
+  </p>
+  <Hologram estado={t.perfil.holoEstado} />
+  <section class="psec" id={s.experiencia} aria-labelledby={`${s.experiencia}-h`}>
+    <h3 class="h3" id={`${s.experiencia}-h`}>{t.perfil.experiencia}</h3>
+    <ol class="ledger" role="list">
+      {
+        experiencia.map((puesto) => (
+          <li class="ledger__row">
+            <p class="ledger__when data">{periodoRobco(puesto.inicio, puesto.fin, idioma)}</p>
+            <div class="ledger__what">
+              <h4 class="h4">
+                {puesto.cargo} <span class="at">· {puesto.empresa}</span>
+              </h4>
+              <p>{puesto.descripcion}</p>
+              <p class="tags data">{puesto.tecnologias.join(' · ')}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+  <div class="pfile">
+    <section class="psec" id={s.habilidades} aria-labelledby={`${s.habilidades}-h`}>
+      <h3 class="h3" id={`${s.habilidades}-h`}>{t.perfil.habilidades}</h3>
+      <dl class="spec spec--wide">
+        {
+          habilidades.map((grupo) => (
+            <>
+              <dt class="data">{grupo.categoria.nombre}</dt>
+              <dd>{grupo.habilidades.map((h) => h.nombre).join(', ')}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+    <section class="psec" id={s.fortalezas} aria-labelledby={`${s.fortalezas}-h`}>
+      <h3 class="h3" id={`${s.fortalezas}-h`}>{t.perfil.fortalezas}</h3>
+      <ul class="plain plain--cols" role="list">
+        {fortalezas.map((fortaleza) => <li>{fortaleza.nombre}</li>)}
+      </ul>
+    </section>
+    <section class="psec" id={s.formacion} aria-labelledby={`${s.formacion}-h`}>
+      <h3 class="h3" id={`${s.formacion}-h`}>{t.perfil.formacion}</h3>
+      <ul class="plain plain--edu plain--cols" role="list">
+        {
+          formacion.map((estudio) => (
+            <li>
+              <span>{estudio.titulo}</span>
+              <span class="data dim">
+                {estudio.institucion} · {periodoRobco(estudio.inicio, estudio.fin, idioma)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <p class="chapter__back"><a href={rutaDe(idioma, 'inicio')} class="link" data-home>{t.ui.volverMenu}</a></p>
+</Chapter>

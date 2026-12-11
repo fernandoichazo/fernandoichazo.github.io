@@ -1,6 +1,6 @@
 ---
-// Layout base Pip-OS: documento, preferencias CRT antes de pintar, intro del Pip-Boy,
-// tubo, marco y barra de estado.
+// Layout base Pip-OS: documento, preferencias CRT antes de pintar, dispositivo (marco),
+// intro del Pip-Boy, tubo y barra de estado.
 import '@styles/global.css';
 import '@styles/transitions.css';
 import CRTScreen from '@components/crt/CRTScreen.astro';
@@ -109,6 +109,7 @@ const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
   </head>
   <body>
     <a class="skip-link" href="#contenido">{t.layout.saltarContenido}</a>
+    <PipBoyFrame />
     {boot && <PipBoyIntro />}
     <CRTScreen>
       <main id="contenido" class="main">
@@ -121,7 +122,6 @@ const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
         pagina={pagina}
       />
     </CRTScreen>
-    <PipBoyFrame />
   </body>
 </html>
 

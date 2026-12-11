@@ -1,0 +1,146 @@
+---
+// Documento del portafolio RobCo: preferencias antes de pintar, escena e intro del Pip-Boy (solo en la
+// portada), cristal con su barra y la pantalla. Cada página lleva su contenido en los dos idiomas
+// (un <div class="page" data-l> por idioma, ver LanguagePage.astro); el idioma de la URL es el inicial y
+// cambiarlo en los ajustes es inmediato y actualiza la dirección (src/scripts/shell.js).
+import '@styles/robco.css';
+import PipBoyBoot from '@components/robco/PipBoyBoot.astro';
+import ScreenBar from '@components/robco/ScreenBar.astro';
+import { ProyectoService } from '@services/proyectos';
+import { PersonalService } from '@services/perfil';
+import {
+  alternativasDe,
+  idiomaDe,
+  IDIOMAS,
+  IDIOMA_POR_DEFECTO,
+  rutaDe,
+  traducir,
+  type Idioma,
+  type Pagina,
+} from '@i18n';
+
+type Meta = 'inicio' | 'perfil' | 'proyectos' | 'certificaciones' | 'acerca-de-mi';
+
+interface Props {
+  /** Pantalla actual: enlaces a su versión en el otro idioma. */
+  pagina: Pagina;
+  /** "home" en la portada; la tecla (1–4) del apartado en los demás. */
+  vista: 'home' | '1' | '2' | '3' | '4';
+  /** Título y descripción de la pantalla (src/i18n, robco.meta). */
+  meta: Meta;
+  /** Detalle de proyecto abierto al cargar. */
+  proyecto?: string;
+}
+
+const { pagina, vista, meta, proyecto } = Astro.props;
+const idioma = idiomaDe(Astro);
+const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
+
+const metas = Object.fromEntries(
+  await Promise.all(
+    IDIOMAS.map(async (l) => {
+      const personal = await PersonalService.getPersonal(l);
+      return [l, traducir(l).robco.meta[meta](personal.nombreCompleto, personal.titular)] as const;
+    }),
+  ),
+) as Record<Idioma, { titulo: string; descripcion: string }>;
+
+// Configuración para los scripts del cliente.
+const porIdioma = <T,>(fn: (l: Idioma) => T) => Object.fromEntries(IDIOMAS.map((l) => [l, fn(l)])) as Record<Idioma, T>;
+const config = {
+  i18n: porIdioma((l) => {
+    const ui = traducir(l).robco.ui;
+    return {
+      title: metas[l].titulo,
+      desc: metas[l].descripcion,
+      on: ui.si,
+      off: ui.no,
+      crt: ui.efectoCrt,
+      sound: ui.sonidoDe,
+      gear: ui.ajustes,
+    };
+  }),
+  rutas: alternativasDe(pagina),
+  inicio: porIdioma((l) => rutaDe(l, 'inicio')),
+  ...(vista === '2' && {
+    proyectos: porIdioma((l) => rutaDe(l, 'proyectos')),
+    proyectosIds: ProyectoService.getIds(),
+    proyectosTitulo: porIdioma((l) => traducir(l).robco.inicio.directivas.proyectos.titulo),
+  }),
+};
+const boot = vista === 'home';
+---
+
+<!doctype html>
+<html
+  lang={idioma}
+  data-lang={idioma}
+  data-crt="on"
+  data-sound="off"
+  data-boot={boot ? 'pending' : 'skip'}
+  data-view={vista}
+  data-project={proyecto}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{metas[idioma].titulo}</title>
+    <meta name="description" content={metas[idioma].descripcion} />
+    <link rel="canonical" href={absoluta(rutaDe(idioma, pagina))} />
+    {Object.entries(config.rutas).map(([l, ruta]) => <link rel="alternate" hreflang={l} href={absoluta(ruta)} />)}
+    <link rel="alternate" hreflang="x-default" href={absoluta(rutaDe(IDIOMA_POR_DEFECTO, pagina))} />
+    <meta name="theme-color" content="#050a07" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preload" href="/fonts/besley.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/share-tech-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var r = document.documentElement, crt, snd, booted;
+        try { crt = localStorage.getItem('fic:crt'); snd = localStorage.getItem('fic:sound'); booted = sessionStorage.getItem('fic:booted'); } catch (e) {}
+        r.dataset.crt = crt === 'off' ? 'off' : 'on';
+        r.dataset.sound = snd === 'on' ? 'on' : 'off';
+        // La intro del Pip-Boy corre una vez por sesión, solo en la portada.
+        if (r.dataset.boot === 'pending') {
+          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          r.dataset.boot = !reduced && !booted ? 'run' : 'skip';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="duotono" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          type="matrix"
+          values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"></feColorMatrix>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.02 0.05 0.45"></feFuncR>
+          <feFuncG type="table" tableValues="0.04 0.62 1"></feFuncG>
+          <feFuncB type="table" tableValues="0.03 0.3 0.62"></feFuncB>
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <a class="skip-link" href="#main">{IDIOMAS.map((l) => <span data-l={l}>{traducir(l).robco.ui.saltar}</span>)}</a>
+
+    {boot && <PipBoyBoot />}
+
+    <div class="screen">
+      <div class="screen__scroll" id="pantalla">
+        <ScreenBar idioma={idioma} />
+        <main id="main" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <script type="application/json" id="fic-config" set:html={JSON.stringify(config)} />
+    <script>
+      import '../scripts/shell.js';
+    </script>
+    <script>
+      import '../scripts/pestanas.js';
+    </script>
+  </body>
+</html>

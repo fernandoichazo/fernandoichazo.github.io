@@ -1,0 +1,71 @@
+---
+// Portada: cabecera RobCo con el log de arranque, bienvenida, menú de las cuatro directivas y el
+// GeoScope. El menú se recorre con 1–4, las flechas o el cursor (src/scripts/shell.js).
+import ChapterIcon from '@components/robco/ChapterIcon.astro';
+import GeoLink from '@components/inicio/GeoLink.astro';
+import { directives, system } from '@data/site';
+import { ExperienciaService } from '@services/perfil';
+import { ProyectoService } from '@services/proyectos';
+import { CredencialService } from '@services/certificaciones';
+import { rutaDe, traducir, type Idioma } from '@i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).robco.inicio;
+const cuentas = {
+  perfil: (await ExperienciaService.getAll(idioma)).length,
+  proyectos: (await ProyectoService.getAll(idioma)).length,
+  certificaciones: (await CredencialService.getAll(idioma)).length,
+  'acerca-de-mi': 1,
+};
+const [osLargo, copyright] = [system.os, system.copyright];
+---
+
+<section class="home" aria-labelledby={`welcome-${idioma}`}>
+  <header class="home__head">
+    <div class="home__sys">
+      <p class="home__title print" style="--i:0">
+        <span class="home__os-long">{osLargo}<br />{copyright}</span><span class="home__os-short">{system.osShort}</span>
+      </p>
+      <ul class="home__log" role="list" aria-label={t.diagnostico}>
+        {
+          t.log.map(([texto, ok], i) => (
+            <li class="print" style={`--i:${i + 2}`}>
+              <span class="home__prefix" aria-hidden="true">[&gt;]</span> {texto} <span class="home__ok">{ok}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <h1 id={`welcome-${idioma}`} class="display home__welcome print" style="--i:5">{t.bienvenida}</h1>
+  </header>
+  <nav class="home__toc" id={`indice-${idioma}`} aria-labelledby={`toc-${idioma}`}>
+    <h2 id={`toc-${idioma}`} class="sr">{t.contenido} <span class="home__hint">{t.pista}</span></h2>
+    <ol class="toc__list" role="list">
+      {
+        directives.map((directiva) => {
+          const textos = t.directivas[directiva.id];
+          return (
+            <li class:list={['toc__item', { 'is-rec': directiva.recommended }]}>
+              <a href={rutaDe(idioma, directiva.id)} data-jump={directiva.key} aria-keyshortcuts={directiva.key}>
+                <span class="toc__key">
+                  <ChapterIcon id={directiva.id} class="toc__ico" />
+                </span>
+                <span class="toc__text">
+                  <span class="toc__title">{textos.titulo}</span>
+                  <span class="toc__desc">{textos.descripcion}</span>
+                </span>
+                <span class="toc__leader" aria-hidden="true" />
+                <span class="toc__count data">{textos.cuenta(cuentas[directiva.id])}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+  <div class="home__scope"><GeoLink estado={t.geoEstado} /></div>
+</section>

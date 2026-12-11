@@ -84,6 +84,31 @@ export const CredencialService = {
     return detallar(idioma, lista.sort(porRelevancia));
   },
 
+  /**
+   * Por categoría (certificaciones, competencias, cursos, idiomas), sin grupos vacíos;
+   * dentro de cada una, las destacadas primero y después la fecha más reciente.
+   */
+  async getAgrupadas(
+    idioma: Idioma,
+  ): Promise<{ categoria: CategoriaCredencial; credenciales: CredencialDetalle[] }[]> {
+    const orden: CategoriaCredencial[] = ['certificacion', 'competencia', 'curso', 'idioma'];
+    const porDestacadaYFecha = (a: Credencial, b: Credencial) => {
+      if (a.destacado !== b.destacado) return a.destacado ? -1 : 1;
+      return (b.emision ?? '').localeCompare(a.emision ?? '');
+    };
+    const grupos = await Promise.all(
+      orden.map(async (categoria) => ({
+        categoria,
+        credenciales: await detallar(
+          idioma,
+          enIdioma(credenciales, idioma)
+            .filter((credencial) => credencial.categoria === categoria)
+            .sort(porDestacadaYFecha),
+        ),
+      })),
+    );
+    return grupos.filter((grupo) => grupo.credenciales.length > 0);
+  },
 
   /** Imagen de la credencial desde src/images/certificaciones/, o null si no tiene. */
   async getImagen(credencial: Credencial): Promise<ImageMetadata | null> {
