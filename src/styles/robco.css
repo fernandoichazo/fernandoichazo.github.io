@@ -991,7 +991,7 @@ body::after {
   opacity: 0; filter: blur(4px); transform: translateY(-0.4rem);
   transition: opacity 0.3s ease-in, filter 0.3s ease-in, transform 0.3s ease-in;
 }
-.relang { animation: relang-in 0.8s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+.relang { animation: relang-in 0.8s var(--ease-out) both; animation-delay: calc(var(--ri, 0) * 80ms); }
 @keyframes relang-in {
   0% { opacity: 0; transform: translateY(0.75rem); filter: blur(6px); }
   35% { opacity: 0.55; }

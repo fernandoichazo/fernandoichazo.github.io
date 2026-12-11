@@ -64,13 +64,13 @@
     updateHere();
     if (save) { store('fic:lang', l); history.replaceState(null, '', urlFor(l)); }
   }
-  // Cambio animado: se apaga el texto visible, se cambia el idioma y el nuevo aparece en cascada.
-  // En el menú principal el cambio es inmediato.
+  // Cambio animado: se apaga el texto visible, se cambia el idioma y el nuevo aparece en cascada
+  // (en todas las pantallas, también en el menú principal).
   var LANG_OUT = 300, RELANG_STEP = 80, RELANG_MAX = 14, relangTimer = 0, relangClean = 0;
-  var RELANG_SEL = '.pcard, .pd-step, .badge, .pd-pager__link, .h2, .chapter__note, .ptabs__link, .plate, .cover__summary, .dossier__status, .h3, li, dt, dd, p, .ledger__row';
+  var RELANG_SEL = '.pcard, .pd-step, .badge, .pd-pager__link, .h2, .chapter__note, .ptabs__link, .plate, .cover__summary, .dossier__status, .h3, li, dt, dd, p, .ledger__row, .display, .directive, .close__q, .btn, .geo__caption';
   function relang() {
     clearTimeout(relangClean);
-    document.querySelectorAll('.relang').forEach(function (e) { e.classList.remove('relang'); e.style.removeProperty('--i'); });
+    document.querySelectorAll('.relang').forEach(function (e) { e.classList.remove('relang'); e.style.removeProperty('--ri'); });
     var view = scroller.getBoundingClientRect(), i = 0, picked = [];
     document.querySelectorAll('.bar [data-l], .prefs [data-l], [data-here]').forEach(function (e) { if (e.offsetParent) picked.push([e, 0]); });
     page().querySelectorAll(RELANG_SEL).forEach(function (e) {
@@ -81,14 +81,15 @@
     });
     document.querySelectorAll('.relang-pick').forEach(function (e) { e.classList.remove('relang-pick'); });
     void document.body.offsetWidth; // reinicia la animación si se cambia de idioma seguido
-    picked.forEach(function (p) { p[0].style.setProperty('--i', p[1]); p[0].classList.add('relang'); });
+    // En el menú, la impresión del arranque (.print) ya terminó: se quita para que no se repita al acabar la cascada.
+    picked.forEach(function (p) { p[0].classList.remove('print'); p[0].style.setProperty('--ri', p[1]); p[0].classList.add('relang'); });
     relangClean = setTimeout(function () {
-      picked.forEach(function (p) { p[0].classList.remove('relang'); p[0].style.removeProperty('--i'); });
+      picked.forEach(function (p) { p[0].classList.remove('relang'); p[0].style.removeProperty('--ri'); });
     }, RELANG_MAX * RELANG_STEP + 1300);
   }
   function switchLang(l) {
     if (l === lang()) return;
-    if (reduced || isHome) { applyLang(l, true); return; }
+    if (reduced) { applyLang(l, true); return; }
     clearTimeout(relangTimer);
     root.classList.add('is-lang-out');
     relangTimer = setTimeout(function () {
