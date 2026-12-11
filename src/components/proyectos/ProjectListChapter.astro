@@ -1,6 +1,7 @@
 ---
-// Listado de proyectos: resumen, casos destacados en filas anchas y el archivo en rejilla con
-// filtros por categoría (se activan con JS; sin él se ven todos).
+// Listado de proyectos: resumen y todas las fichas en una rejilla de tres columnas, con pestañas
+// (todos, destacados, archivados, en curso) y filtros por categoría que se combinan entre sí
+// (se activan con JS; sin él se ven todos).
 import Chapter from '@components/robco/Chapter.astro';
 import ProjectFile from '@components/proyectos/ProjectFile.astro';
 import { directives } from '@data/site';
@@ -16,9 +17,14 @@ const { idioma } = Astro.props;
 const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'proyectos')!.slugs[idioma];
 const resumen = await ProyectoService.getResumen(idioma);
-const destacados = await ProyectoService.getDestacados(idioma);
-const archivo = await ProyectoService.getArchivo(idioma);
-const categorias = await ProyectoService.getCategorias(idioma, archivo);
+const proyectos = await ProyectoService.getAll(idioma);
+const categorias = await ProyectoService.getCategorias(idioma, proyectos);
+const pestanas = [
+  { id: '*', nombre: t.proyectos.pestanas.todos, cuenta: proyectos.length },
+  { id: 'destacados', nombre: t.proyectos.pestanas.destacados, cuenta: proyectos.filter((p) => p.destacado).length },
+  { id: 'archivados', nombre: t.proyectos.pestanas.archivados, cuenta: proyectos.filter((p) => p.estado === 'archivado').length },
+  { id: 'en-curso', nombre: t.proyectos.pestanas.enCurso, cuenta: proyectos.filter((p) => p.estado === 'desarrollo').length },
+];
 ---
 
 <Chapter
@@ -44,28 +50,23 @@ const categorias = await ProyectoService.getCategorias(idioma, archivo);
     }
   </p>
   {
-    destacados.length > 0 && (
-      <section aria-labelledby={`pl-dest-${idioma}`}>
-        <h3 class="h3" id={`pl-dest-${idioma}`}>
-          {t.proyectos.destacados}
-        </h3>
-        <ul class="pl-wide" role="list">
-          {destacados.map((proyecto) => (
-            <li>
-              <ProjectFile proyecto={proyecto} idioma={idioma} variante="wide" />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-  {
-    archivo.length > 0 && (
+    proyectos.length > 0 && (
       <section class="pl-archive" aria-labelledby={`pl-arch-${idioma}`} data-filter-list>
+        <h3 class="sr" id={`pl-arch-${idioma}`}>
+          {t.proyectos.todosLosProyectos}
+        </h3>
+        <div class="pl-tabs" role="group" aria-label={t.proyectos.pestanas.etiqueta} data-tabs hidden>
+          {pestanas.map((pestana, i) => (
+            <button type="button" class="pl-tabs__tab" data-tab={pestana.id} aria-pressed={i === 0 ? "true" : "false"}>
+              {pestana.nombre}
+              <span class="pl-tabs__n" aria-hidden="true">
+                {pestana.cuenta}
+              </span>
+            </button>
+          ))}
+        </div>
         <div class="pl-archive__head">
-          <h3 class="h3" id={`pl-arch-${idioma}`}>
-            {t.proyectos.archivo}
-          </h3>
+          <p class="pl-count data dim" aria-live="polite" data-count data-template={t.proyectos.mostrando} />
           <div class="chips" role="group" aria-label={t.proyectos.filtrar} data-filters hidden>
             <button type="button" class="chip" data-filter="*" aria-pressed="true">
               {t.proyectos.todos}
@@ -77,14 +78,16 @@ const categorias = await ProyectoService.getCategorias(idioma, archivo);
             ))}
           </div>
         </div>
-        <p class="pl-count data dim" aria-live="polite" data-count data-template={t.proyectos.mostrando} />
         <ul class="pl-grid" role="list">
-          {archivo.map((proyecto) => (
-            <li data-cat={proyecto.categoriaId}>
+          {proyectos.map((proyecto) => (
+            <li data-cat={proyecto.categoriaId} data-estado={proyecto.estado} data-destacado={String(proyecto.destacado)}>
               <ProjectFile proyecto={proyecto} idioma={idioma} variante="grid" />
             </li>
           ))}
         </ul>
+        <p class="pl-empty data dim" data-empty hidden>
+          {t.proyectos.vacio}
+        </p>
       </section>
     )
   }

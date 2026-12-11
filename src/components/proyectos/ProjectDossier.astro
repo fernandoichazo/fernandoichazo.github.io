@@ -1,32 +1,39 @@
 ---
-// Detalle de un proyecto: cabecera con datos, del problema al resultado, arquitectura con sus
-// diagramas (en pestañas si hay varios), cómo se usa y anterior/siguiente.
-// Se muestra cuando data-project en <html> es su id (src/styles/robco.css).
+// Detalle de un proyecto: cabecera con datos y cuatro pestañas (problema, decisiones, arquitectura
+// e imágenes); cada una termina con un acceso a la siguiente.
+// Sin JS se ven las cuatro secciones seguidas. Se muestra cuando data-project en <html> es su id.
+import { Image } from 'astro:assets';
 import StatusMark from '@components/robco/StatusMark.astro';
 import SchemaDiagram from '@components/proyectos/SchemaDiagram.astro';
 import type { ProyectoDetalle } from '@interfaces/proyectos';
 import { ProyectoService } from '@services/proyectos';
 import { formatearFecha } from '@lib/fechas';
-import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
   proyecto: ProyectoDetalle;
-  anterior: ProyectoDetalle;
-  siguiente: ProyectoDetalle;
   idioma: Idioma;
 }
 
-const { proyecto, anterior, siguiente, idioma } = Astro.props;
+const { proyecto, idioma } = Astro.props;
 const t = traducir(idioma);
 const p = t.proyectos;
 const base = `pd-${idioma}-${proyecto.id}`;
 const diagramas = await ProyectoService.getDiagramas(idioma, proyecto.id);
 const conPestanas = diagramas.length > 1;
+const imagenes = await ProyectoService.getImagenes(proyecto);
 const pasos = [
   ['problema', p.problema, proyecto.problema],
-  ['solucion', p.solucion, proyecto.solucion],
   ['resultado', p.resultado, proyecto.resultado],
 ].filter((paso): paso is [string, string, string] => paso[2] !== null);
+const secciones = [
+  { id: 'problema', nombre: p.detalle.problema },
+  { id: 'decisiones', nombre: p.detalle.decisiones },
+  { id: 'arquitectura', nombre: p.detalle.arquitectura },
+  { id: 'imagenes', nombre: p.detalle.imagenes },
+] as const;
+const panel = (id: string) => `${base}-${id}`;
+const siguienteDe = (i: number) => secciones[i + 1];
 const flecha = 'M0 8h36M30 2l7 6-7 6';
 ---
 
@@ -60,16 +67,28 @@ const flecha = 'M0 8h36M30 2l7 6-7 6';
         <div><dt class="data dim">{p.rol}</dt><dd class="data">{proyecto.rol}</dd></div>
       </dl>
     </header>
-    <nav class="ptabs" aria-label={p.secciones}>
-      <ol class="ptabs__list" role="list">
-        <li><a class="ptabs__link" href={`#${base}-caso`} data-ptab aria-current="true">{p.caso}</a></li>
-        <li><a class="ptabs__link" href={`#${base}-arq`} data-ptab>{p.arquitectura}</a></li>
-        {proyecto.uso && <li><a class="ptabs__link" href={`#${base}-uso`} data-ptab>{p.uso}</a></li>}
-      </ol>
-    </nav>
-    <section class="pd-band psec" id={`${base}-caso`} aria-labelledby={`${base}-caso-h`}>
-      <h3 class="h3" id={`${base}-caso-h`}>{p.caso}</h3>
-      <ol class="pd-flow" role="list">
+    <div class="pl-tabs pd-tabs" role="tablist" aria-label={p.secciones} data-pdtabs hidden>
+      {
+        secciones.map((seccion, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="pl-tabs__tab"
+            id={`${panel(seccion.id)}-tab`}
+            aria-controls={panel(seccion.id)}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span class="pl-tabs__n" aria-hidden="true">{i + 1}</span>
+            {seccion.nombre}
+          </button>
+        ))
+      }
+    </div>
+
+    <section class="pd-band pd-panel" id={panel('problema')} aria-labelledby={`${panel('problema')}-h`} data-pdpanel>
+      <h3 class="h3" id={`${panel('problema')}-h`}>{p.detalle.problema}</h3>
+      <ol class="pd-flow pd-flow--2" role="list">
         {
           pasos.map(([clave, etiqueta, texto], i) => (
             <>
@@ -96,11 +115,39 @@ const flecha = 'M0 8h36M30 2l7 6-7 6';
           ))
         }
       </ol>
+      {
+        proyecto.uso && (
+          <div class="pd-group pd-block">
+            <p class="data dim">{p.uso}</p>
+            <p class="pd-use">{proyecto.uso}</p>
+          </div>
+        )
+      }
+      <p class="pd-next">
+        <a class="pd-pager__link" href={`#${panel(siguienteDe(0).id)}`} data-pdnext={siguienteDe(0).id}
+          ><span class="data dim">{p.siguienteSeccion} ›</span><span class="pd-pager__name"
+            ><span class="pd-next__n">2</span> {siguienteDe(0).nombre}</span
+          ></a
+        >
+      </p>
     </section>
-    <section class="pd-band psec" id={`${base}-arq`} aria-labelledby={`${base}-arq-h`}>
-      <h3 class="h3" id={`${base}-arq-h`}>{p.arquitectura}</h3>
-      <div class="pd-arch">
-        <div class="pd-arch__side">
+
+    <section class="pd-band pd-panel" id={panel('decisiones')} aria-labelledby={`${panel('decisiones')}-h`} data-pdpanel>
+      <h3 class="h3" id={`${panel('decisiones')}-h`}>{p.detalle.decisiones}</h3>
+      <div class="pd-decisions">
+        {
+          proyecto.solucion && (
+            <div class="pd-group">
+              <p class="data dim">{p.enfoque}</p>
+              <p class="pd-use">{proyecto.solucion}</p>
+            </div>
+          )
+        }
+        <div class="pd-decisions__side">
+          <div class="pd-group">
+            <p class="data dim">{p.rol}</p>
+            <p class="pd-role">{proyecto.rol}</p>
+          </div>
           {
             proyecto.arquitecturas.length > 0 && (
               <div class="pd-group">
@@ -114,70 +161,90 @@ const flecha = 'M0 8h36M30 2l7 6-7 6';
             )
           }
           <div class="pd-group">
-            <p class="data dim">{p.tecnologias}</p>
+            <p class="data dim">{p.tecnologiasElegidas}</p>
             <ul class="badges badges--lg" role="list">
               {proyecto.stack.map((tecnologia) => <li class="badge">{tecnologia}</li>)}
             </ul>
           </div>
         </div>
-        <div class="pd-arch__main" data-diagrams>
-          {
-            conPestanas && (
-              <div class="dtabs" role="tablist" aria-label={p.diagramas} data-dtabs hidden>
-                {diagramas.map((diagrama, n) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    class="dtab"
-                    id={`${base}-t${n}`}
-                    aria-controls={`${base}-d${n}`}
-                    aria-selected={n === 0 ? 'true' : 'false'}
-                    tabindex={n === 0 ? 0 : -1}
-                  >
-                    <span class="dtab__n">{n + 1}</span>
-                    {diagrama.titulo}
-                  </button>
-                ))}
-              </div>
-            )
-          }
-          {
-            diagramas.map((diagrama, n) => (
-              <SchemaDiagram
-                diagrama={diagrama}
-                numero={n + 1}
-                id={`${base}-d${n}`}
-                pestana={conPestanas ? `${base}-t${n}` : undefined}
-                marcador={`s-arrow-${idioma}-${proyecto.id}-${n}`}
-                idioma={idioma}
-              />
-            ))
-          }
-        </div>
       </div>
+      <p class="pd-next">
+        <a class="pd-pager__link" href={`#${panel(siguienteDe(1).id)}`} data-pdnext={siguienteDe(1).id}
+          ><span class="data dim">{p.siguienteSeccion} ›</span><span class="pd-pager__name"
+            ><span class="pd-next__n">3</span> {siguienteDe(1).nombre}</span
+          ></a
+        >
+      </p>
     </section>
-    <div class="pd-end">
+
+    <section class="pd-band pd-panel" id={panel('arquitectura')} aria-labelledby={`${panel('arquitectura')}-h`} data-pdpanel>
+      <h3 class="h3" id={`${panel('arquitectura')}-h`}>{p.detalle.arquitectura}</h3>
+      <div class="pd-arch__main" data-diagrams>
+        {
+          conPestanas && (
+            <div class="dtabs" role="tablist" aria-label={p.diagramas} data-dtabs hidden>
+              {diagramas.map((diagrama, n) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="dtab"
+                  id={`${base}-t${n}`}
+                  aria-controls={`${base}-d${n}`}
+                  aria-selected={n === 0 ? 'true' : 'false'}
+                  tabindex={n === 0 ? 0 : -1}
+                >
+                  <span class="dtab__n">{n + 1}</span>
+                  {diagrama.titulo}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        {
+          diagramas.map((diagrama, n) => (
+            <SchemaDiagram
+              diagrama={diagrama}
+              numero={n + 1}
+              id={`${base}-d${n}`}
+              pestana={conPestanas ? `${base}-t${n}` : undefined}
+              marcador={`s-arrow-${idioma}-${proyecto.id}-${n}`}
+              idioma={idioma}
+            />
+          ))
+        }
+      </div>
+      <p class="pd-next">
+        <a class="pd-pager__link" href={`#${panel(siguienteDe(2).id)}`} data-pdnext={siguienteDe(2).id}
+          ><span class="data dim">{p.siguienteSeccion} ›</span><span class="pd-pager__name"
+            ><span class="pd-next__n">4</span> {siguienteDe(2).nombre}</span
+          ></a
+        >
+      </p>
+    </section>
+
+    <section class="pd-band pd-panel" id={panel('imagenes')} aria-labelledby={`${panel('imagenes')}-h`} data-pdpanel>
+      <h3 class="h3" id={`${panel('imagenes')}-h`}>{p.detalle.imagenes}</h3>
       {
-        proyecto.uso && (
-          <section class="pd-band psec" id={`${base}-uso`} aria-labelledby={`${base}-uso-h`}>
-            <h3 class="h3" id={`${base}-uso-h`}>
-              {p.uso}
-            </h3>
-            <p class="pd-use">{proyecto.uso}</p>
-          </section>
+        imagenes.length > 0 ? (
+          <ul class="pd-shots" role="list">
+            {imagenes.map((imagen, n) => (
+              <li>
+                <figure class="pd-shot">
+                  <Image src={imagen} alt={p.captura(n + 1, proyecto.nombre)} widths={[480, 960, 1440]} sizes="(min-width: 60rem) 50vw, 100vw" />
+                  <figcaption class="data dim">{p.figuraCaptura(n + 1)}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="pd-noshots">
+            <p class="pd-noshots__signal" aria-hidden="true">[ NO SIGNAL ]</p>
+            <p class="data">{p.sinImagenes}</p>
+            <p class="dim">{p.sinImagenesNota}</p>
+          </div>
         )
       }
-      <nav class="pd-pager" aria-label={p.navegacion}>
-        <a class="pd-pager__link" href={rutaDe(idioma, paginaProyecto(anterior.id))} data-open={anterior.id}
-          ><span class="data dim">{p.anterior}</span><span class="pd-pager__name">{anterior.nombre}</span></a
-        >
-        <a
-          class="pd-pager__link pd-pager__link--next"
-          href={rutaDe(idioma, paginaProyecto(siguiente.id))}
-          data-open={siguiente.id}
-          ><span class="data dim">{p.siguiente}</span><span class="pd-pager__name">{siguiente.nombre}</span></a
-        >
-      </nav>
-    </div>
+    </section>
+
   </div>
 </section>

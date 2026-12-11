@@ -17,11 +17,10 @@ const proyectos = await ProyectoService.getAll(idioma);
 const visibles = proyectos
   .map((p) => `:root[data-project='${p.id}'] .page > .pd[data-project='${p.id}']`)
   .join(',\n');
-const vecino = (i: number) => proyectos[(i + proyectos.length) % proyectos.length];
 ---
 
 <ProjectListChapter idioma={idioma} />
-{proyectos.map((proyecto, i) => <ProjectDossier proyecto={proyecto} anterior={vecino(i - 1)} siguiente={vecino(i + 1)} idioma={idioma} />)}
+{proyectos.map((proyecto) => <ProjectDossier proyecto={proyecto} idioma={idioma} />)}
 
 <style is:inline set:html={`${visibles} { display: grid; }`}></style>
 

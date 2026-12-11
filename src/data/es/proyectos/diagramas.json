@@ -357,7 +357,7 @@
         ]
       },
       {
-        "titulo": "Flujo de una venta",
+        "titulo": "Flujos",
         "descripcion": "Una venta confirmada valida y descuenta stock y emite la factura dentro de una sola transacción; si algo falla, no queda nada a medias.",
         "viewBox": "0 0 920 250",
         "elementos": [

@@ -1068,8 +1068,34 @@ body::after {
 .pcard--wide .pcard__title { font-size: clamp(1.5rem, 1.1rem + 1.1 * var(--sw), 2.25rem); }
 .pcard--wide .pcard__sub { margin-top: 0.5rem; font-size: 1.0625rem; max-width: 56ch; }
 
-/* Rejilla (archivo): tres fichas por fila en pantallas anchas. */
-.pl-archive { margin-top: clamp(2.5rem, 6 * var(--sh), 4rem); }
+/* Pestañas del listado: todos, destacados, archivados y en curso. Siguen bajo la barra al bajar. */
+.pl-tabs {
+  position: sticky; top: var(--bar-h); z-index: 29;
+  display: flex; gap: 0.25rem;
+  background: rgb(5 10 7 / 0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto; scrollbar-width: none;
+}
+.pl-tabs[hidden] { display: none; }
+.pl-tabs::-webkit-scrollbar { display: none; }
+.pl-tabs__tab {
+  display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 1rem;
+  font: inherit; font-family: var(--mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink-2); background: none; border: 0; cursor: pointer; transition: color 0.2s, background-color 0.2s;
+}
+.pl-tabs__tab:first-child { padding-left: 0; }
+.pl-tabs__tab:hover { color: var(--phos); background: var(--ground-3); }
+.pl-tabs__tab:is([aria-pressed='true'], [aria-selected='true']) { color: var(--phos); box-shadow: inset 0 -2px 0 var(--phos); }
+:root[data-crt='on'] .pl-tabs__tab:is([aria-pressed='true'], [aria-selected='true']) { text-shadow: 0 0 8px var(--phos-glow); }
+.pl-tabs__n { min-width: 1.6rem; padding: 0.05rem 0.35rem; text-align: center; font-size: 0.75rem; color: var(--ink-2); border: 1px solid var(--rule-2); }
+.pl-tabs__tab:is([aria-pressed='true'], [aria-selected='true']) .pl-tabs__n { color: var(--ground); background: var(--phos); border-color: var(--phos); text-shadow: none; }
+
+/* Rejilla: tres fichas por fila en pantallas anchas. */
+.pl-archive { margin-top: clamp(0.5rem, 2 * var(--sh), 1.5rem); }
+.pl-archive .pl-archive__head { margin: 1rem 0 1.25rem; align-items: center; }
+.pl-archive .pl-count { margin: 0; }
+.pl-empty { margin-top: 1rem; }
+.pl-empty[hidden] { display: none; }
 .pl-archive__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem 2rem; }
 .pl-archive__head .h3 { margin: 0; }
 .pl-count { margin: 0.75rem 0 1.25rem; }
@@ -1121,7 +1147,6 @@ body::after {
 .pd-facts dd { margin-top: 0.3rem; color: var(--ink); text-transform: none; letter-spacing: 0.02em; font-size: 0.9375rem; }
 .pd-facts dd .state { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem; }
 
-.pd .ptabs { margin-bottom: 0; }
 .pd-band { padding-block: clamp(2rem, 5.5 * var(--sh), 3.5rem) 0; }
 .pd-band > .h3 { margin: 0 0 clamp(1.25rem, 3 * var(--sh), 2rem); }
 
@@ -1166,16 +1191,11 @@ body::after {
 
 .pd-use { max-width: 72ch; font-family: var(--serif); font-size: clamp(1.1875rem, 1rem + 0.5 * var(--sw), 1.5rem); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
 
-/* Anterior / siguiente: dos mitades de la fila. */
-.pd-pager {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
-  margin-top: clamp(2.5rem, 7 * var(--sh), 4.5rem); padding-top: 1.5rem; border-top: 1px solid var(--rule);
-}
+/* Botón «siguiente sección» (ver .pd-next). */
 .pd-pager__link {
   display: grid; gap: 0.35rem; align-content: start; padding: 1rem 1.25rem; min-height: 44px;
   text-decoration: none; border: 1px solid var(--rule); transition: border-color 0.2s, background-color 0.2s;
 }
-.pd-pager__link--next { text-align: right; }
 .pd-pager__link:hover { border-color: var(--phos); background: var(--ground-2); }
 .pd-pager__name { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; line-height: 1.2; color: var(--phos); }
 
@@ -1203,8 +1223,6 @@ body::after {
   .pd-arch__side { grid-template-columns: minmax(0, 1fr); }
   .pd-facts { grid-template-columns: minmax(0, 1fr); }
   .pd-facts > div:nth-child(odd) { padding-right: 0; }
-  .pd-pager { grid-template-columns: minmax(0, 1fr); }
-  .pd-pager__link--next { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pcard:hover .pcard__more .ico { transform: none; }
@@ -1217,21 +1235,56 @@ body::after {
 /* Títulos que reciben el foco por código al cambiar de vista: sin anillo. */
 .plist h2[tabindex='-1']:focus, .pd h2[tabindex='-1']:focus { outline: none; }
 
-/* Cierre del detalle: «Cómo se usa» a la izquierda, anterior/siguiente a la derecha. */
-.pd-end { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: 2rem clamp(2rem, 4 * var(--sw), 5rem); align-items: end; }
-.pd-end > .pd-band { grid-column: 1; }
-.pd-end .pd-pager { grid-column: 2; grid-template-columns: minmax(0, 1fr); margin-top: 0; padding-top: 0; border-top: 0; }
-.pd-end .pd-pager__link--next { text-align: left; }
+/* ---------- Detalle en pestañas: problema, decisiones, arquitectura e imágenes ---------- */
+.pd-tabs { margin-top: clamp(1.25rem, 3 * var(--sh), 2rem); }
+/* La raya de la pestaña activa crece desde el centro en vez de aparecer de golpe. */
+.pd-tabs .pl-tabs__tab { position: relative; }
+.pd-tabs .pl-tabs__tab[aria-selected='true'] { box-shadow: none; }
+.pd-tabs .pl-tabs__tab::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--phos);
+  transform: scaleX(0); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pd-tabs .pl-tabs__tab[aria-selected='true']::after { transform: scaleX(1); }
+.pd-tabs .pl-tabs__n { transition: color 0.25s, background-color 0.25s, border-color 0.25s; }
+@media (prefers-reduced-motion: reduce) { .pd-tabs .pl-tabs__tab::after, .pd-tabs .pl-tabs__n { transition: none; } }
+.pd-panel { scroll-margin-top: calc(var(--bar-h) + 3.5rem); }
+.pd-panel[hidden] { display: none; }
+.pd-panel:focus-within h3[tabindex='-1']:focus { outline: none; }
+.pd-flow--2 { grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr); }
+.pd-block { margin-top: clamp(2rem, 5 * var(--sh), 3rem); }
+/* Decisiones: el enfoque a la izquierda; rol, patrones y tecnologías a la derecha. */
+.pd-decisions { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr); gap: 2rem clamp(2rem, 4 * var(--sw), 5rem); align-items: start; }
+.pd-decisions__side { display: grid; gap: 1.75rem; }
+.pd-role { color: var(--ink); font-size: 1.0625rem; }
+/* Acceso a la siguiente pestaña, al pie de cada panel. */
+.pd-next { display: flex; justify-content: center; margin-top: clamp(2.5rem, 6 * var(--sh), 4rem); padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+/* Relleno de fósforo: se distingue de anterior/siguiente proyecto, que van solo con borde. */
+.pd-next .pd-pager__link { min-width: min(100%, 22rem); text-align: center; justify-items: center; background: var(--phos); border-color: var(--phos); }
+.pd-next .pd-pager__link .data, .pd-next .pd-pager__name, .pd-next__n { color: var(--ground); }
+.pd-next .pd-pager__link .data { font-weight: 600; }
+.pd-next .pd-pager__link:hover { background: var(--ground); border-color: var(--phos); box-shadow: 0 0 0 1px var(--phos) inset, 0 8px 28px -10px var(--phos-glow); }
+.pd-next .pd-pager__link:hover :is(.data, .pd-pager__name, .pd-next__n) { color: var(--phos); }
+.pd-next__n { font-family: var(--pixel); font-weight: 400; margin-right: 0.15em; }
+/* Imágenes: capturas en dos columnas, o el aviso de que aún no hay. */
+.pd-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.pd-shot { margin: 0; }
+.pd-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); }
+.pd-shot figcaption { margin-top: 0.6rem; }
+.pd-noshots {
+  display: grid; place-items: center; align-content: center; gap: 0.5rem; min-height: 18rem; padding: 2rem; text-align: center;
+  border: 1px dashed var(--rule-2);
+  background: repeating-linear-gradient(0deg, rgb(27 255 128 / 0.035) 0 1px, transparent 1px 4px);
+}
+.pd-noshots__signal { font-family: var(--pixel); font-size: clamp(2.5rem, 2rem + 2 * var(--sw), 4rem); line-height: 1; letter-spacing: 0.1em; color: var(--ink-2); }
+.pd-noshots .data { color: var(--phos); }
 @container screen (max-width: 860px) {
-  .pd-end { grid-template-columns: minmax(0, 1fr); }
-  .pd-end .pd-pager { grid-column: 1; margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pd-end .pd-pager__link--next { text-align: right; }
+  .pd-flow--2 { grid-template-columns: minmax(0, 1fr); }
+  .pd-decisions { grid-template-columns: minmax(0, 1fr); }
+  .pd-next .pd-pager__link { min-width: 0; flex: 1; text-align: center; }
 }
 @container screen (max-width: 600px) {
-  .pd-end .pd-pager { grid-template-columns: minmax(0, 1fr); }
-  .pd-end .pd-pager__link--next { text-align: left; }
+  .pd-shots { grid-template-columns: minmax(0, 1fr); }
 }
-.pd-end { margin-top: clamp(2rem, 5.5 * var(--sh), 3.5rem); }
 .pd-end > .pd-band { padding-top: 0; }
 .pd-facts dd.pd-up { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem; }
 

@@ -357,7 +357,7 @@
         ]
       },
       {
-        "titulo": "Sale flow",
+        "titulo": "Flows",
         "descripcion": "A confirmed sale validates and deducts stock and issues the invoice in a single transaction; if anything fails, nothing is left half done.",
         "viewBox": "0 0 920 250",
         "elementos": [
