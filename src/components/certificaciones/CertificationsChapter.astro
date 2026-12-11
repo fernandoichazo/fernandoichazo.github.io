@@ -5,7 +5,7 @@ import Chapter from '@components/robco/Chapter.astro';
 import { directives } from '@data/site';
 import type { CredencialDetalle } from '@interfaces/certificaciones';
 import { CredencialService } from '@services/certificaciones';
-import { fechaRobco } from '@lib/fechas';
+import { formatearFecha } from '@lib/fechas';
 import { rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'certificaciones')!.slugs[idioma];
 const grupos = await CredencialService.getAgrupadas(idioma);
 
@@ -43,7 +43,7 @@ function detalle(credencial: CredencialDetalle): { texto: string; ejemplo: boole
             const { texto, ejemplo } = detalle(credencial);
             return (
               <li class:list={['cred', { 'is-star': credencial.destacado }]}>
-                <p class="cred__when data">{fechaRobco(credencial.emision, idioma)}</p>
+                <p class="cred__when data">{formatearFecha(credencial.emision, idioma)}</p>
                 <div class="cred__what">
                   <h4 class="h4">{credencial.titulo}</h4>
                   <p class="dim">{credencial.emisor}</p>

@@ -28,10 +28,11 @@ const categorias: PorIdioma<CategoriaProyecto[]> = { es: categoriasEs, en: categ
 verificarIds('proyectos/proyectos.json', proyectos);
 verificarIds('proyectos/categorias.json', categorias);
 
-// El JSON infiere `tipo` como string; la interfaz lo acota a las primitivas del SVG.
+// El JSON infiere `tipo` como string y atributos distintos por elemento; la interfaz los acota
+// (unknown: TypeScript no ve solapamiento entre la unión inferida y Record<string, …>).
 const diagramas: PorIdioma<DiagramasProyecto[]> = {
-  es: diagramasEs as DiagramasProyecto[],
-  en: diagramasEn as DiagramasProyecto[],
+  es: diagramasEs as unknown as DiagramasProyecto[],
+  en: diagramasEn as unknown as DiagramasProyecto[],
 };
 verificarIds('proyectos/diagramas.json', diagramas);
 for (const [idioma, lista] of cadaIdioma(diagramas)) {

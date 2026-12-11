@@ -3,7 +3,7 @@
 // Toda la ficha abre el detalle sin recargar (src/scripts/proyectos.js).
 import StatusMark from '@components/robco/StatusMark.astro';
 import type { ProyectoDetalle } from '@interfaces/proyectos';
-import { fechaRobco } from '@lib/fechas';
+import { formatearFecha } from '@lib/fechas';
 import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { proyecto, idioma, variante } = Astro.props;
-const t = traducir(idioma).robco.proyectos;
+const t = traducir(idioma).proyectos;
 const titulo = `pc-${idioma}-${proyecto.id}`;
 ---
 
@@ -29,7 +29,7 @@ const titulo = `pc-${idioma}-${proyecto.id}`;
     )
   }
   <p class="pcard__meta data">
-    <StatusMark estado={proyecto.estado} idioma={idioma} /><span>{fechaRobco(proyecto.fecha, idioma)}</span><span
+    <StatusMark estado={proyecto.estado} idioma={idioma} /><span>{formatearFecha(proyecto.fecha, idioma)}</span><span
       class="dim">{proyecto.nombreCategoria}</span
     >
   </p>

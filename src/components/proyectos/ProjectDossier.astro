@@ -6,7 +6,7 @@ import StatusMark from '@components/robco/StatusMark.astro';
 import SchemaDiagram from '@components/proyectos/SchemaDiagram.astro';
 import type { ProyectoDetalle } from '@interfaces/proyectos';
 import { ProyectoService } from '@services/proyectos';
-import { fechaRobco } from '@lib/fechas';
+import { formatearFecha } from '@lib/fechas';
 import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { proyecto, anterior, siguiente, idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const p = t.proyectos;
 const base = `pd-${idioma}-${proyecto.id}`;
 const diagramas = await ProyectoService.getDiagramas(idioma, proyecto.id);
@@ -55,7 +55,7 @@ const flecha = 'M0 8h36M30 2l7 6-7 6';
         <div>
           <dt class="data dim">{p.estado}</dt><dd class="data"><StatusMark estado={proyecto.estado} idioma={idioma} /></dd>
         </div>
-        <div><dt class="data dim">{p.inicio}</dt><dd class="data">{fechaRobco(proyecto.fecha, idioma)}</dd></div>
+        <div><dt class="data dim">{p.inicio}</dt><dd class="data">{formatearFecha(proyecto.fecha, idioma)}</dd></div>
         <div><dt class="data dim">{p.categoria}</dt><dd class="data pd-up">{proyecto.nombreCategoria}</dd></div>
         <div><dt class="data dim">{p.rol}</dt><dd class="data">{proyecto.rol}</dd></div>
       </dl>
@@ -131,7 +131,7 @@ const flecha = 'M0 8h36M30 2l7 6-7 6';
                     class="dtab"
                     id={`${base}-t${n}`}
                     aria-controls={`${base}-d${n}`}
-                    aria-selected={String(n === 0)}
+                    aria-selected={n === 0 ? 'true' : 'false'}
                     tabindex={n === 0 ? 0 : -1}
                   >
                     <span class="dtab__n">{n + 1}</span>

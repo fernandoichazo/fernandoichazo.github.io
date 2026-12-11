@@ -18,7 +18,7 @@ interface Props {
 
 const { diagrama, numero, id, pestana, marcador, idioma } = Astro.props;
 const pie = `Fig. ${numero} — ${diagrama.descripcion}`;
-const muestra = traducir(idioma).robco.ui.diagramaEjemplo;
+const muestra = traducir(idioma).ui.diagramaEjemplo;
 ---
 
 <figure

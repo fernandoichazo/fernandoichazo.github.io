@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco.inicio;
+const t = traducir(idioma).inicio;
 const cuentas = {
   perfil: (await ExperienciaService.getAll(idioma)).length,
   proyectos: (await ProyectoService.getAll(idioma)).length,

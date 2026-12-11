@@ -5,7 +5,7 @@ import Chapter from '@components/robco/Chapter.astro';
 import ProjectFile from '@components/proyectos/ProjectFile.astro';
 import { directives } from '@data/site';
 import { ProyectoService } from '@services/proyectos';
-import { fechaRobco } from '@lib/fechas';
+import { formatearFecha } from '@lib/fechas';
 import { rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'proyectos')!.slugs[idioma];
 const resumen = await ProyectoService.getResumen(idioma);
 const destacados = await ProyectoService.getDestacados(idioma);
@@ -38,7 +38,7 @@ const categorias = await ProyectoService.getCategorias(idioma, archivo);
           <span class="sep" aria-hidden="true">
             //
           </span>
-          <span>{t.proyectos.actualizado(fechaRobco(resumen.ultimaActualizacion, idioma))}</span>
+          <span>{t.proyectos.actualizado(formatearFecha(resumen.ultimaActualizacion, idioma))}</span>
         </>
       )
     }

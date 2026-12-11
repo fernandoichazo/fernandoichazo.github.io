@@ -12,7 +12,8 @@ Personal portfolio site for Fernando Ichazo Cisneros, built with Astro 7 (static
 - `astro dev --background` (or `npx astro dev --background`) — start the dev server in background mode at `localhost:4321`. Manage it with `astro dev stop`, `astro dev status`, `astro dev logs`. Prefer this over a foreground `npm run dev`.
 - `npm run build` — production build to `./dist/`
 - `npm run preview` — serve the built site
-- `npx astro check` — type-check `.astro` files (tsconfig extends `astro/tsconfigs/strict`)
+- `npx astro check` — type-check `.astro`/`.ts` files (tsconfig extends `astro/tsconfigs/strict`; `@astrojs/check` and `typescript` are dev dependencies). Keep it at 0 errors.
+- Deploy: `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `production`.
 
 There is no test suite or linter configured.
 
@@ -36,8 +37,7 @@ The site is bilingual (es/en) with manual i18n routing (Astro's `i18n` config is
 - Content JSON lives in `src/data/<lang>/...` with identical shape per language; services take the language as their first argument and fall back to the default language. Build fails if ids differ between languages.
 - Routes: `src/pages/index.astro` only detects the language (saved choice in `localStorage` key `fic:lang` → `navigator.languages` → `en`) and redirects; real pages are `src/pages/[lang]/index.astro` and `src/pages/[lang]/[directiva].astro` (translated slugs from `directives[].slugs` in `src/data/site.ts`). Project detail pages live in `src/pages/[lang]/[directiva]/[proyecto].astro` (`/es/proyectos/<id>`, `/en/projects/<id>`); their `Pagina` is `proyecto:<id>` (see `paginaProyecto` in `src/i18n/rutas.ts`).
 - The UI is a port ("calco") of the reference HTML views in `C:\Desarrollador\Portafolio\views`: layout `src/layouts/RobcoLayout.astro`, styles `src/styles/robco.css`, fonts in `public/fonts/`, client scripts in `src/scripts/` (imported from component `<script>` tags). Every page renders its content in **both** languages (`LanguagePage.astro`, one `.page[data-l]` per language); `data-lang` on `<html>` picks the visible one, and the settings switch it instantly and `replaceState` to the other language's URL. `data-view` (`home` or the directive key 1–4) and `data-project` on `<html>` decide which screen shows. The projects page contains the list and every detail; opening one uses `pushState` without reloading.
-- Components read texts with `traducir(idioma)` (RobCo strings under `robco`); the route language comes from `idiomaDe(Astro)`. Project diagrams live in `src/data/<lang>/proyectos/diagramas.json`; the GeoScope map in `src/data/geo/mundo.json`.
-- The previous terminal design (`TerminalLayout.astro`, `*Screen.astro`, `crt/`, `pipboy/`, `terminal/`, `hero/`, `global.css`, `transitions.css`) is no longer used by any route.
+- Components read texts with `traducir(idioma)`; the route language comes from `idiomaDe(Astro)`. Project diagrams live in `src/data/<lang>/proyectos/diagramas.json`; the GeoScope map in `src/data/geo/mundo.json`.
 - `about.astro` and `contact.astro` are leftover starter pages.
 
 ## Repo notes

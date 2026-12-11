@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'acerca-de-mi')!.slugs[idioma];
 const biografia = await BiografiaService.getBiografia(idioma);
 const actualmente = await BiografiaService.getActualmente(idioma);

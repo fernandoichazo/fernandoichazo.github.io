@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { estado, idioma } = Astro.props;
-const etiqueta = traducir(idioma).robco.estados[estado];
+const etiqueta = traducir(idioma).estados[estado];
 ---
 
 <span class={`state state--${estado}`}

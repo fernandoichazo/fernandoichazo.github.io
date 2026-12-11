@@ -9,9 +9,9 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco.ui;
+const t = traducir(idioma).ui;
 const inicio = rutaDe(idioma, 'inicio');
-const textos = IDIOMAS.map((l) => [l, traducir(l).robco.ui] as const);
+const textos = IDIOMAS.map((l) => [l, traducir(l).ui] as const);
 ---
 
 <header class="bar">
@@ -44,7 +44,7 @@ const textos = IDIOMAS.map((l) => [l, traducir(l).robco.ui] as const);
         <div class="seg" role="group" aria-label="Idioma / Language">
           {
             IDIOMAS.map((l) => (
-              <button type="button" data-set-lang={l} aria-pressed={String(l === idioma)} lang={l}>
+              <button type="button" data-set-lang={l} aria-pressed={l === idioma ? 'true' : 'false'} lang={l}>
                 {l.toUpperCase()}
               </button>
             ))

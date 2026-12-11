@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const biografia = await BiografiaService.getBiografia(idioma);
 const personal = await PersonalService.getPersonal(idioma);
 const key = directives.find((d) => d.id === 'acerca-de-mi')!.key;

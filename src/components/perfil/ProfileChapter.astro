@@ -6,7 +6,7 @@ import Chapter from '@components/robco/Chapter.astro';
 import Hologram from '@components/perfil/Hologram.astro';
 import { directives } from '@data/site';
 import { ExperienciaService, FormacionService, HabilidadService, PersonalService } from '@services/perfil';
-import { periodoRobco } from '@lib/fechas';
+import { formatearPeriodo } from '@lib/fechas';
 import { rutaDe, traducir, type Idioma } from '@i18n';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { idioma } = Astro.props;
-const t = traducir(idioma).robco;
+const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'perfil')!.slugs[idioma];
 
 const personal = await PersonalService.getPersonal(idioma);
@@ -109,7 +109,7 @@ const pestanas = [
       {
         experiencia.map((puesto) => (
           <li class="ledger__row">
-            <p class="ledger__when data">{periodoRobco(puesto.inicio, puesto.fin, idioma)}</p>
+            <p class="ledger__when data">{formatearPeriodo(puesto.inicio, puesto.fin, idioma)}</p>
             <div class="ledger__what">
               <h4 class="h4">
                 {puesto.cargo} <span class="at">· {puesto.empresa}</span>
@@ -150,7 +150,7 @@ const pestanas = [
             <li>
               <span>{estudio.titulo}</span>
               <span class="data dim">
-                {estudio.institucion} · {periodoRobco(estudio.inicio, estudio.fin, idioma)}
+                {estudio.institucion} · {formatearPeriodo(estudio.inicio, estudio.fin, idioma)}
               </span>
             </li>
           ))
