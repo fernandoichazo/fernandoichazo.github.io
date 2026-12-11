@@ -98,7 +98,15 @@ export const es: Diccionario = {
     figura: (lugar) => `Fig. 1 — El operador, en ${lugar}.`,
     disponible: 'Disponible para nuevas oportunidades',
     escribirme: 'Escribirme en LinkedIn',
-    holoEstado: 'Caminante en guardia',
+    cinta: {
+      titulo: 'RobCo Holo-Deck',
+      fuera: 'Holocinta expulsada',
+      dentro: 'Reproduciendo registro',
+      insertar: 'Insertar la holocinta en el lector',
+      expulsar: 'Expulsar la holocinta del lector',
+      pantalla: 'INSERTE HOLOCINTA',
+      registro: 'REGISTRO PERSONAL',
+    },
   },
   proyectos: {
     nota: 'Cada proyecto, en una ficha: qué es, con qué se hizo y, al abrirla, qué problema resolvió y cómo está construido.',

@@ -1,24 +1,41 @@
 ---
-// RobCo Holo-Link: el operador en alambre de fósforo, proyectado a la derecha del perfil en
-// pantallas anchas (src/scripts/holograma.js). Se arrastra para girarlo.
+// RobCo Holo-Deck: una holocinta con el nombre del operador y su lector en alambre de fósforo, a la
+// derecha del perfil en pantallas anchas (src/scripts/holocinta.js). Clic (o Enter/Espacio) mete la
+// cinta en la ranura y la reproduce; otra vez la expulsa. Arrastrando con el botón presionado se gira.
+import type { Diccionario } from '@i18n';
+
 interface Props {
-  estado: string;
+  textos: Diccionario['perfil']['cinta'];
+  nombre: string;
+  titular: string;
 }
 
-const { estado } = Astro.props;
+const { textos, nombre, titular } = Astro.props;
 ---
 
-<figure class="holo" aria-hidden="true">
+<figure
+  class="holo"
+  data-nombre={nombre}
+  data-titular={titular}
+  data-fuera={textos.fuera}
+  data-dentro={textos.dentro}
+  data-insertar={textos.insertar}
+  data-expulsar={textos.expulsar}
+  data-pantalla={textos.pantalla}
+  data-registro={textos.registro}
+>
   <div class="holo__sticky">
-    <div class="holo__stage"><canvas class="holo__canvas"></canvas></div>
+    <div class="holo__stage">
+      <canvas class="holo__canvas" tabindex="0" role="button" aria-pressed="false" aria-label={textos.insertar}></canvas>
+    </div>
     <figcaption class="holo__caption data">
-      <span class="holo__title">RobCo Holo-Link</span><span class="holo__state"
-        ><span class="holo__dot">●</span> {estado}</span
+      <span class="holo__title">{textos.titulo}</span><span class="holo__state"
+        ><span class="holo__dot" aria-hidden="true">●</span> <span class="holo__text">{textos.fuera}</span></span
       >
     </figcaption>
   </div>
 </figure>
 
 <script>
-  import '../../scripts/holograma.js';
+  import '../../scripts/holocinta.js';
 </script>

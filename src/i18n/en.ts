@@ -101,7 +101,15 @@ export const en = {
     figura: (lugar: string) => `Fig. 1 — The operator, in ${lugar}.`,
     disponible: 'Open to new opportunities',
     escribirme: 'Message me on LinkedIn',
-    holoEstado: 'Wanderer on watch',
+    cinta: {
+      titulo: 'RobCo Holo-Deck',
+      fuera: 'Holotape ejected',
+      dentro: 'Playing record',
+      insertar: 'Insert the holotape into the reader',
+      expulsar: 'Eject the holotape from the reader',
+      pantalla: 'INSERT HOLOTAPE',
+      registro: 'PERSONAL RECORD',
+    },
   },
   proyectos: {
     nota: 'Every project on one card: what it is, what it was built with and, once opened, the problem it solved and how it is built.',

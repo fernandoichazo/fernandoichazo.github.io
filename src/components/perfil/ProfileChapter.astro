@@ -1,5 +1,5 @@
 ---
-// Perfil: pestañas de sección, retrato con resumen, estado, holograma del operador, experiencia
+// Perfil: pestañas de sección, retrato con resumen, estado, holocinta del operador, experiencia
 // y ficha (habilidades, fortalezas y formación).
 import { getImage } from 'astro:assets';
 import Chapter from '@components/robco/Chapter.astro';
@@ -102,7 +102,7 @@ const pestanas = [
       ><span class="sr">{t.ui.nuevaPestana}</span></a
     >
   </p>
-  <Hologram estado={t.perfil.holoEstado} />
+  <Hologram textos={t.perfil.cinta} nombre={personal.nombreCompleto} titular={personal.titular} />
   <section class="psec" id={s.experiencia} aria-labelledby={`${s.experiencia}-h`}>
     <h3 class="h3" id={`${s.experiencia}-h`}>{t.perfil.experiencia}</h3>
     <ol class="ledger" role="list">

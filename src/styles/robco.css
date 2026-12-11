@@ -954,9 +954,9 @@ body::after {
 .page > .chapter .h2__key { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-right: 0.35em; }
 .page > .chapter .chapter__body, .page > .close .close__body { grid-column: 1; }
 
-/* ---------- Holograma del operador: ocupa el espacio libre de la derecha ----------
+/* ---------- Holocinta del operador: ocupa el espacio libre de la derecha ----------
    El resumen (retrato y texto) cruza todo el ancho; desde Experiencia hacia abajo el contenido
-   sigue en la columna izquierda y a la derecha se proyecta el operador en alambre de fósforo. */
+   sigue en la columna izquierda y a la derecha se proyecta la holocinta y su lector. */
 .holo { display: none; }
 @container screen (min-width: 46rem) {
   [data-key='1'] .chapter__body {
@@ -975,7 +975,7 @@ body::after {
   display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
 }
 .holo__stage { position: relative; flex: 1 1 0; min-height: 0; align-self: stretch; }
-.holo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.holo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
 .holo__canvas.is-dragging { cursor: grabbing; }
 :root[data-crt='on'] .holo__canvas { filter: drop-shadow(0 0 3px var(--phos-glow)); }
 .holo__caption { display: grid; justify-items: center; gap: 0.25rem; white-space: nowrap; padding-top: 0.5rem; border-top: 1px solid var(--rule); width: min(100%, 15rem); }
