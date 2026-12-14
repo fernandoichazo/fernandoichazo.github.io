@@ -59,6 +59,11 @@ export const es: Diccionario = {
     contenido: 'Contenido',
     pista: '— Elige con 1–4, las flechas o el cursor.',
     geoEstado: 'Señal estable',
+    geoAtaque: {
+      armando: 'ARMANDO LANZAMIENTO',
+      fecha: '23 OCT 2077 · 09:47',
+      alerta: '⚠ LANZAMIENTO DETECTADO',
+    },
     directivas: {
       perfil: {
         titulo: 'Perfil',

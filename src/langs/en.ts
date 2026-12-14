@@ -61,6 +61,11 @@ export const en = {
     contenido: 'Contents',
     pista: '— Choose with 1–4, the arrow keys or the cursor.',
     geoEstado: 'Signal stable',
+    geoAtaque: {
+      armando: 'ARMING LAUNCH',
+      fecha: 'OCT 23 2077 · 09:47',
+      alerta: '⚠ LAUNCH DETECTED',
+    },
     directivas: {
       perfil: {
         titulo: 'Profile',
