@@ -40,7 +40,7 @@ const [osLargo, copyright] = [system.os, system.copyright];
         }
       </ul>
     </div>
-    <h1 id={`welcome-${idioma}`} class="display home__welcome print" style="--i:5">{t.bienvenida}</h1>
+    <h1 id={`welcome-${idioma}`} class="display home__welcome print" style={`--i:5; --chars:${t.bienvenida.length}`}>{t.bienvenida}</h1>
   </header>
   <nav class="home__toc" id={`indice-${idioma}`} aria-labelledby={`toc-${idioma}`}>
     <h2 id={`toc-${idioma}`} class="sr">{t.contenido} <span class="home__hint">{t.pista}</span></h2>

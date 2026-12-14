@@ -115,7 +115,11 @@ const pestanas = [
                 {puesto.cargo} <span class="at">· {puesto.empresa}</span>
               </h4>
               <p>{puesto.descripcion}</p>
-              <p class="tags data">{puesto.tecnologias.join(' · ')}</p>
+              <ul class="tags data" role="list">
+                {puesto.tecnologias.map((tec) => (
+                  <li class="badge">{tec}</li>
+                ))}
+              </ul>
             </div>
           </li>
         ))

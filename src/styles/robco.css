@@ -5,6 +5,7 @@
 @font-face { font-family: 'Archivo'; src: url('/fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'VT323'; src: url('/fonts/vt323.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Share Tech Mono'; src: url('/fonts/share-tech-mono.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Cutive Mono'; src: url('/fonts/cutive-mono.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
   --ground: #050a07;
@@ -18,10 +19,10 @@
   --rule-2: #2a5a3f;
   --amber: #ffb000;
 
-  --serif: 'Besley', Georgia, serif;
-  --sans: 'Archivo', system-ui, sans-serif;
-  --mono: 'Share Tech Mono', ui-monospace, monospace;
-  --pixel: 'VT323', ui-monospace, monospace;
+  --serif: 'Cutive Mono', ui-monospace, monospace;
+  --sans: 'Cutive Mono', ui-monospace, monospace;
+  --mono: 'Cutive Mono', ui-monospace, monospace;
+  --pixel: 'Cutive Mono', ui-monospace, monospace;
 
   --gutter: clamp(1.25rem, 0.5rem + calc(3.5 * var(--sw)), 4.5rem);
   --margin-col: 13rem;
@@ -64,6 +65,8 @@ body::after { background: radial-gradient(130% 100% at 50% 45%, transparent 55%,
 
 ::selection { background: var(--phos); color: var(--ground); }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+/* Destinos de foco programático (títulos, #main): reciben el foco para los lectores de pantalla, sin anillo visible. */
+[tabindex='-1']:focus { outline: none; }
 html { scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--rule-2); }
@@ -280,7 +283,10 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .ledger__what { max-width: 68ch; }
 .ledger__what > p:not(.tags) { margin-top: 0.4rem; color: var(--ink); }
 .at { font-weight: 400; color: var(--ink-2); }
-.tags { margin-top: 0.75rem; color: var(--ink-2); }
+.tags { margin-top: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.badge { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; font-size: 0.75rem; line-height: 1.4; color: var(--phos); background: var(--ground-3); border: 1px solid var(--rule-2); border-radius: 2px; white-space: nowrap; transition: border-color 0.15s, background-color 0.15s; }
+.badge:hover { border-color: var(--phos); background: var(--ground-2); }
+:root[data-crt='on'] .badge { text-shadow: 0 0 6px var(--phos-glow); box-shadow: inset 0 0 10px -4px var(--phos-glow); }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .trio .h3 { margin-top: 3.5rem; }
 .spec { display: grid; gap: 0.35rem 0; }
@@ -551,7 +557,10 @@ body::after {
 }
 .home__head { grid-area: head; }
 .home__os { color: var(--ink-2); }
-.home__welcome { margin-top: 0.4rem; font-size: clamp(2rem, 0.6rem + 5.2 * var(--sw), 4.75rem); }
+.home__head { container-type: inline-size; }
+/* La bienvenida se ajusta a una línea según su largo (--chars, por idioma): cada carácter de la
+   monoespaciada ocupa ~0.6em, así ningún idioma se parte donde otro cabe. Con menos de 2rem, se parte. */
+.home__welcome { margin-top: 0.4rem; font-size: clamp(2rem, min(0.6rem + 5.2 * var(--sw), 100cqi / (var(--chars, 26) * 0.6)), 4.75rem); }
 .home__who {
   margin-top: 0.6rem;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem;
