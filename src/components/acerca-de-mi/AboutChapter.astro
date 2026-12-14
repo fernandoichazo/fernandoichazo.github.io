@@ -1,7 +1,7 @@
 ---
 import Chapter from '@components/robco/Chapter.astro';
+import Inventory from '@components/acerca-de-mi/Inventory.astro';
 import { directives } from '@data/site';
-import { BiografiaService } from '@services/acerca-de-mi';
 import { traducir, type Idioma } from '@langs';
 
 interface Props {
@@ -11,27 +11,8 @@ interface Props {
 const { idioma } = Astro.props;
 const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'acerca-de-mi')!.slugs[idioma];
-const biografia = await BiografiaService.getBiografia(idioma);
-const actualmente = await BiografiaService.getActualmente(idioma);
-const oracion = (texto: string) => texto.charAt(0) + texto.slice(1).toLocaleLowerCase(idioma);
-const directiva = /[.!?]$/.test(biografia.directiva) ? biografia.directiva : `${biografia.directiva}.`;
 ---
 
-<Chapter directiva="acerca-de-mi" id={slug} titulo={t.inicio.directivas['acerca-de-mi'].titulo} nota={t.acerca.nota}>
-  <p class="lede">{biografia.presentacion}</p>
-  <figure class="directive">
-    <blockquote><p>{directiva}</p></blockquote>
-    <figcaption>{t.acerca.directiva}</figcaption>
-  </figure>
-  <h3 class="h3">{t.acerca.actualmente}</h3>
-  <dl class="spec spec--now">
-    {
-      actualmente.map((item) => (
-        <>
-          <dt class="data">{oracion(item.etiqueta)}</dt>
-          <dd>{item.valor}</dd>
-        </>
-      ))
-    }
-  </dl>
+<Chapter directiva="acerca-de-mi" id={slug} titulo={t.inicio.directivas['acerca-de-mi'].titulo}>
+  <Inventory idioma={idioma} />
 </Chapter>

@@ -184,7 +184,16 @@ export const es: Diccionario = {
   acerca: {
     nota: 'Lo que no cabe en un CV.',
     directiva: '— Directiva principal',
-    actualmente: 'Actualmente',
+    inventario: {
+      titulo: 'Inventario',
+      categorias: 'Categorías del inventario',
+      peso: 'Peso',
+      valor: 'Valor',
+      uso: 'Uso',
+      efecto: 'Efecto',
+      resumen: (categoria, n, peso) => `${categoria} · ${n} ${n === 1 ? 'ítem' : 'ítems'} · peso total ${peso}`,
+      pista: '← → categoría · ↑ ↓ ítem',
+    },
   },
   cierre: {
     linkedin: 'Hablemos en LinkedIn',

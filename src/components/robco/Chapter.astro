@@ -6,7 +6,7 @@ interface Props {
   directiva: DirectivaId;
   id: string;
   titulo: string;
-  nota: string;
+  nota?: string;
   sinMargen?: boolean;
   class?: string;
 }
@@ -30,7 +30,7 @@ const key = directives.find((item) => item.id === directiva)!.key;
       <h2 id={`h-${id}`} class="h2">
         <span class="h2__key"><ChapterIcon id={directiva} class="h2__ico" /></span>{titulo}
       </h2>
-      <p class="chapter__note">{nota}</p>
+      {nota && <p class="chapter__note">{nota}</p>}
       <slot name="titulos" />
     </div>
   </header>

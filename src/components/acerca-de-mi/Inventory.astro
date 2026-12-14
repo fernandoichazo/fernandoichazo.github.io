@@ -1,0 +1,104 @@
+---
+import InventoryArt from '@components/acerca-de-mi/InventoryArt.astro';
+import { InventarioService } from '@services/acerca-de-mi';
+import { traducir, type Idioma } from '@langs';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).acerca.inventario;
+const { categorias } = await InventarioService.getInventario(idioma);
+const numero = (n: number) => n.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const base = `inv-${idioma}`;
+---
+
+<section class="inv" aria-labelledby={`${base}-h`} data-inv>
+  <h3 class="sr" id={`${base}-h`}>{t.titulo}</h3>
+  <div class="inv__nav">
+    <div class="inv__tabs" role="tablist" aria-label={t.categorias} data-inv-tabs hidden>
+      {
+      categorias.map((categoria, i) => (
+        <button
+          type="button"
+          class="inv__tab"
+          role="tab"
+          id={`${base}-tab-${categoria.id}`}
+          aria-controls={`${base}-cat-${categoria.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-inv-tab
+        >
+          {categoria.nombre}
+        </button>
+      ))
+    }
+  </div>
+    <p class="inv__hint data dim" aria-hidden="true" data-inv-hint hidden>{t.pista}</p>
+  </div>
+  {
+    categorias.map((categoria) => {
+      const peso = categoria.items.reduce((total, item) => total + item.peso * item.cantidad, 0);
+      return (
+        <section class="inv__cat" id={`${base}-cat-${categoria.id}`} data-inv-cat>
+          <h4 class="inv__cat-name">{categoria.nombre}</h4>
+          <p class="inv__intro">{categoria.descripcion}</p>
+          <div class="inv__body">
+            <div class="inv__side">
+              <div class="inv__list" data-inv-list>
+                {categoria.items.map((item) => (
+                  <button
+                    type="button"
+                    class="inv__item"
+                    id={`${base}-it-${item.id}`}
+                    aria-controls={`${base}-det-${item.id}`}
+                    data-inv-item
+                  >
+                    <span class="inv__item-name">{item.nombre}</span>
+                    <span class="inv__qty data">x{item.cantidad}</span>
+                  </button>
+                ))}
+              </div>
+              <p class="inv__sum data dim">{t.resumen(categoria.nombre, categoria.items.length, numero(peso))}</p>
+            </div>
+            <div class="inv__details">
+              {categoria.items.map((item) => (
+                <div class="inv__detail" id={`${base}-det-${item.id}`} data-inv-detail>
+                  <div class="inv__art">
+                    <InventoryArt id={item.id} />
+                  </div>
+                  <div class="inv__info">
+                    <h5 class="inv__name">{item.nombre}</h5>
+                    <dl class="inv__stats">
+                      <div>
+                        <dt class="data dim">{t.peso}</dt>
+                        <dd>{numero(item.peso)}</dd>
+                      </div>
+                      <div>
+                        <dt class="data dim">{t.valor}</dt>
+                        <dd>{item.valor}</dd>
+                      </div>
+                      <div>
+                        <dt class="data dim">{t.uso}</dt>
+                        <dd>{item.uso}</dd>
+                      </div>
+                    </dl>
+                    <p class="inv__desc">{item.descripcion}</p>
+                    <p class="inv__fx data">
+                      <span class="dim">{t.efecto}:</span> {item.efectos.join(' · ')}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+</section>
+
+<script>
+  import '../../scripts/inventario.js';
+</script>

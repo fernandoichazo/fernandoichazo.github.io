@@ -1,0 +1,531 @@
+{
+  "provisional": true,
+  "categorias": [
+    {
+      "id": "libros",
+      "nombre": "Libros",
+      "descripcion": "Uno de mis pasatiempos es la lectura, sobre todo ciencia ficción y libros sobre cómo se diseña el software. Leer me obliga a ir despacio y a sostener ideas complejas en la cabeza, y eso me ayuda a pensar los sistemas como un todo antes de escribir la primera línea.",
+      "items": [
+        {
+          "id": "dune",
+          "nombre": "Dune, de Frank Herbert",
+          "cantidad": 1,
+          "peso": 0.9,
+          "valor": "Alto",
+          "uso": "Relectura",
+          "descripcion": "Un mundo donde cada decisión tiene consecuencias tres capítulos después. Me hizo pensar en los sistemas como ecologías: tocas una pieza y se mueve todo lo demás.",
+          "efectos": [
+            "+2 Pensamiento sistémico",
+            "+1 Paciencia"
+          ]
+        },
+        {
+          "id": "clean-architecture",
+          "nombre": "Clean Architecture",
+          "cantidad": 1,
+          "peso": 0.7,
+          "valor": "Medio",
+          "uso": "Consulta",
+          "descripcion": "Lo leo de a poco, con el editor abierto al lado. Más que reglas, me dejó una pregunta que hago siempre: ¿de qué depende esto y por qué?",
+          "efectos": [
+            "+1 Criterio de diseño"
+          ]
+        },
+        {
+          "id": "fundacion",
+          "nombre": "Fundación, de Isaac Asimov",
+          "cantidad": 1,
+          "peso": 0.6,
+          "valor": "Alto",
+          "uso": "Relectura",
+          "descripcion": "Una ciencia que predice el futuro de imperios enteros. Me dejó la idea de que los sistemas grandes se entienden mejor por sus tendencias que por sus casos sueltos.",
+          "efectos": [
+            "+1 Visión a largo plazo"
+          ]
+        },
+        {
+          "id": "pragmatico",
+          "nombre": "El programador pragmático",
+          "cantidad": 1,
+          "peso": 0.8,
+          "valor": "Alto",
+          "uso": "Consulta",
+          "descripcion": "Lo abro cuando siento que estoy repitiendo errores. Cada relectura me deja un consejo distinto, y casi siempre es más simple de lo que esperaba.",
+          "efectos": [
+            "+1 Oficio",
+            "+1 Humildad"
+          ]
+        },
+        {
+          "id": "hobbit",
+          "nombre": "El Hobbit, de J. R. R. Tolkien",
+          "cantidad": 1,
+          "peso": 0.5,
+          "valor": "Sentimental",
+          "uso": "Recuerdo",
+          "descripcion": "El primer libro que leí sin que me lo pidieran. Me enseñó que una buena aventura empieza por salir de la zona cómoda.",
+          "efectos": [
+            "+1 Imaginación"
+          ]
+        },
+        {
+          "id": "cien-anos",
+          "nombre": "Cien años de soledad",
+          "cantidad": 1,
+          "peso": 0.7,
+          "valor": "Alto",
+          "uso": "Ocasional",
+          "descripcion": "Generaciones que repiten los mismos errores sin darse cuenta. Lo pienso cada vez que veo un bug que vuelve en cada versión.",
+          "efectos": [
+            "+1 Memoria del sistema"
+          ]
+        },
+        {
+          "id": "lector",
+          "nombre": "Lector electrónico",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "Medio",
+          "uso": "Diario",
+          "descripcion": "Cientos de libros en el bolsillo y una lista de subrayados que reviso de vez en cuando. Es mi buscador personal de ideas.",
+          "efectos": [
+            "+1 Constancia"
+          ]
+        },
+        {
+          "id": "pendientes",
+          "nombre": "Pila de libros pendientes",
+          "cantidad": 12,
+          "peso": 0.5,
+          "valor": "Variable",
+          "uso": "Algún día",
+          "descripcion": "Crece más rápido de lo que la leo, y está bien: me recuerda que siempre hay algo nuevo por aprender.",
+          "efectos": [
+            "+1 Curiosidad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juegos",
+      "nombre": "Juegos",
+      "descripcion": "Juego los fines de semana: RPG de mundo abierto y algún shooter. Más que pasar el rato, son un descanso que entrena la curiosidad y la toma de decisiones con poca información, dos cosas que uso todos los días frente al código.",
+      "items": [
+        {
+          "id": "rpg",
+          "nombre": "Partida guardada de RPG",
+          "cantidad": 4,
+          "peso": 0.1,
+          "valor": "Incalculable",
+          "uso": "Fin de semana",
+          "descripcion": "Exploro todo el mapa antes de la misión principal. En un proyecto nuevo hago lo mismo: leo el código y la documentación antes de tocar nada.",
+          "efectos": [
+            "+2 Curiosidad",
+            "+1 Orientación en código ajeno"
+          ]
+        },
+        {
+          "id": "fps",
+          "nombre": "Mando para shooters",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medio",
+          "uso": "Fin de semana",
+          "descripcion": "Partidas cortas que me obligan a decidir rápido y con poca información. Un descanso para la cabeza que, sin querer, entrena la calma bajo presión.",
+          "efectos": [
+            "+1 Calma bajo presión"
+          ]
+        },
+        {
+          "id": "portatil",
+          "nombre": "Consola portátil",
+          "cantidad": 1,
+          "peso": 0.4,
+          "valor": "Medio",
+          "uso": "Viajes",
+          "descripcion": "Partidas cortas en el transporte o en la fila. Aprendí a avanzar en ratos pequeños, igual que con los proyectos personales.",
+          "efectos": [
+            "+1 Constancia"
+          ]
+        },
+        {
+          "id": "ajedrez",
+          "nombre": "Peón de ajedrez",
+          "cantidad": 8,
+          "peso": 0.1,
+          "valor": "Bajo",
+          "uso": "Ocasional",
+          "descripcion": "Juego en línea, mal pero con gusto. El ajedrez me recuerda pensar dos jugadas adelante antes de cambiar algo en producción.",
+          "efectos": [
+            "+1 Planificación"
+          ]
+        },
+        {
+          "id": "dado",
+          "nombre": "Dado de veinte caras",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Sentimental",
+          "uso": "Partidas de rol",
+          "descripcion": "Noches de rol con amigos donde la historia la construimos entre todos. Es lo más parecido a una buena reunión de diseño.",
+          "efectos": [
+            "+1 Colaboración",
+            "+1 Improvisación"
+          ]
+        },
+        {
+          "id": "mapa",
+          "nombre": "Mapa de mundo abierto",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Alto",
+          "uso": "Fin de semana",
+          "descripcion": "Marco cada rincón que exploré. Me gusta tener el mapa completo antes de decidir el camino, en un juego o en una arquitectura.",
+          "efectos": [
+            "+1 Exploración"
+          ]
+        },
+        {
+          "id": "cartucho",
+          "nombre": "Cartucho retro",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "Sentimental",
+          "uso": "Recuerdo",
+          "descripcion": "Juegos que entraban en unos pocos kilobytes. Me recuerdan que las restricciones obligan a ser creativo.",
+          "efectos": [
+            "+1 Ingenio"
+          ]
+        },
+        {
+          "id": "auriculares",
+          "nombre": "Auriculares con micrófono",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medio",
+          "uso": "Fin de semana",
+          "descripcion": "Partidas en equipo donde gana quien se comunica mejor, no quien dispara mejor. Lo mismo pasa en un sprint.",
+          "efectos": [
+            "+1 Comunicación"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rituales",
+      "nombre": "Rituales",
+      "descripcion": "Tengo pequeños rituales que me ordenan la cabeza: preparar café con calma, anotar lo que pruebo y caminar cuando algo se traba. Me ayudan a bajar el ritmo y a resolver los problemas con método en lugar de a la fuerza.",
+      "items": [
+        {
+          "id": "v60",
+          "nombre": "Cafetera de filtro V60",
+          "cantidad": 1,
+          "peso": 0.4,
+          "valor": "Alto",
+          "uso": "Ocasional",
+          "descripcion": "Mi forma de bajar el ritmo. Pruebo granos de distintas regiones y cambio una sola variable por intento: molienda, temperatura o tiempo.",
+          "efectos": [
+            "+2 Paciencia",
+            "+1 Método al depurar"
+          ]
+        },
+        {
+          "id": "libreta",
+          "nombre": "Libreta de catas",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "Alto",
+          "uso": "Cada taza",
+          "descripcion": "Anoto cada intento, incluso los que salen mal. Sin registro no hay aprendizaje; es el mismo motivo por el que escribo buenos mensajes de commit.",
+          "efectos": [
+            "+1 Constancia",
+            "+1 Documentación"
+          ]
+        },
+        {
+          "id": "caminata",
+          "nombre": "Ruta de caminata nocturna",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Diario",
+          "descripcion": "Pienso mejor caminando que sentado. Cuando un problema se traba, salgo a dar una vuelta y casi siempre vuelvo con la solución, o con una mejor pregunta.",
+          "efectos": [
+            "+2 Claridad",
+            "+1 Humor"
+          ]
+        },
+        {
+          "id": "molino",
+          "nombre": "Molino de café manual",
+          "cantidad": 1,
+          "peso": 0.6,
+          "valor": "Alto",
+          "uso": "Cada taza",
+          "descripcion": "Moler a mano toma dos minutos que uso para ordenar el día. Es mi pequeño momento sin pantallas.",
+          "efectos": [
+            "+1 Calma"
+          ]
+        },
+        {
+          "id": "lista",
+          "nombre": "Lista del domingo",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Alto",
+          "uso": "Semanal",
+          "descripcion": "Cada domingo escribo tres cosas que quiero lograr en la semana. Solo tres: lo demás puede esperar.",
+          "efectos": [
+            "+1 Prioridades"
+          ]
+        },
+        {
+          "id": "vinilo",
+          "nombre": "Playlist para programar",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Diario",
+          "descripcion": "Música sin letra para concentrarme y algo más ruidoso para cuando toca refactorizar. La elijo según la tarea.",
+          "efectos": [
+            "+1 Concentración"
+          ]
+        },
+        {
+          "id": "te",
+          "nombre": "Té de la tarde",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medio",
+          "uso": "Diario",
+          "descripcion": "Una pausa obligada a media tarde. Lejos del teclado veo los problemas con otros ojos.",
+          "efectos": [
+            "+1 Perspectiva"
+          ]
+        },
+        {
+          "id": "bicicleta",
+          "nombre": "Bicicleta de los domingos",
+          "cantidad": 1,
+          "peso": 12,
+          "valor": "Alto",
+          "uso": "Semanal",
+          "descripcion": "Pedalear cuesta arriba me enseñó a dosificar la energía. Un proyecto largo se termina igual: a ritmo constante.",
+          "efectos": [
+            "+1 Resistencia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lugares",
+      "nombre": "Lugares",
+      "descripcion": "Soy de Tarija, Bolivia, y buena parte de cómo soy viene de aquí. Sus lugares me recuerdan que lo bien hecho lleva su tiempo y que la tecnología vale la pena cuando le resuelve algo a la gente de verdad.",
+      "items": [
+        {
+          "id": "valle",
+          "nombre": "Valle central de Tarija",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Incalculable",
+          "uso": "Siempre",
+          "descripcion": "Viñedos, cerros y un ritmo que no tiene apuro. De aquí viene mi idea de que lo bien hecho lleva su tiempo, y que vale la pena esperarlo.",
+          "efectos": [
+            "+2 Calma",
+            "+1 Arraigo"
+          ]
+        },
+        {
+          "id": "mercado",
+          "nombre": "Mercado Campesino",
+          "cantidad": 1,
+          "peso": 2.5,
+          "valor": "Alto",
+          "uso": "Sábados",
+          "descripcion": "Cientos de puestos, cada uno con su propio sistema. Me gusta observar cómo la gente resuelve problemas reales con lo que tiene a mano.",
+          "efectos": [
+            "+1 Empatía con el usuario"
+          ]
+        },
+        {
+          "id": "plaza",
+          "nombre": "Plaza principal",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Tardes",
+          "descripcion": "Bancos, árboles y gente sin apuro. Es donde me siento a pensar cuando necesito salir de casa.",
+          "efectos": [
+            "+1 Calma"
+          ]
+        },
+        {
+          "id": "mirador",
+          "nombre": "Mirador de la ciudad",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Ocasional",
+          "descripcion": "Ver la ciudad desde arriba me recuerda alejarme del detalle de vez en cuando para entender el conjunto.",
+          "efectos": [
+            "+1 Visión general"
+          ]
+        },
+        {
+          "id": "rio",
+          "nombre": "Río Guadalquivir",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Incalculable",
+          "uso": "Caminatas",
+          "descripcion": "Caminar junto al río es mi forma de ordenar ideas. El agua siempre encuentra el camino; intento hacer lo mismo con los problemas.",
+          "efectos": [
+            "+1 Claridad"
+          ]
+        },
+        {
+          "id": "biblioteca",
+          "nombre": "Biblioteca municipal",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Ocasional",
+          "descripcion": "Silencio, mesas grandes y libros que no buscaba. Varias ideas de proyectos nacieron hojeando estantes al azar.",
+          "efectos": [
+            "+1 Curiosidad"
+          ]
+        },
+        {
+          "id": "escritorio",
+          "nombre": "Mi escritorio",
+          "cantidad": 1,
+          "peso": 25,
+          "valor": "Alto",
+          "uso": "Diario",
+          "descripcion": "Monitor, lámpara cálida y una planta que sobrevive de milagro. Ordenarlo al empezar el día me ayuda a ordenar la cabeza.",
+          "efectos": [
+            "+1 Enfoque"
+          ]
+        },
+        {
+          "id": "universidad",
+          "nombre": "Camino a la universidad",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Sentimental",
+          "uso": "Recuerdo",
+          "descripcion": "El trayecto de todos los días durante la carrera. Ahí repasaba código mentalmente y, a veces, encontraba el error antes de llegar.",
+          "efectos": [
+            "+1 Perseverancia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ideas",
+      "nombre": "Ideas",
+      "descripcion": "Fuera del trabajo sigo construyendo: pruebas de concepto, scripts y experimentos que casi nunca ven la luz. Son mi forma de aprender, y de ahí salen las ideas y las reglas que después aplico en proyectos reales.",
+      "items": [
+        {
+          "id": "pruebas-de-concepto",
+          "nombre": "Carpeta /pruebas-de-concepto",
+          "cantidad": 37,
+          "peso": 0.1,
+          "valor": "Variable",
+          "uso": "Nocturno",
+          "descripcion": "Proyectos pequeños para probar tecnologías y conceptos nuevos. La mayoría no sale de la carpeta, y está bien: su trabajo es enseñarme algo.",
+          "efectos": [
+            "+2 Curiosidad",
+            "+1 Tolerancia al error"
+          ]
+        },
+        {
+          "id": "regla-de-tres",
+          "nombre": "Regla de las tres veces",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Constante",
+          "descripcion": "Si una tarea se repite tres veces, merece un script. La primera la hago a mano para entenderla; la tercera ya no debería existir.",
+          "efectos": [
+            "+1 Automatización",
+            "+1 Pereza productiva"
+          ]
+        },
+        {
+          "id": "calculadora",
+          "nombre": "Calculadora en Excel con macros",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Sentimental",
+          "uso": "Recuerdo",
+          "descripcion": "Mi primer \"programa\". No era elegante, pero funcionaba y le ahorraba trabajo a alguien. Sigo midiendo el software con esa misma vara.",
+          "efectos": [
+            "+1 Sentido práctico"
+          ]
+        },
+        {
+          "id": "bot",
+          "nombre": "Bot de Telegram a medio terminar",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Variable",
+          "uso": "Nocturno",
+          "descripcion": "Empezó como un recordatorio para regar las plantas y terminó con base de datos. Aún no riega nada, pero aprendí webhooks.",
+          "efectos": [
+            "+1 Curiosidad",
+            "+1 Humor"
+          ]
+        },
+        {
+          "id": "servilleta",
+          "nombre": "Diagrama en una servilleta",
+          "cantidad": 3,
+          "peso": 0,
+          "valor": "Alto",
+          "uso": "Ocasional",
+          "descripcion": "Mis mejores arquitecturas empezaron en una servilleta de café. Si no cabe ahí, probablemente es demasiado complicada.",
+          "efectos": [
+            "+1 Simplicidad"
+          ]
+        },
+        {
+          "id": "dominio",
+          "nombre": "Dominio sin usar",
+          "cantidad": 2,
+          "peso": 0,
+          "valor": "Bajo",
+          "uso": "Renovación anual",
+          "descripcion": "Todo desarrollador tiene uno. El mío espera la idea correcta y, mientras tanto, me recuerda no comprar antes de validar.",
+          "efectos": [
+            "+1 Autocrítica"
+          ]
+        },
+        {
+          "id": "teclado",
+          "nombre": "Teclado mecánico armado a mano",
+          "cantidad": 1,
+          "peso": 0.9,
+          "valor": "Alto",
+          "uso": "Diario",
+          "descripcion": "Lo armé pieza por pieza y lo programé yo mismo. Entender una herramienta por dentro cambia cómo la usas.",
+          "efectos": [
+            "+1 Atención al detalle"
+          ]
+        },
+        {
+          "id": "bombilla",
+          "nombre": "Lista de ideas para apps",
+          "cantidad": 24,
+          "peso": 0,
+          "valor": "Variable",
+          "uso": "Constante",
+          "descripcion": "Anoto cada idea, por mala que parezca. Releerla meses después me enseña cuáles resolvían un problema real.",
+          "efectos": [
+            "+1 Creatividad"
+          ]
+        }
+      ]
+    }
+  ]
+}

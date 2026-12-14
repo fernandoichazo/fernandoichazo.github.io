@@ -5,7 +5,6 @@ import ProfileChapter from '@components/perfil/ProfileChapter.astro';
 import ProjectsContent from '@components/proyectos/ProjectsContent.astro';
 import CertificationsChapter from '@components/certificaciones/CertificationsChapter.astro';
 import AboutChapter from '@components/acerca-de-mi/AboutChapter.astro';
-import ClosingFooter from '@components/acerca-de-mi/ClosingFooter.astro';
 import { directives, type Directive } from '@data/site';
 import { IDIOMAS } from '@langs';
 
@@ -28,12 +27,7 @@ const { directive } = Astro.props as { directive: Directive };
         {directive.id === 'perfil' && <ProfileChapter idioma={idioma} />}
         {directive.id === 'proyectos' && <ProjectsContent idioma={idioma} />}
         {directive.id === 'certificaciones' && <CertificationsChapter idioma={idioma} />}
-        {directive.id === 'acerca-de-mi' && (
-          <>
-            <AboutChapter idioma={idioma} />
-            <ClosingFooter idioma={idioma} />
-          </>
-        )}
+        {directive.id === 'acerca-de-mi' && <AboutChapter idioma={idioma} />}
       </LanguagePage>
     ))
   }

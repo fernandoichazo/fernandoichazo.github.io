@@ -186,7 +186,17 @@ export const en = {
   acerca: {
     nota: "What doesn't fit on a CV.",
     directiva: '— Prime directive',
-    actualmente: 'Currently',
+    inventario: {
+      titulo: 'Inventory',
+      categorias: 'Inventory categories',
+      peso: 'Weight',
+      valor: 'Value',
+      uso: 'Use',
+      efecto: 'Effect',
+      resumen: (categoria: string, n: number, peso: string) =>
+        `${categoria} · ${n} ${n === 1 ? 'item' : 'items'} · total weight ${peso}`,
+      pista: '← → category · ↑ ↓ item',
+    },
   },
   cierre: {
     linkedin: "Let's talk on LinkedIn",

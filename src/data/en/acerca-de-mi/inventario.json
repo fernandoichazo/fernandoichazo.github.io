@@ -1,0 +1,531 @@
+{
+  "provisional": true,
+  "categorias": [
+    {
+      "id": "libros",
+      "nombre": "Books",
+      "descripcion": "One of my hobbies is reading, mostly science fiction and books about how software is designed. Reading makes me slow down and hold complex ideas in my head, and that helps me think about systems as a whole before writing the first line.",
+      "items": [
+        {
+          "id": "dune",
+          "nombre": "Dune, by Frank Herbert",
+          "cantidad": 1,
+          "peso": 0.9,
+          "valor": "High",
+          "uso": "Reread",
+          "descripcion": "A world where every decision has consequences three chapters later. It made me think of systems as ecologies: touch one piece and everything else moves.",
+          "efectos": [
+            "+2 Systems thinking",
+            "+1 Patience"
+          ]
+        },
+        {
+          "id": "clean-architecture",
+          "nombre": "Clean Architecture",
+          "cantidad": 1,
+          "peso": 0.7,
+          "valor": "Medium",
+          "uso": "Reference",
+          "descripcion": "I read it slowly, with the editor open next to it. More than rules, it left me with a question I always ask: what does this depend on, and why?",
+          "efectos": [
+            "+1 Design judgement"
+          ]
+        },
+        {
+          "id": "fundacion",
+          "nombre": "Foundation, by Isaac Asimov",
+          "cantidad": 1,
+          "peso": 0.6,
+          "valor": "High",
+          "uso": "Reread",
+          "descripcion": "A science that predicts the future of whole empires. It left me with the idea that large systems are understood better by their trends than by single cases.",
+          "efectos": [
+            "+1 Long-term vision"
+          ]
+        },
+        {
+          "id": "pragmatico",
+          "nombre": "The Pragmatic Programmer",
+          "cantidad": 1,
+          "peso": 0.8,
+          "valor": "High",
+          "uso": "Reference",
+          "descripcion": "I open it when I feel I'm repeating mistakes. Every reread leaves me a different tip, and it's almost always simpler than I expected.",
+          "efectos": [
+            "+1 Craft",
+            "+1 Humility"
+          ]
+        },
+        {
+          "id": "hobbit",
+          "nombre": "The Hobbit, by J. R. R. Tolkien",
+          "cantidad": 1,
+          "peso": 0.5,
+          "valor": "Sentimental",
+          "uso": "Memory",
+          "descripcion": "The first book I read without being asked to. It taught me that a good adventure starts by leaving your comfort zone.",
+          "efectos": [
+            "+1 Imagination"
+          ]
+        },
+        {
+          "id": "cien-anos",
+          "nombre": "One Hundred Years of Solitude",
+          "cantidad": 1,
+          "peso": 0.7,
+          "valor": "High",
+          "uso": "Occasional",
+          "descripcion": "Generations repeating the same mistakes without noticing. I think of it every time I see a bug that comes back in every release.",
+          "efectos": [
+            "+1 System memory"
+          ]
+        },
+        {
+          "id": "lector",
+          "nombre": "E-reader",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "Medium",
+          "uso": "Daily",
+          "descripcion": "Hundreds of books in my pocket and a list of highlights I review now and then. It's my personal idea search engine.",
+          "efectos": [
+            "+1 Consistency"
+          ]
+        },
+        {
+          "id": "pendientes",
+          "nombre": "To-read pile",
+          "cantidad": 12,
+          "peso": 0.5,
+          "valor": "Variable",
+          "uso": "Someday",
+          "descripcion": "It grows faster than I read it, and that's fine: it reminds me there's always something new to learn.",
+          "efectos": [
+            "+1 Curiosity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juegos",
+      "nombre": "Games",
+      "descripcion": "I play on weekends: open-world RPGs and the occasional shooter. More than passing time, they're a break that trains curiosity and deciding with little information, two things I use every day in front of code.",
+      "items": [
+        {
+          "id": "rpg",
+          "nombre": "RPG save file",
+          "cantidad": 4,
+          "peso": 0.1,
+          "valor": "Priceless",
+          "uso": "Weekends",
+          "descripcion": "I explore the whole map before the main quest. On a new project I do the same: I read the code and the docs before touching anything.",
+          "efectos": [
+            "+2 Curiosity",
+            "+1 Finding my way in other people's code"
+          ]
+        },
+        {
+          "id": "fps",
+          "nombre": "Shooter controller",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medium",
+          "uso": "Weekends",
+          "descripcion": "Short matches that force me to decide fast with little information. A break for the mind that, without meaning to, trains calm under pressure.",
+          "efectos": [
+            "+1 Calm under pressure"
+          ]
+        },
+        {
+          "id": "portatil",
+          "nombre": "Handheld console",
+          "cantidad": 1,
+          "peso": 0.4,
+          "valor": "Medium",
+          "uso": "Trips",
+          "descripcion": "Short sessions on the bus or in line. I learned to make progress in small bursts, just like with side projects.",
+          "efectos": [
+            "+1 Consistency"
+          ]
+        },
+        {
+          "id": "ajedrez",
+          "nombre": "Chess pawn",
+          "cantidad": 8,
+          "peso": 0.1,
+          "valor": "Low",
+          "uso": "Occasional",
+          "descripcion": "I play online, badly but happily. Chess reminds me to think two moves ahead before changing anything in production.",
+          "efectos": [
+            "+1 Planning"
+          ]
+        },
+        {
+          "id": "dado",
+          "nombre": "Twenty-sided die",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Sentimental",
+          "uso": "Tabletop nights",
+          "descripcion": "Tabletop nights with friends where we build the story together. It's the closest thing to a good design meeting.",
+          "efectos": [
+            "+1 Collaboration",
+            "+1 Improvisation"
+          ]
+        },
+        {
+          "id": "mapa",
+          "nombre": "Open-world map",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "High",
+          "uso": "Weekends",
+          "descripcion": "I mark every corner I've explored. I like having the full map before choosing a path, in a game or in an architecture.",
+          "efectos": [
+            "+1 Exploration"
+          ]
+        },
+        {
+          "id": "cartucho",
+          "nombre": "Retro cartridge",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "Sentimental",
+          "uso": "Memory",
+          "descripcion": "Games that fit in a few kilobytes. They remind me that constraints force you to be creative.",
+          "efectos": [
+            "+1 Ingenuity"
+          ]
+        },
+        {
+          "id": "auriculares",
+          "nombre": "Headset",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medium",
+          "uso": "Weekends",
+          "descripcion": "Team matches where whoever communicates best wins, not whoever shoots best. Same thing happens in a sprint.",
+          "efectos": [
+            "+1 Communication"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rituales",
+      "nombre": "Rituals",
+      "descripcion": "I have small rituals that keep my head in order: brewing coffee slowly, writing down what I try and going for a walk when something gets stuck. They help me slow down and solve problems with method instead of brute force.",
+      "items": [
+        {
+          "id": "v60",
+          "nombre": "V60 pour-over",
+          "cantidad": 1,
+          "peso": 0.4,
+          "valor": "High",
+          "uso": "Occasional",
+          "descripcion": "My way of slowing down. I try beans from different regions and change a single variable per attempt: grind, temperature or time.",
+          "efectos": [
+            "+2 Patience",
+            "+1 Debugging method"
+          ]
+        },
+        {
+          "id": "libreta",
+          "nombre": "Tasting notebook",
+          "cantidad": 1,
+          "peso": 0.2,
+          "valor": "High",
+          "uso": "Every cup",
+          "descripcion": "I write down every attempt, even the bad ones. No record, no learning; it's the same reason I write good commit messages.",
+          "efectos": [
+            "+1 Consistency",
+            "+1 Documentation"
+          ]
+        },
+        {
+          "id": "caminata",
+          "nombre": "Night walk route",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Daily",
+          "descripcion": "I think better walking than sitting. When a problem gets stuck, I go for a walk and almost always come back with the answer, or a better question.",
+          "efectos": [
+            "+2 Clarity",
+            "+1 Humor"
+          ]
+        },
+        {
+          "id": "molino",
+          "nombre": "Hand coffee grinder",
+          "cantidad": 1,
+          "peso": 0.6,
+          "valor": "High",
+          "uso": "Every cup",
+          "descripcion": "Grinding by hand takes two minutes I use to sort out my day. It's my small screen-free moment.",
+          "efectos": [
+            "+1 Calm"
+          ]
+        },
+        {
+          "id": "lista",
+          "nombre": "Sunday list",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "High",
+          "uso": "Weekly",
+          "descripcion": "Every Sunday I write down three things I want to get done that week. Only three: everything else can wait.",
+          "efectos": [
+            "+1 Priorities"
+          ]
+        },
+        {
+          "id": "vinilo",
+          "nombre": "Coding playlist",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Daily",
+          "descripcion": "Instrumental music to focus and something louder when it's time to refactor. I pick it by task.",
+          "efectos": [
+            "+1 Focus"
+          ]
+        },
+        {
+          "id": "te",
+          "nombre": "Afternoon tea",
+          "cantidad": 1,
+          "peso": 0.3,
+          "valor": "Medium",
+          "uso": "Daily",
+          "descripcion": "A forced break mid-afternoon. Away from the keyboard I see problems with fresh eyes.",
+          "efectos": [
+            "+1 Perspective"
+          ]
+        },
+        {
+          "id": "bicicleta",
+          "nombre": "Sunday bike",
+          "cantidad": 1,
+          "peso": 12,
+          "valor": "High",
+          "uso": "Weekly",
+          "descripcion": "Riding uphill taught me to pace my energy. A long project gets finished the same way: at a steady pace.",
+          "efectos": [
+            "+1 Endurance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lugares",
+      "nombre": "Places",
+      "descripcion": "I'm from Tarija, Bolivia, and a good part of who I am comes from here. Its places remind me that things done well take time, and that technology is worth it when it actually solves something for people.",
+      "items": [
+        {
+          "id": "valle",
+          "nombre": "Tarija's central valley",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Priceless",
+          "uso": "Always",
+          "descripcion": "Vineyards, hills and a pace that is never in a hurry. It's where I got the idea that things done well take time, and that it's worth waiting for.",
+          "efectos": [
+            "+2 Calm",
+            "+1 Roots"
+          ]
+        },
+        {
+          "id": "mercado",
+          "nombre": "Mercado Campesino",
+          "cantidad": 1,
+          "peso": 2.5,
+          "valor": "High",
+          "uso": "Saturdays",
+          "descripcion": "Hundreds of stalls, each with its own system. I like watching how people solve real problems with whatever they have at hand.",
+          "efectos": [
+            "+1 User empathy"
+          ]
+        },
+        {
+          "id": "plaza",
+          "nombre": "Main square",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Afternoons",
+          "descripcion": "Benches, trees and people in no hurry. It's where I sit and think when I need to get out of the house.",
+          "efectos": [
+            "+1 Calm"
+          ]
+        },
+        {
+          "id": "mirador",
+          "nombre": "City lookout",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Occasional",
+          "descripcion": "Seeing the city from above reminds me to step back from the details now and then to understand the whole.",
+          "efectos": [
+            "+1 Big picture"
+          ]
+        },
+        {
+          "id": "rio",
+          "nombre": "Guadalquivir river",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Priceless",
+          "uso": "Walks",
+          "descripcion": "Walking by the river is how I sort out ideas. Water always finds its way; I try to do the same with problems.",
+          "efectos": [
+            "+1 Clarity"
+          ]
+        },
+        {
+          "id": "biblioteca",
+          "nombre": "Public library",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Occasional",
+          "descripcion": "Silence, big tables and books I wasn't looking for. Several project ideas were born browsing shelves at random.",
+          "efectos": [
+            "+1 Curiosity"
+          ]
+        },
+        {
+          "id": "escritorio",
+          "nombre": "My desk",
+          "cantidad": 1,
+          "peso": 25,
+          "valor": "High",
+          "uso": "Daily",
+          "descripcion": "Monitor, a warm lamp and a plant that survives by miracle. Tidying it at the start of the day helps me tidy my head.",
+          "efectos": [
+            "+1 Focus"
+          ]
+        },
+        {
+          "id": "universidad",
+          "nombre": "Road to university",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "Sentimental",
+          "uso": "Memory",
+          "descripcion": "My daily commute during my degree. I'd go over code in my head and sometimes found the bug before I arrived.",
+          "efectos": [
+            "+1 Perseverance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ideas",
+      "nombre": "Ideas",
+      "descripcion": "Outside work I keep building: proofs of concept, scripts and experiments that rarely see the light. They're how I learn, and they're where the ideas and rules I later apply to real projects come from.",
+      "items": [
+        {
+          "id": "pruebas-de-concepto",
+          "nombre": "/proofs-of-concept folder",
+          "cantidad": 37,
+          "peso": 0.1,
+          "valor": "Variable",
+          "uso": "Late night",
+          "descripcion": "Small projects to try new technologies and concepts. Most never leave the folder, and that's fine: their job is to teach me something.",
+          "efectos": [
+            "+2 Curiosity",
+            "+1 Tolerance for failure"
+          ]
+        },
+        {
+          "id": "regla-de-tres",
+          "nombre": "Rule of three",
+          "cantidad": 1,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Constant",
+          "descripcion": "If a task repeats three times, it deserves a script. I do the first one by hand to understand it; the third one shouldn't exist anymore.",
+          "efectos": [
+            "+1 Automation",
+            "+1 Productive laziness"
+          ]
+        },
+        {
+          "id": "calculadora",
+          "nombre": "Excel calculator with macros",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Sentimental",
+          "uso": "Memory",
+          "descripcion": "My first \"program\". It wasn't elegant, but it worked and saved someone time. I still measure software by that same yardstick.",
+          "efectos": [
+            "+1 Practical sense"
+          ]
+        },
+        {
+          "id": "bot",
+          "nombre": "Half-finished Telegram bot",
+          "cantidad": 1,
+          "peso": 0.1,
+          "valor": "Variable",
+          "uso": "Late night",
+          "descripcion": "It started as a reminder to water the plants and ended up with a database. It still waters nothing, but I learned webhooks.",
+          "efectos": [
+            "+1 Curiosity",
+            "+1 Humor"
+          ]
+        },
+        {
+          "id": "servilleta",
+          "nombre": "Napkin diagram",
+          "cantidad": 3,
+          "peso": 0,
+          "valor": "High",
+          "uso": "Occasional",
+          "descripcion": "My best architectures started on a coffee-shop napkin. If it doesn't fit there, it's probably too complicated.",
+          "efectos": [
+            "+1 Simplicity"
+          ]
+        },
+        {
+          "id": "dominio",
+          "nombre": "Unused domain",
+          "cantidad": 2,
+          "peso": 0,
+          "valor": "Low",
+          "uso": "Yearly renewal",
+          "descripcion": "Every developer has one. Mine waits for the right idea and, meanwhile, reminds me not to buy before validating.",
+          "efectos": [
+            "+1 Self-awareness"
+          ]
+        },
+        {
+          "id": "teclado",
+          "nombre": "Hand-built mechanical keyboard",
+          "cantidad": 1,
+          "peso": 0.9,
+          "valor": "High",
+          "uso": "Daily",
+          "descripcion": "I built it piece by piece and programmed it myself. Understanding a tool from the inside changes how you use it.",
+          "efectos": [
+            "+1 Attention to detail"
+          ]
+        },
+        {
+          "id": "bombilla",
+          "nombre": "App ideas list",
+          "cantidad": 24,
+          "peso": 0,
+          "valor": "Variable",
+          "uso": "Constant",
+          "descripcion": "I write down every idea, however bad it seems. Rereading it months later shows me which ones solved a real problem.",
+          "efectos": [
+            "+1 Creativity"
+          ]
+        }
+      ]
+    }
+  ]
+}
