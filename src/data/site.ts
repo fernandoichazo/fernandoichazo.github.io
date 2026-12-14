@@ -34,7 +34,6 @@ export const directives: Directive[] = [
     key: '2',
     slugs: { es: 'proyectos', en: 'projects' },
     file: 'PROJECTS_ARCHIVE.DAT',
-    recommended: true,
   },
   { id: 'certificaciones', key: '3', slugs: { es: 'certificaciones', en: 'certifications' }, file: 'VERIFIED_CREDS.LOG' },
   { id: 'acerca-de-mi', key: '4', slugs: { es: 'acerca-de-mi', en: 'about-me' }, file: 'BIOGRAPHY_STREAM.TXT' },
