@@ -1,7 +1,3 @@
-// Comportamiento común del cristal (calco de los scripts de las vistas index.html, perfil.html y
-// proyectos.html): ajustes (idioma, CRT y sonido), bip de fósforo, cambio de idioma, cambio de
-// pantalla con el tubo que colapsa y se vuelve a abrir, [Esc], teclas 1–4 y flechas del menú.
-// Cada pantalla es una ruta de Astro: la configuración llega en <script id="fic-config"> (RobcoLayout).
 (function () {
   var root = document.documentElement;
   var CFG = JSON.parse(document.getElementById('fic-config').textContent);
@@ -13,10 +9,8 @@
   function lang() { return root.dataset.lang === 'en' ? 'en' : 'es'; }
   function page() { return document.querySelector('.page[data-l="' + lang() + '"]'); }
   function home() { return CFG.inicio[lang()]; }
-  // Dirección de la pantalla actual en cada idioma (el detalle de un proyecto incluye su id).
   function urlFor(l) { return root.dataset.project && CFG.proyectos ? CFG.proyectos[l] + '/' + root.dataset.project : CFG.rutas[l]; }
 
-  // ---------- Sonido: bip de fósforo sintetizado (sin archivos de audio) ----------
   var audio;
   function beep(freq, dur) {
     if (root.dataset.sound !== 'on') return;
@@ -31,7 +25,6 @@
     } catch (e) {}
   }
 
-  // ---------- Ajustes: idioma, CRT y sonido tras el engranaje ----------
   var desc = document.querySelector('meta[name="description"]');
   var gear = document.querySelector('[data-gear]');
   var prefs = document.querySelector('[data-prefs]');
@@ -57,15 +50,12 @@
     document.title = I18N[l].title; desc.setAttribute('content', I18N[l].desc);
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
     gear.setAttribute('aria-label', I18N[l].gear);
-    // La barra es común a los dos idiomas: el menú de cada idioma tiene su propia dirección.
     document.querySelectorAll('.bar [data-home]').forEach(function (a) { a.setAttribute('href', CFG.inicio[l]); });
     applyCrt(root.dataset.crt);
     applySound(root.dataset.sound === 'on' ? 'on' : 'off');
     updateHere();
     if (save) { store('fic:lang', l); history.replaceState(null, '', urlFor(l)); }
   }
-  // Cambio animado: se apaga el texto visible, se cambia el idioma y el nuevo aparece en cascada
-  // (en todas las pantallas, también en el menú principal).
   var LANG_OUT = 300, RELANG_STEP = 80, RELANG_MAX = 14, relangTimer = 0, relangClean = 0;
   var RELANG_SEL = '.pcard, .pd-step, .badge, .pd-pager__link, .h2, .chapter__note, .ptabs__link, .plate, .cover__summary, .dossier__status, .h3, li, dt, dd, p, .ledger__row, .display, .directive, .close__q, .btn, .geo__caption';
   function relang() {
@@ -74,14 +64,13 @@
     var view = scroller.getBoundingClientRect(), i = 0, picked = [];
     document.querySelectorAll('.bar [data-l], .prefs [data-l], [data-here]').forEach(function (e) { if (e.offsetParent) picked.push([e, 0]); });
     page().querySelectorAll(RELANG_SEL).forEach(function (e) {
-      if (!e.offsetParent || e.parentElement.closest('.relang-pick')) return; // sin animar dos veces lo anidado
+      if (!e.offsetParent || e.parentElement.closest('.relang-pick')) return;
       var r = e.getBoundingClientRect();
-      if (r.bottom < view.top || r.top > view.bottom) return; // solo lo que está en pantalla
+      if (r.bottom < view.top || r.top > view.bottom) return;
       e.classList.add('relang-pick'); picked.push([e, Math.min(i++, RELANG_MAX)]);
     });
     document.querySelectorAll('.relang-pick').forEach(function (e) { e.classList.remove('relang-pick'); });
-    void document.body.offsetWidth; // reinicia la animación si se cambia de idioma seguido
-    // En el menú, la impresión del arranque (.print) ya terminó: se quita para que no se repita al acabar la cascada.
+    void document.body.offsetWidth;
     picked.forEach(function (p) { p[0].classList.remove('print'); p[0].style.setProperty('--ri', p[1]); p[0].classList.add('relang'); });
     relangClean = setTimeout(function () {
       picked.forEach(function (p) { p[0].classList.remove('relang'); p[0].style.removeProperty('--ri'); });
@@ -114,7 +103,6 @@
     if (!prefs.hidden && !ev.target.closest('.bar__tools')) setPrefs(false);
   });
 
-  // ---------- Cambio de pantalla: el tubo colapsa a una línea y se abre la nueva ----------
   var busy = null;
   function leave(url) {
     if (busy) { busy.cancel(); busy = null; }
@@ -126,7 +114,6 @@
     ], { duration: 220, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
     busy.onfinish = function () { location.href = url; };
   }
-  // Al volver con el botón Atrás desde la caché, la pantalla no debe quedar colapsada.
   window.addEventListener('pageshow', function () {
     busy = null;
     if (scroller.getAnimations) scroller.getAnimations().forEach(function (a) { a.cancel(); });
@@ -172,7 +159,6 @@
     var t = ev.target;
     if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
     if (/^[1-4]$/.test(ev.key)) { ev.preventDefault(); go(ev.key); return; }
-    // Flechas dentro del menú.
     var link = t.closest && t.closest('.toc__item > a');
     if (link && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
       ev.preventDefault();
@@ -187,7 +173,6 @@
   applyLang(lang(), false);
   if (isHome) return;
 
-  // Entrada: el tubo se abre con el apartado y lo recorre el barrido de escaneo.
   var sec = root.dataset.view === '2'
     ? page().querySelector(root.dataset.project ? '.pd[data-project="' + root.dataset.project + '"]' : '.plist')
     : page().querySelector('.chapter');

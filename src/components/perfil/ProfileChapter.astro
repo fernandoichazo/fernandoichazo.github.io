@@ -1,13 +1,11 @@
 ---
-// Perfil: pestañas de sección, retrato con resumen, estado, holocinta del operador, experiencia
-// y ficha (habilidades, fortalezas y formación).
 import { getImage } from 'astro:assets';
 import Chapter from '@components/robco/Chapter.astro';
 import Hologram from '@components/perfil/Hologram.astro';
 import { directives } from '@data/site';
 import { ExperienciaService, FormacionService, HabilidadService, PersonalService } from '@services/perfil';
 import { formatearPeriodo } from '@lib/fechas';
-import { rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   idioma: Idioma;
@@ -26,7 +24,6 @@ const foto = await PersonalService.getFoto(idioma);
 const retrato = foto ? await getImage({ src: foto, width: 720, format: 'webp' }) : null;
 const lugar = `${personal.ubicacion.ciudad}, ${personal.ubicacion.pais}`;
 
-// Ids de sección: el apartado y el nombre de la pestaña sin tildes (perfil-experiencia, profile-skills).
 const idDe = (nombre: string) =>
   `${slug}-${nombre
     .normalize('NFD')

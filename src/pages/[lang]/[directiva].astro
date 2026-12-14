@@ -1,6 +1,4 @@
 ---
-// Las 4 directivas en cada idioma, con su slug traducido (/es/perfil, /en/profile...).
-// Cada una muestra su apartado en los dos idiomas; el de la URL es el inicial.
 import RobcoLayout from '@layouts/RobcoLayout.astro';
 import LanguagePage from '@components/robco/LanguagePage.astro';
 import ProfileChapter from '@components/perfil/ProfileChapter.astro';
@@ -9,7 +7,7 @@ import CertificationsChapter from '@components/certificaciones/CertificationsCha
 import AboutChapter from '@components/acerca-de-mi/AboutChapter.astro';
 import ClosingFooter from '@components/acerca-de-mi/ClosingFooter.astro';
 import { directives, type Directive } from '@data/site';
-import { IDIOMAS } from '@i18n';
+import { IDIOMAS } from '@langs';
 
 export function getStaticPaths() {
   return IDIOMAS.flatMap((lang) =>

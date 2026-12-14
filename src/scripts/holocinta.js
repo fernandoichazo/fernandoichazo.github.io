@@ -1,11 +1,4 @@
-// RobCo Holo-Deck del perfil: una holocinta y su lector de sobremesa en alambre de fósforo.
 (function () {
-  // Esquema 3D en perspectiva dibujado en canvas, con la misma voz que la puerta de certificaciones
-  // y el GeoScope de la portada: anillo graduado, líneas lejanas atenuadas y halo con el CRT encendido.
-  // - Clic, Enter o Espacio: se abre la tapa, la cinta baja por la ranura y la tapa se cierra; el
-  //   lector la reproduce (carretes girando, onda en la pantalla). Otra vez: la expulsa.
-  // - Arrastrar con el botón presionado: gira la vista, con inercia al soltar.
-  // La etiqueta de la cinta lleva el nombre y el titular del perfil (data-nombre, data-titular).
   var root = document.documentElement;
   var figures = Array.prototype.slice.call(document.querySelectorAll('.holo'));
   if (!figures.length) return;
@@ -15,8 +8,6 @@
   var scroller = document.getElementById('pantalla');
   function beep(f, d) { if (window.__ficBeep) window.__ficBeep(f, d); }
 
-  // ---------- Geometría (y hacia arriba, z hacia quien mira) ----------
-  // Cada pieza es una lista de segmentos [x1, y1, z1, x2, y2, z2, peso]; peso 1 = trazo principal.
   function seg(out, a, b, w) { out.push([a[0], a[1], a[2], b[0], b[1], b[2], w]); }
   function loop(out, pts, w) { for (var i = 0; i < pts.length; i++) seg(out, pts[i], pts[(i + 1) % pts.length], w); }
   function rect(out, x0, y0, x1, y1, z, w) { loop(out, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], w); }
@@ -25,44 +16,40 @@
     for (var i = 0; i < n; i++) { var a = (i / n) * TAU; pts.push([cx + cos(a) * r, cy + sin(a) * r, z]); }
     loop(out, pts, w);
   }
-  // Prisma: el mismo contorno delante (z1) y detrás (z0), unido por aristas.
   function prism(out, outline, z0, z1, wf, wb, we) {
     loop(out, outline.map(function (p) { return [p[0], p[1], z1]; }), wf);
     loop(out, outline.map(function (p) { return [p[0], p[1], z0]; }), wb);
     outline.forEach(function (p) { seg(out, [p[0], p[1], z0], [p[0], p[1], z1], we); });
   }
 
-  // Lector: caja de sobremesa con la ranura arriba, pantalla, mandos y rejilla.
-  var RW = 1.1, RB = -1.2, RT = 0.1, RD = 0.45;       // medio ancho, base, techo, media profundidad
-  var SX = 0.8, SZ = 0.14;                             // medio ancho y media profundidad de la ranura
-  var SCREEN = [-0.95, -0.95, 0.3, -0.2];              // x0, y0, x1, y1 (en la cara delantera)
+  var RW = 1.1, RB = -1.2, RT = 0.1, RD = 0.45;
+  var SX = 0.8, SZ = 0.14;
+  var SCREEN = [-0.95, -0.95, 0.3, -0.2];
   var READER = [];
   (function () {
     var R = READER, F = RD;
     prism(R, [[-RW, RB], [RW, RB], [RW, RT], [-RW, RT]], -RD, RD, 1, 0.35, 0.55);
-    rect(R, -RW + 0.07, RB + 0.07, RW - 0.07, RT - 0.07, F + 0.005, 0.3);          // marco de la cara
-    rect(R, SCREEN[0], SCREEN[1], SCREEN[2], SCREEN[3], F + 0.01, 0.95);          // pantalla
+    rect(R, -RW + 0.07, RB + 0.07, RW - 0.07, RT - 0.07, F + 0.005, 0.3);
+    rect(R, SCREEN[0], SCREEN[1], SCREEN[2], SCREEN[3], F + 0.01, 0.95);
     rect(R, SCREEN[0] - 0.05, SCREEN[1] - 0.05, SCREEN[2] + 0.05, SCREEN[3] + 0.05, F + 0.01, 0.45);
     seg(R, [SCREEN[0] - 0.05, SCREEN[1] - 0.05, F + 0.01], [SCREEN[0], SCREEN[1], F + 0.01], 0.3);
     seg(R, [SCREEN[2] + 0.05, SCREEN[3] + 0.05, F + 0.01], [SCREEN[2], SCREEN[3], F + 0.01], 0.3);
-    circleXY(R, 0.68, -0.4, 0.15, F + 0.01, 28, 0.85);                            // mando grande
+    circleXY(R, 0.68, -0.4, 0.15, F + 0.01, 28, 0.85);
     circleXY(R, 0.68, -0.4, 0.11, F + 0.05, 24, 0.5);
-    circleXY(R, 0.68, -0.8, 0.1, F + 0.01, 22, 0.75);                             // mando pequeño
-    for (var k = 0; k < 9; k++) {                                                 // marcas del mando grande
+    circleXY(R, 0.68, -0.8, 0.1, F + 0.01, 22, 0.75);
+    for (var k = 0; k < 9; k++) {
       var a = Math.PI * (1.25 - (k / 8) * 1.5);
       seg(R, [0.68 + cos(a) * 0.19, -0.4 + sin(a) * 0.19, F + 0.01], [0.68 + cos(a) * 0.22, -0.4 + sin(a) * 0.22, F + 0.01], 0.35);
     }
-    for (var g = 0; g < 12; g++) {                                                // rejilla bajo la pantalla
+    for (var g = 0; g < 12; g++) {
       var x = -0.93 + g * 0.11;
       seg(R, [x, -1.1, F + 0.005], [x, -1.03, F + 0.005], 0.4);
     }
-    rect(R, 0.45, -1.1, 0.95, -1.03, F + 0.005, 0.35);                            // placa de modelo
-    // Techo: la ranura y su canal hacia dentro.
+    rect(R, 0.45, -1.1, 0.95, -1.03, F + 0.005, 0.35);
     loop(R, [[-SX, RT, -SZ], [SX, RT, -SZ], [SX, RT, SZ], [-SX, RT, SZ]], 0.9);
     loop(R, [[-SX - 0.07, RT, -SZ - 0.07], [SX + 0.07, RT, -SZ - 0.07], [SX + 0.07, RT, SZ + 0.07], [-SX - 0.07, RT, SZ + 0.07]], 0.35);
     [[-SX, -SZ], [SX, -SZ], [SX, SZ], [-SX, SZ]].forEach(function (c) { seg(R, [c[0], RT, c[1]], [c[0], RT - 0.3, c[1]], 0.25); });
     loop(R, [[-SX, RT - 0.3, -SZ], [SX, RT - 0.3, -SZ], [SX, RT - 0.3, SZ], [-SX, RT - 0.3, SZ]], 0.2);
-    // Patas.
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
       var x0 = c[0] * (RW - 0.12), z0 = c[1] * (RD - 0.1);
       seg(R, [x0 - 0.07, RB, z0], [x0 - 0.07, RB - 0.06, z0], 0.4);
@@ -71,41 +58,38 @@
     });
   })();
 
-  // Tapa de la ranura: bisagra en el borde trasero; coordenadas locales (dz desde la bisagra).
   var LID = [];
   (function () {
     var L = SZ * 2 + 0.06;
     loop(LID, [[-SX - 0.04, 0, 0], [SX + 0.04, 0, 0], [SX + 0.04, 0, L], [-SX - 0.04, 0, L]], 0.85);
     loop(LID, [[-SX + 0.06, 0.012, 0.05], [SX - 0.06, 0.012, 0.05], [SX - 0.06, 0.012, L - 0.05], [-SX + 0.06, 0.012, L - 0.05]], 0.35);
-    loop(LID, [[-0.16, 0, L], [0.16, 0, L], [0.12, 0, L + 0.06], [-0.12, 0, L + 0.06]], 0.6); // pestaña
+    loop(LID, [[-0.16, 0, L], [0.16, 0, L], [0.12, 0, L + 0.06], [-0.12, 0, L + 0.06]], 0.6);
   })();
   var HINGE_Z = -SZ - 0.03;
 
-  // Holocinta: cartucho con esquinas superiores achaflanadas, agarre estriado, etiqueta y ventana.
-  var TW = 0.75, TH = 0.5, TT = 0.1;                  // medio ancho, medio alto, medio grosor
-  var LABEL = [-0.62, -0.04, 0.62, 0.3];               // x0, y0, x1, y1 en la cara delantera
+  var TW = 0.75, TH = 0.5, TT = 0.1;
+  var LABEL = [-0.62, -0.04, 0.62, 0.3];
   var REEL_X = 0.24, REEL_Y = -0.27, REEL_R = 0.11;
   var TAPE = [];
   (function () {
     var T = TAPE, F = TT + 0.004;
     prism(T, [[-TW, -TH], [TW, -TH], [TW, TH - 0.12], [TW - 0.12, TH], [-TW + 0.12, TH], [-TW, TH - 0.12]], -TT, TT, 1, 0.4, 0.55);
-    for (var k = 0; k < 12; k++) {                                                // agarre estriado
+    for (var k = 0; k < 12; k++) {
       var x = -0.55 + k * 0.1;
       seg(T, [x, TH - 0.15, F], [x, TH - 0.05, F], 0.5);
     }
-    rect(T, LABEL[0], LABEL[1], LABEL[2], LABEL[3], F, 0.8);                      // etiqueta
-    rect(T, -0.44, -0.42, 0.44, -0.12, F, 0.85);                                  // ventana
+    rect(T, LABEL[0], LABEL[1], LABEL[2], LABEL[3], F, 0.8);
+    rect(T, -0.44, -0.42, 0.44, -0.12, F, 0.85);
     seg(T, [-0.44, -0.42, F], [-0.4, -0.38, F], 0.3); seg(T, [0.44, -0.42, F], [0.4, -0.38, F], 0.3);
     rect(T, -0.4, -0.38, 0.4, -0.16, F, 0.3);
-    [-0.55, 0.55].forEach(function (x) {                                          // pestañas de protección
+    [-0.55, 0.55].forEach(function (x) {
       rect(T, x - 0.06, -TH + 0.03, x + 0.06, -TH + 0.12, F, 0.45);
     });
-    seg(T, [-TW, -0.05, F - 0.004], [-TW, -0.05, -F], 0.3);                       // ranuras laterales
+    seg(T, [-TW, -0.05, F - 0.004], [-TW, -0.05, -F], 0.3);
     seg(T, [TW, -0.05, F - 0.004], [TW, -0.05, -F], 0.3);
   })();
-  var LIFT = 1.35, Y_IN = RT - 0.1 - TH;               // subida al estar fuera; centro dentro del lector
+  var LIFT = 1.35, Y_IN = RT - 0.1 - TH;
 
-  // ---------- Estado ----------
   var DUR = 2200, YAW0 = -0.5, PITCH0 = -0.2;
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   var font = (getComputedStyle(root).getPropertyValue('--pixel') || 'monospace').trim();
@@ -119,10 +103,9 @@
     };
   });
 
-  // ---------- Proyección ----------
   var V = [0, 0, 0], CAM = 7;
   function view(c, x, y, z) {
-    y -= c.cy;                                         // centro vertical: sigue a la cinta al entrar
+    y -= c.cy;
     var cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch);
     var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
     V[0] = x1; V[1] = y * cp - z1 * sp; V[2] = y * sp + z1 * cp;
@@ -132,7 +115,6 @@
     return [V[0] * f * S, -V[1] * f * S];
   }
 
-  // Texto pegado a un plano frontal (z constante): transformación afín desde tres esquinas.
   function planeText(c, S, box, z, dy, units, paint) {
     var tl = project(c, box[0], box[3] + dy, z, S), tr = project(c, box[2], box[3] + dy, z, S), bl = project(c, box[0], box[1] + dy, z, S);
     var ctx = c.ctx;
@@ -159,7 +141,6 @@
     ctx.save();
     ctx.translate(w / 2, h / 2);
 
-    // Anillo graduado, como el del GeoScope.
     var Rd = Math.min(w, h) * 0.47, dial = -(t / 90000) * TAU;
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.26)'; ctx.lineWidth = 1;
     ctx.beginPath();
@@ -171,36 +152,32 @@
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.12)';
     ctx.beginPath(); ctx.arc(0, 0, Rd * 0.97, 0, TAU); ctx.stroke();
 
-    // Línea de tiempo (p de 0 a 1): tapa que se abre, cinta que baja, tapa que se cierra.
     var p = c.p;
     var lid = p < 0.5 ? ease(p / 0.22) : 1 - ease((p - 0.78) / 0.22);
     var down = ease((p - 0.18) / 0.6);
     var bob = reduced ? 0 : 0.035 * sin(t / 900) * (1 - down);
     var ty = Y_IN + LIFT * (1 - down) + bob;
     c.cy = 0.08 - 0.5 * down;
-    var ghost = 1 - 0.5 * down;                       // dentro del lector la cinta se ve más tenue
+    var ghost = 1 - 0.5 * down;
 
     for (var b = 0; b < BUCKETS; b++) paths[b] = [];
     function put(x1, y1, z1, x2, y2, z2, wgt) {
       view(c, x1, y1, z1); var ax = V[0], ay = V[1], az = V[2];
       view(c, x2, y2, z2); var bx = V[0], by = V[1], bz = V[2];
       var fa = CAM / (CAM - az), fb = CAM / (CAM - bz);
-      var depth = Math.max(0, Math.min(1, ((az + bz) / 2 + 1.4) / 2.8)); // 0 lejos, 1 cerca
+      var depth = Math.max(0, Math.min(1, ((az + bz) / 2 + 1.4) / 2.8));
       var lvl = Math.min(BUCKETS - 1, Math.floor(wgt * (0.3 + 0.7 * depth) * BUCKETS));
       if (lvl < 0) return;
       paths[lvl].push(ax * fa * S, -ay * fa * S, bx * fb * S, -by * fb * S);
     }
     var i, s;
     for (i = 0; i < READER.length; i++) { s = READER[i]; put(s[0], s[1], s[2], s[3], s[4], s[5], s[6]); }
-    // Tapa: gira sobre la bisagra trasera (eje x).
     var la = lid * 1.95, lc = cos(la), ls = sin(la);
     for (i = 0; i < LID.length; i++) {
       s = LID[i];
       put(s[0], RT + 0.012 + s[1] + s[2] * ls, HINGE_Z + s[2] * lc, s[3], RT + 0.012 + s[4] + s[5] * ls, HINGE_Z + s[5] * lc, s[6]);
     }
-    // Cinta.
     for (i = 0; i < TAPE.length; i++) { s = TAPE[i]; put(s[0], s[1] + ty, s[2], s[3], s[4] + ty, s[5], s[6] * ghost); }
-    // Carretes: giran al reproducir; la cinta pasa por debajo de uno a otro.
     var ra = c.reel;
     [-1, 1].forEach(function (side) {
       var cx = side * REEL_X, cy = REEL_Y + ty, r = REEL_R * (side < 0 ? 1 : 0.8);
@@ -214,7 +191,6 @@
       }
     });
     put(-REEL_X, REEL_Y + ty - REEL_R, 0.02, REEL_X, REEL_Y + ty - REEL_R * 0.8, 0.02, 0.5 * ghost);
-    // Guías hacia la ranura mientras la cinta está fuera.
     var guide = 1 - ease(p / 0.15);
     if (guide > 0.02) {
       [[-SX, -1], [SX, -1], [SX, 1], [-SX, 1]].forEach(function (g) {
@@ -237,12 +213,10 @@
     }
     ctx.shadowBlur = 0;
 
-    // Textos sobre las caras delanteras, solo si miran hacia quien ve (sin espejo).
     var facing = cos(c.yaw) * cos(c.pitch);
     if (facing > 0.15) {
       var fa2 = Math.min(1, (facing - 0.15) / 0.35);
       if (crt) { ctx.shadowColor = 'rgba(' + PHOS + ', 0.6)'; ctx.shadowBlur = 4; }
-      // Etiqueta de la cinta: nombre y titular; se apaga al entrar en la ranura.
       var lab = fa2 * (1 - ease((p - 0.45) / 0.25));
       if (lab > 0.01) planeText(c, S, LABEL, TT + 0.006, ty, [124, 34], function (g, W, H) {
         g.fillStyle = 'rgba(' + PHOS + ', ' + (0.95 * lab).toFixed(3) + ')';
@@ -251,7 +225,6 @@
         g.fillStyle = 'rgba(' + PHOS + ', ' + (0.6 * lab).toFixed(3) + ')';
         fitText(g, (d.titular || '').toUpperCase(), 9, W - 16); g.fillText((d.titular || '').toUpperCase(), W / 2, H * 0.74);
       });
-      // Pantalla del lector.
       planeText(c, S, SCREEN, RD + 0.012, 0, [125, 75], function (g, W, H) {
         g.textAlign = 'left'; g.textBaseline = 'middle';
         if (c.play > 0.02) {
@@ -279,12 +252,10 @@
       });
       ctx.shadowBlur = 0;
     }
-    // Piloto: encendido mientras reproduce.
     var led = project(c, 0.95, -0.12, RD + 0.01, S);
     ctx.fillStyle = 'rgba(' + PHOS + ', ' + (0.15 + 0.8 * c.play).toFixed(3) + ')';
     ctx.beginPath(); ctx.arc(led[0], led[1], Math.max(1.5, S * 0.022), 0, TAU); ctx.fill();
 
-    // Barrido de escaneo sobre el holograma.
     if (!reduced) {
       var top = -h / 2, span = h * 1.3, y = top + ((t % 6000) / 6000) * span;
       var gr = ctx.createLinearGradient(0, y - h * 0.18, 0, y);
@@ -294,7 +265,6 @@
     ctx.restore();
   }
 
-  // ---------- Bucle ----------
   function fit(c) {
     var r = c.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (!r.width || !r.height) { c.w = 0; return; }
@@ -303,7 +273,6 @@
       c.cv.width = Math.round(r.width * dpr); c.cv.height = Math.round(r.height * dpr);
     }
   }
-  // Visible: mostrado (idioma y pantalla actuales) y dentro de la parte visible del desplazamiento.
   function visible(c) {
     if (!c.cv.getClientRects().length) return false;
     var r = c.cv.getBoundingClientRect(), v = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: innerHeight };
@@ -323,7 +292,7 @@
     if (c.drag) return;
     c.yaw += c.vel * dt;
     c.vel *= Math.pow(0.996, dt);
-    if (Math.abs(c.vel) < 0.00002) {               // en reposo: vaivén suave alrededor del ángulo base
+    if (Math.abs(c.vel) < 0.00002) {
       var sway = reduced ? 0 : 0.2 * sin((now - t0) / 5200);
       c.yaw += (YAW0 + sway - c.yaw) * Math.min(1, dt / 2400);
       c.pitch += (PITCH0 - c.pitch) * Math.min(1, dt / 2400);
@@ -340,7 +309,6 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- Interacción ----------
   function toggle(c) {
     c.inside = !c.inside;
     if (c.inside) c.clock = 0;

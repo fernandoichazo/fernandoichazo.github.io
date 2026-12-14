@@ -1,7 +1,5 @@
-// Contenido de la directiva [4] ACERCA DE MÍ. Única puerta de acceso a src/data/<idioma>/acerca-de-mi/.
-// PLACEHOLDER: el contenido de los JSON es ficticio; reemplázalo por información real antes de publicar.
 import type { Atributo, Biografia, DatoCurioso, EstadoActual, Pasatiempo, Pasion } from '@interfaces/acerca-de-mi';
-import { cadaIdioma, enIdioma, verificarIds, type Idioma, type PorIdioma } from '@i18n';
+import { cadaIdioma, enIdioma, verificarIds, type Idioma, type PorIdioma } from '@langs';
 import biografiaEs from '@data/es/acerca-de-mi/biografia.json';
 import pasionesEs from '@data/es/acerca-de-mi/pasiones.json';
 import tiempoLibreEs from '@data/es/acerca-de-mi/tiempo-libre.json';
@@ -28,7 +26,6 @@ verificarIds('acerca-de-mi/atributos.json', atributos);
 verificarIds('acerca-de-mi/actualmente.json', actualmente);
 verificarIds('acerca-de-mi/datos-curiosos.json', datosCuriosos);
 
-// Los atributos se dibujan como barra de 10 celdas: un valor fuera de rango detiene el build.
 for (const [idioma, lista] of cadaIdioma(atributos)) {
   for (const atributo of lista) {
     if (!Number.isInteger(atributo.valor) || atributo.valor < 1 || atributo.valor > 10) {

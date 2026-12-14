@@ -1,8 +1,4 @@
 ---
-// Documento del portafolio RobCo: preferencias antes de pintar, escena e intro del Pip-Boy (solo en la
-// portada), cristal con su barra y la pantalla. Cada página lleva su contenido en los dos idiomas
-// (un <div class="page" data-l> por idioma, ver LanguagePage.astro); el idioma de la URL es el inicial y
-// cambiarlo en los ajustes es inmediato y actualiza la dirección (src/scripts/shell.js).
 import '@styles/robco.css';
 import PipBoyBoot from '@components/robco/PipBoyBoot.astro';
 import ScreenBar from '@components/robco/ScreenBar.astro';
@@ -17,18 +13,14 @@ import {
   traducir,
   type Idioma,
   type Pagina,
-} from '@i18n';
+} from '@langs';
 
 type Meta = 'inicio' | 'perfil' | 'proyectos' | 'certificaciones' | 'acerca-de-mi';
 
 interface Props {
-  /** Pantalla actual: enlaces a su versión en el otro idioma. */
   pagina: Pagina;
-  /** "home" en la portada; la tecla (1–4) del apartado en los demás. */
   vista: 'home' | '1' | '2' | '3' | '4';
-  /** Título y descripción de la pantalla (src/i18n, meta). */
   meta: Meta;
-  /** Detalle de proyecto abierto al cargar. */
   proyecto?: string;
 }
 
@@ -45,7 +37,6 @@ const metas = Object.fromEntries(
   ),
 ) as Record<Idioma, { titulo: string; descripcion: string }>;
 
-// Configuración para los scripts del cliente.
 const porIdioma = <T,>(fn: (l: Idioma) => T) => Object.fromEntries(IDIOMAS.map((l) => [l, fn(l)])) as Record<Idioma, T>;
 const config = {
   i18n: porIdioma((l) => {
@@ -99,7 +90,6 @@ const boot = vista === 'home';
         try { crt = localStorage.getItem('fic:crt'); snd = localStorage.getItem('fic:sound'); booted = sessionStorage.getItem('fic:booted'); } catch (e) {}
         r.dataset.crt = crt === 'off' ? 'off' : 'on';
         r.dataset.sound = snd === 'on' ? 'on' : 'off';
-        // La intro del Pip-Boy corre una vez por sesión, solo en la portada.
         if (r.dataset.boot === 'pending') {
           var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           r.dataset.boot = !reduced && !booted ? 'run' : 'skip';

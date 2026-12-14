@@ -1,5 +1,3 @@
-// Textos de interfaz en inglés. Este diccionario define las claves: los demás idiomas se
-// declaran con el tipo Diccionario, así que una traducción faltante no pasa `astro check`.
 import type { DirectivaId } from '@data/site';
 import type { CategoriaCredencial } from '@interfaces/certificaciones';
 import type { EstadoProyecto } from '@interfaces/proyectos';

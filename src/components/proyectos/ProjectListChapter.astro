@@ -1,13 +1,10 @@
 ---
-// Listado de proyectos: resumen y todas las fichas en una rejilla de tres columnas, con pestañas
-// (todos, destacados, archivados, en curso) y filtros por categoría que se combinan entre sí
-// (se activan con JS; sin él se ven todos).
 import Chapter from '@components/robco/Chapter.astro';
 import ProjectFile from '@components/proyectos/ProjectFile.astro';
 import { directives } from '@data/site';
 import { ProyectoService } from '@services/proyectos';
 import { formatearFecha } from '@lib/fechas';
-import { rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   idioma: Idioma;

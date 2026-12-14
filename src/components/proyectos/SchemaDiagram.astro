@@ -1,16 +1,11 @@
 ---
-// Un diagrama de arquitectura en fósforo (src/data/<idioma>/proyectos/diagramas.json).
-// Con varios diagramas cada figura es un panel de las pestañas de ProjectDossier.
 import type { Diagrama } from '@interfaces/proyectos';
-import { traducir, type Idioma } from '@i18n';
+import { traducir, type Idioma } from '@langs';
 
 interface Props {
   diagrama: Diagrama;
-  /** Número de figura (1, 2…). */
   numero: number;
-  /** id de la figura; el de la flecha y la pestaña se derivan de él. */
   id: string;
-  /** id de la pestaña que la controla, si hay pestañas. */
   pestana?: string;
   marcador: string;
   idioma: Idioma;

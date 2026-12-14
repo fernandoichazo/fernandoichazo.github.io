@@ -1,10 +1,8 @@
 ---
-// Ficha de un proyecto en el listado: fila ancha (destacados) o tarjeta de la rejilla (archivo).
-// Toda la ficha abre el detalle sin recargar (src/scripts/proyectos.js).
 import StatusMark from '@components/robco/StatusMark.astro';
 import type { ProyectoDetalle } from '@interfaces/proyectos';
 import { formatearFecha } from '@lib/fechas';
-import { paginaProyecto, rutaDe, traducir, type Idioma } from '@i18n';
+import { paginaProyecto, rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   proyecto: ProyectoDetalle;

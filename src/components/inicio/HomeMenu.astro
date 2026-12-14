@@ -1,13 +1,11 @@
 ---
-// Portada: cabecera RobCo con el log de arranque, bienvenida, menú de las cuatro directivas y el
-// GeoScope. El menú se recorre con 1–4, las flechas o el cursor (src/scripts/shell.js).
 import ChapterIcon from '@components/robco/ChapterIcon.astro';
 import GeoLink from '@components/inicio/GeoLink.astro';
 import { directives, system } from '@data/site';
 import { ExperienciaService } from '@services/perfil';
 import { ProyectoService } from '@services/proyectos';
 import { CredencialService } from '@services/certificaciones';
-import { rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   idioma: Idioma;

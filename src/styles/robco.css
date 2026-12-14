@@ -1,5 +1,3 @@
-/* Estilos del portafolio RobCo (fósforo, Pip-Boy y apartados).
-   Calco de las vistas HTML de referencia; el retrato llega en --retrato desde ProfileDossier. */
 @font-face { font-family: 'Cutive Mono'; src: url('/fonts/cutive-mono.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
@@ -19,8 +17,6 @@
   --mono: 'Cutive Mono', ui-monospace, monospace;
   --pixel: 'Cutive Mono', ui-monospace, monospace;
 
-  /* Escala de textos pequeños (datos, menús, etiquetas). En computadora sube un paso: la
-     Cutive Mono es de trazo fino y en estos tamaños cuesta leerla. */
   --fs-2xs: 0.6875rem;
   --fs-xs: 0.75rem;
   --fs-sm: 0.8125rem;
@@ -68,7 +64,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Capas CRT: tenues, detrás de la lectura y desactivables. */
 body::before, body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 20; }
 body::before {
   background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
@@ -79,7 +74,6 @@ body::after { background: radial-gradient(130% 100% at 50% 45%, transparent 55%,
 
 ::selection { background: var(--phos); color: var(--ground); }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-/* Destinos de foco programático (títulos, #main): reciben el foco para los lectores de pantalla, sin anillo visible. */
 [tabindex='-1']:focus { outline: none; }
 html { scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
 ::-webkit-scrollbar { width: 10px; }
@@ -91,11 +85,9 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Idioma: solo se muestra el bloque del idioma activo. */
 :root:not([data-lang='en']) [data-l='en'],
 :root[data-lang='en'] [data-l='es'] { display: none !important; }
 
-/* ---------- Tipografía ---------- */
 .data { font-family: var(--mono); font-size: var(--fs-sm); letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5; }
 .dim { color: var(--ink-2); }
 .display {
@@ -117,7 +109,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .ico { flex: none; }
 .mark { flex: none; vertical-align: -2px; color: var(--phos); }
 
-/* ---------- Barra superior ---------- */
 .bar {
   position: sticky; top: 0; z-index: 30;
   height: var(--bar-h);
@@ -151,9 +142,8 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .toggle { border: 1px solid var(--rule-2); }
 .toggle span { color: var(--phos); }
 .bar__tools > * { position: relative; }
-.bar__tools > *::after { content: ''; position: absolute; inset: -4px 0; } /* objetivo táctil de 44px */
+.bar__tools > *::after { content: ''; position: absolute; inset: -4px 0; }
 
-/* ---------- Página ---------- */
 .page { max-width: 90rem; margin-inline: auto; padding-inline: var(--gutter); }
 .margin { color: var(--ink-2); }
 
@@ -172,7 +162,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .btn--ghost:hover { border-color: var(--phos); color: var(--phos); }
 .btn:active { transform: translateY(1px); }
 
-/* Portada */
 .cover {
   display: grid;
   grid-template-columns: var(--margin-col) minmax(0, 1fr);
@@ -211,7 +200,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .reg--br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
 .plate figcaption { margin-top: 0.75rem; font-family: var(--serif); font-style: italic; font-size: var(--fs-lg); color: var(--ink-2); }
 
-/* Índice */
 .toc {
   display: grid; grid-template-columns: var(--margin-col) minmax(0, 1fr) minmax(12rem, 17rem); gap: 0 clamp(2rem, calc(4 * var(--sw)), 4.5rem);
   align-items: start;
@@ -233,7 +221,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
   transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
 }
 .toc__key { font-family: var(--pixel); font-size: 2.25rem; line-height: 1; color: var(--phos); }
-/* Iconos Fallout del menú (placa, engranaje, medalla, holocinta): heredan el color del fósforo. */
 .toc__key { display: grid; place-items: center; }
 .toc__ico { width: 0.9em; height: 0.9em; display: block; }
 :root[data-crt='on'] .toc__ico { filter: drop-shadow(0 0 4px var(--phos-glow)); }
@@ -245,7 +232,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .toc__count { color: var(--ink-2); white-space: nowrap; }
 .toc__item > a:hover, .toc__item > a:focus-visible { background: var(--ground-3); }
 .toc__item > a:hover .toc__title { color: var(--phos); }
-/* La entrada recomendada va invertida, como la fila activa de un termlink. */
 .toc__item.is-rec > a { background: var(--phos); color: var(--ground); position: relative; z-index: 21; }
 .toc__item.is-rec .toc__key, .toc__item.is-rec .toc__desc, .toc__item.is-rec .toc__count { color: var(--ground); }
 .toc__item.is-rec .toc__leader { border-color: rgb(5 10 7 / 0.45); }
@@ -257,7 +243,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .vats strong { font-family: var(--mono); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; font-size: var(--fs-sm); margin-right: 0.35rem; }
 .vats .sight { flex: none; margin-top: -0.1rem; }
 
-/* Capítulos */
 .chapter {
   position: relative;
   display: grid; grid-template-columns: var(--margin-col) minmax(0, 1fr); gap: 0 clamp(2rem, calc(4 * var(--sw)), 4.5rem);
@@ -272,11 +257,9 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .chapter__back { margin-top: 3rem; }
 .chapter:focus { outline: none; }
 .h2__key { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Iconos Fallout de los capítulos (mismos que el menú). */
 .chapter__ico { display: block; width: 0.8em; height: 0.8em; }
 .h2__ico { display: inline-block; width: 0.8em; height: 0.8em; vertical-align: -0.05em; }
 
-/* Barrido de escaneo al llegar a un capítulo. */
 .chapter::after {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
   background: var(--phos); box-shadow: 0 0 18px 4px var(--phos-glow);
@@ -290,7 +273,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 }
 :root[data-crt='off'] .chapter::after { box-shadow: none; }
 
-/* §1 */
 .ledger { border-top: 1px solid var(--rule); }
 .ledger__row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--rule); }
 .ledger__when { color: var(--ink-2); padding-top: 0.2rem; }
@@ -311,7 +293,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .plain li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.4rem; height: 1px; background: var(--phos); }
 .plain--edu li { display: grid; gap: 0.1rem; }
 
-/* §2 */
 .case { padding-block: 2.25rem 2.5rem; border-top: 1px solid var(--rule-2); }
 .case + .case { margin-top: 0.5rem; }
 .case__meta { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--ink-2); }
@@ -349,7 +330,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .archive__name { display: block; font-weight: 600; color: var(--ink); }
 .archive__tag { display: block; margin-top: 0.2rem; color: var(--ink-2); max-width: 52ch; }
 
-/* §3 */
 .creds { border-top: 1px solid var(--rule); }
 .cred { display: grid; grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 16rem) 8rem; gap: 1.5rem; align-items: baseline; padding-block: 1.1rem; border-bottom: 1px solid var(--rule); }
 .cred__when { color: var(--ink-2); }
@@ -359,7 +339,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .cred__link { text-align: right; }
 .cred__link .link { min-height: 0; }
 
-/* §4 */
 .lede { font-family: var(--serif); font-size: clamp(1.375rem, 1.1rem + calc(1 * var(--sw)), 1.875rem); line-height: 1.45; max-width: 46ch; color: var(--ink); text-wrap: pretty; }
 .directive { margin-block: 3.5rem; padding-block: 2rem; border-block: 1px solid var(--rule-2); max-width: 56rem; }
 .directive figcaption { margin-top: 1rem; font-family: var(--serif); font-style: italic; color: var(--ink-2); }
@@ -369,21 +348,11 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
 .spec--now dt, .spec--now dd { margin: 0; padding-block: 0.9rem; border-bottom: 1px solid var(--rule); }
 .spec--now dt { padding-top: 1.05rem; }
 
-/* Cierre */
 .close { display: grid; grid-template-columns: var(--margin-col) minmax(0, 1fr); gap: 0 clamp(2rem, calc(4 * var(--sw)), 4.5rem); padding-block: clamp(4rem, calc(12 * var(--sh)), 8rem) 3rem; }
 .close__body { grid-column: 2; }
 .close__q { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 1.3rem + calc(2.6 * var(--sw)), 3.75rem); line-height: 1.08; letter-spacing: -0.015em; color: var(--ink); max-width: 22ch; text-wrap: balance; }
 .colophon { text-transform: none; letter-spacing: 0.02em; font-size: var(--fs-md); margin-top: clamp(4rem, calc(10 * var(--sh)), 6rem); padding-top: 1.25rem; border-top: 1px solid var(--rule); }
 
-/* ---------- Marco del Pip-Boy: filo de carcasa alrededor de la pantalla ----------
-   La pantalla ocupa casi toda la ventana: solo queda un filo del bisel y de la carcasa
-   (18 px en escritorio, 10 px en pantallas estrechas). En escritorio el filo es del Pip-Boy 3000;
-   en móviles en vertical, del Pip-Phone 3000.
-   La escena SVG completa solo se ve en la intro: la cámara se acerca hasta que el cristal cubre
-   la pantalla y el dispositivo cede su lugar al filo.
-   --k es el tamaño en px de una unidad de la escena con el cristal cubriendo la pantalla.
-   Pip-Boy 3000 (.pb-scene): cristal de 426.4 × 345.6 desde (606, 278.4).
-   Pip-Phone 3000 (.pp-scene): cristal de 446 × 622 desde (218, 318). */
 :root {
   --edge: 18px;
   --tube-radius: 26px;
@@ -417,7 +386,6 @@ ol[role='list'], ul[role='list'] { list-style: none; padding: 0; }
     --bezel-edge: 7px;
   }
 }
-/* Móviles en vertical y ventanas estrechas: Pip-Phone. Misma consulta que PHONE en el script. */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) and (orientation: portrait) {
   :root {
     --casing: #626049;
@@ -438,7 +406,6 @@ body {
   background: var(--casing);
 }
 
-/* Filo: goma, hueco oscuro y canto claro que siguen el radio del tubo; el último pinta la carcasa. */
 .frame > * { position: fixed; z-index: 30; pointer-events: none; transition: opacity 260ms ease-out; }
 .frame__bezel {
   inset: var(--edge);
@@ -449,7 +416,6 @@ body {
     0 0 0 var(--bezel-edge) var(--casing-edge),
     0 0 0 100vmax var(--casing);
 }
-/* Luz rasante y desgaste de la carcasa, con un hueco alrededor del bisel. */
 .frame__shade {
   inset: 0;
   z-index: 31;
@@ -462,8 +428,6 @@ body {
   mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) content-box;
 }
 
-/* Dispositivo completo: solo durante la intro. Su reposo es el último cuadro del acercamiento
-   (cristal cubriendo la pantalla, centrado), así que cancelar la animación no salta. */
 .stage {
   position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   background: radial-gradient(ellipse 70% 60% at 50% 45%, #07110b 0%, #020503 70%);
@@ -479,7 +443,6 @@ body {
   top: calc(var(--win-top) + var(--win-h) / 2 - (var(--glass-y) + var(--glass-h) / 2) * var(--k));
 }
 .stage .pb-scene { width: calc(1600 * var(--k)); height: calc(1000 * var(--k)); }
-/* El viewBox del Pip-Phone empieza en (-160, -120): se compensa en la posición. */
 .stage .pp-scene {
   display: none;
   width: calc(1184 * var(--k)); height: calc(1392 * var(--k));
@@ -489,14 +452,12 @@ body {
   .stage .pb-scene { display: none; }
   .stage .pp-scene { display: block; }
 }
-/* Reposo del dispositivo encendido; los puntos de giro los usa la intro. */
 .stage .pb-beam { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .stage .pb-rig { transform-box: view-box; transform-origin: 800px 500px; }
 .stage .pb-hand { transform-box: view-box; transform-origin: 1290px 540px; }
 .stage .pp-scene .pb-rig { transform-origin: 432px 576px; }
 .stage .pb-switch { transform-box: view-box; transform-origin: 592px 1025px; transform: scaleY(-1); }
 
-/* Cristal: la página entera se desplaza aquí dentro. */
 .screen {
   position: fixed; z-index: 1;
   left: var(--win-left); top: var(--win-top);
@@ -520,7 +481,6 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--rule-2) transparent;
 }
-/* Capas CRT (scanlines y viñeta) recortadas al cristal, con su sombra interior. */
 body::before, body::after {
   inset: var(--win-top) auto auto var(--win-left);
   width: var(--win-w); height: var(--win-h);
@@ -534,9 +494,6 @@ body::after {
 }
 :root[data-crt='off'] body::after { display: block; background: none; }
 
-/* ---------- Intro del Pip-Boy sobre la escena del marco ----------
-   La cámara parte del plano general y termina en el encuadre del marco; ahí se enciende
-   la pantalla. Si el script no llegara a ejecutarse, a los 4 s todo queda en reposo. */
 .intro { display: none; }
 :root[data-boot='run']:not([data-intro='done']) .intro {
   position: fixed; inset: 0; z-index: 40; display: block; cursor: pointer;
@@ -556,9 +513,6 @@ body::after {
 @keyframes intro-failsafe { to { visibility: hidden; pointer-events: none; } }
 @keyframes intro-show { to { visibility: visible; opacity: 1; transform: none; } }
 
-/* ---------- Portada: bienvenida y menú de cuatro opciones ----------
-   Ocupa justo el alto del cristal bajo la barra: al entrar se ven el mensaje y las cuatro
-   opciones; el monitor (GeoScope) llena el hueco que queda. Los capítulos siguen debajo. */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -572,8 +526,6 @@ body::after {
 .home__head { grid-area: head; }
 .home__os { color: var(--ink-2); }
 .home__head { container-type: inline-size; }
-/* La bienvenida se ajusta a una línea según su largo (--chars, por idioma): cada carácter de la
-   monoespaciada ocupa ~0.6em, así ningún idioma se parte donde otro cabe. Con menos de 2rem, se parte. */
 .home__welcome { margin-top: 0.4rem; font-size: clamp(2rem, min(0.6rem + 5.2 * var(--sw), 100cqi / (var(--chars, 26) * 0.6)), 4.75rem); }
 .home__who {
   margin-top: 0.6rem;
@@ -593,7 +545,6 @@ body::after {
 
 .home__scope { grid-area: scope; min-height: 0; container: scope / size; }
 .home__scope > * { height: 100%; }
-/* Franja muy baja: solo la onda de la señal, a todo el ancho; sin hueco, nada. */
 @container scope (max-height: 4rem) {
   .home .geo__stage, .home .geo__title, .home .geo__state { display: none; }
   .home .geo { justify-content: center; }
@@ -602,7 +553,6 @@ body::after {
 }
 @container scope (max-height: 1.25rem) { .home .home__scope > .geo { display: none; } }
 
-/* Cristal ancho (Pip-Boy 3000): menú a la izquierda y monitor a la derecha. */
 @container screen (min-width: 46rem) {
   .home {
     grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.62fr);
@@ -611,7 +561,6 @@ body::after {
   }
   .home__scope { min-height: 12rem; }
 }
-/* Cristal bajo: el menú tiene prioridad sobre las descripciones. */
 @container screen (max-height: 46rem) {
   .home .toc__desc { display: none; }
   .home .toc__item > a { min-height: 3.25rem; padding-block: 0.35rem; }
@@ -629,7 +578,6 @@ body::after {
   .home__welcome { font-size: 1.75rem; }
 }
 @media (hover: none) { .home__hint { display: none; } }
-/* Cristal angosto (móvil): sin línea de manual, ubicación, LinkedIn ni descripciones (están en §1). */
 @container screen (max-width: 30rem) {
   .home__os, .home .toc__desc { display: none; }
   .home__status > :not(.data:first-child) { display: none; }
@@ -639,7 +587,6 @@ body::after {
   .home__sep { display: none; }
 }
 
-/* §1 abre con el resumen, el estado y el retrato. */
 .dossier {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem);
@@ -653,7 +600,6 @@ body::after {
   .dossier__plate { max-width: 15rem; }
 }
 
-/* ---------- GeoScope: globo de alambre en fósforo ---------- */
 .geo { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 .geo__stage { position: relative; flex: 1 1 0; min-height: 0; align-self: stretch; }
 .geo__svg {
@@ -690,7 +636,6 @@ body::after {
 .geo__wave { width: 100%; height: 1.75rem; overflow: hidden; border-block: 1px solid var(--rule); }
 .geo__wave-line { stroke: var(--phos); stroke-width: 1.25; animation: geo-wave 3.2s linear infinite; }
 .geo__dot { animation: geo-blink 2.4s steps(1) infinite; }
-/* Franja ancha y baja (bajo el menú en el Pip-Phone): globo a la izquierda, leyenda al lado. */
 @container scope (aspect-ratio > 2.2) {
   .geo { flex-direction: row; justify-content: center; gap: 1rem; }
   .geo__stage { flex: 0 0 auto; aspect-ratio: 1; }
@@ -715,7 +660,6 @@ body::after {
 .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 50; padding: 0.75rem 1rem; background: var(--phos); color: var(--ground); font-weight: 600; }
 .skip-link:focus { top: 0.75rem; }
 
-/* ---------- Responsive ---------- */
 @container screen (max-width: 1100px) {
   .page { --margin-col: 9rem; }
   .toc { grid-template-columns: var(--margin-col) minmax(0, 1fr) minmax(10rem, 13rem); }
@@ -785,8 +729,6 @@ body::after {
   :root { --ink-2: #b4dcc4; --rule: #3a7a57; }
 }
 
-/* ---------- Pantallas: el menú y un apartado por pantalla ----------
-   data-view en <html> ("home" o 1–4) decide qué se ve; se fija antes de pintar según la dirección. */
 .page > .chapter, .page > .close { display: none; }
 :root[data-view='1'] .page > [data-key='1'],
 :root[data-view='2'] .page > [data-key='2'],
@@ -798,11 +740,9 @@ body::after {
 .page > .close { border-top: 1px solid var(--rule); }
 .screen__scroll { transform-origin: 50% 50%; }
 
-/* Portada: la bienvenida respira más ahora que va sola. */
 .home__welcome { margin-top: 0; }
 .home__toc { margin-top: clamp(0.5rem, 2 * var(--sh), 1.75rem); }
 
-/* ---------- Barra: marca, regreso al menú y engranaje de ajustes ---------- */
 .bar { gap: 1.25rem; }
 .bar__back, .bar__here { display: none; }
 :root:not([data-view='home']) .bar__back { display: inline-flex; }
@@ -846,7 +786,6 @@ body::after {
 :root[data-crt='on'] .prefs { box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.9), 0 0 24px -12px var(--phos-glow); }
 
 
-/* ---------- Portada: cabecera RobCo y log de arranque (como el terminal del sitio Astro) ---------- */
 .home__sys { margin-bottom: clamp(1rem, 3 * var(--sh), 2.25rem); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
 .home__title { font-size: clamp(0.875rem, 0.8rem + 0.25 * var(--sw), 1.0625rem); line-height: 1.6; color: var(--phos); }
 :root[data-crt='on'] .home__title { text-shadow: 0 0 6px var(--phos-glow); }
@@ -854,21 +793,16 @@ body::after {
 .home__log { margin-top: clamp(0.6rem, 1.8 * var(--sh), 1.1rem); font-size: var(--fs-sm); line-height: 1.75; color: var(--ink-2); }
 .home__prefix { color: var(--rule-2); }
 .home__ok { color: var(--phos); }
-/* Cristal angosto (móvil): cabecera corta y sin log, para que el menú quepa. */
 @container screen (max-width: 40rem) {
   .home__os-long, .home__log { display: none; }
   .home__os-short { display: inline; }
 }
-/* Cristal bajo: el log cede su sitio al menú. */
 @container screen (max-height: 44rem) { .home__log { display: none; } }
-/* Cristal muy bajo (móvil en horizontal): el menú tiene prioridad. */
 @container screen (max-height: 26rem) { .home__sys { display: none; } }
-/* Tras la intro, la portada se imprime línea a línea. */
 :root[data-boot='run'] .home .print { opacity: 0; }
 :root[data-boot='run'][data-intro='done'] .home .print { animation: print-line 0.14s linear forwards; animation-delay: calc(0.15s + var(--i) * 90ms); }
 @keyframes print-line { to { opacity: 1; } }
 
-/* ---------- Portada a todo el ancho: menú a la izquierda, globo en el resto ---------- */
 :root[data-view='home'] .page { max-width: none; padding-inline: clamp(1rem, 2.6 * var(--sw), 3rem); }
 .home { min-height: calc(var(--win-h) - var(--bar-h)); }
 .home__scope { container: scope / size; }
@@ -883,17 +817,12 @@ body::after {
   }
   .home__scope { min-height: 0; margin-block: calc(-1 * clamp(0.5rem, 2 * var(--sh), 1.5rem)); }
 }
-/* Cristal intermedio: la columna del menú cede para que el globo no quede diminuto. */
 @container screen (min-width: 46rem) and (max-width: 64rem) {
   .home { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); }
 }
-/* El globo se puede arrastrar para girarlo. */
 .geo__canvas { cursor: grab; touch-action: none; pointer-events: auto; }
 .geo__canvas.is-dragging { cursor: grabbing; }
 
-/* ---------- Apartados a todo el ancho, como la portada ----------
-   Todas las vistas usan el ancho completo del cristal; el texto corrido conserva una medida
-   legible y lo que sobra lo ocupan columnas. */
 .page { max-width: none; padding-inline: clamp(1rem, 2.6 * var(--sw), 3rem); }
 .page > .chapter { column-gap: clamp(1.5rem, 3 * var(--sw), 4rem); }
 .chapter__note { max-width: 72ch; }
@@ -901,8 +830,6 @@ body::after {
 .schema { max-width: 72rem; }
 .directive, .spec--now { max-width: none; }
 .archive__tag { max-width: 80ch; }
-/* ---------- Perfil: pestañas, retrato con resumen, estado, experiencia y ficha ---------- */
-/* Pestañas: siguen bajo la barra mientras se recorre el apartado y llevan a cada sección. */
 .ptabs {
   position: sticky; top: var(--bar-h); z-index: 29;
   margin-bottom: clamp(1.75rem, 4 * var(--sh), 3rem);
@@ -923,7 +850,6 @@ body::after {
 .ptabs__list li:first-child .ptabs__link { padding-left: 0; }
 .psec { scroll-margin-top: 4rem; }
 
-/* Retrato a la izquierda y el resumen a su derecha; el estado, debajo de ambos. */
 [data-key='1'] .dossier {
   grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr);
   align-items: center; margin-bottom: 0;
@@ -933,10 +859,7 @@ body::after {
 .dossier__status { margin-top: clamp(1.5rem, 3 * var(--sh), 2.25rem); padding-block: 0.6rem; border-block: 1px solid var(--rule); }
 [data-key='1'] .psec > .h3 { margin-top: clamp(2.5rem, 6 * var(--sh), 4rem); }
 
-/* Perfil en una sola columna a la izquierda, con el mismo ancho que el menú de la portada.
-   El espacio de la derecha (el del globo en la portada) queda libre: ahí irá contenido más adelante. */
 @container screen (min-width: 46rem) {
-  /* Mismo reparto que la portada (menú 6 : globo 4): el contenido ocupa la parte izquierda. */
   [data-key='1'] { --pcol: calc((100% - clamp(1rem, 3 * var(--sw), 4rem)) * 0.6); }
   [data-key='1'] .chapter__body > :is(.dossier, .dossier__status, .psec), [data-key='1'] .pfile { max-width: var(--pcol); }
 }
@@ -952,8 +875,6 @@ body::after {
   .ptabs__link { padding: 0 0.75rem; }
 }
 
-/* Retrato y resumen centrados: ocupan todo el ancho (no la columna izquierda), más grandes,
-   con poco aire arriba y abajo. */
 [data-key='1'] .chapter__body > .dossier {
   max-width: none;
   grid-template-columns: minmax(11rem, 22rem) minmax(0, 60ch);
@@ -967,9 +888,6 @@ body::after {
   [data-key='1'] .chapter__body > .dossier { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 }
 
-/* ---------- Apartados alineados con la portada ----------
-   Sin columna de margen: el contenido arranca en el mismo borde que la portada y el icono
-   del apartado va junto al título. */
 .page > .chapter, .page > .close { grid-template-columns: minmax(0, 1fr); }
 .page > .chapter .chapter__head { display: block; margin-bottom: clamp(1.5rem, 3 * var(--sh), 2.25rem); }
 .page > .chapter .chapter__head .margin, .page > .close .margin { display: none; }
@@ -977,9 +895,6 @@ body::after {
 .page > .chapter .h2__key { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-right: 0.35em; }
 .page > .chapter .chapter__body, .page > .close .close__body { grid-column: 1; }
 
-/* ---------- Holocinta del operador: ocupa el espacio libre de la derecha ----------
-   El resumen (retrato y texto) cruza todo el ancho; desde Experiencia hacia abajo el contenido
-   sigue en la columna izquierda y a la derecha se proyecta la holocinta y su lector. */
 .holo { display: none; }
 @container screen (min-width: 46rem) {
   [data-key='1'] .chapter__body {
@@ -1008,8 +923,6 @@ body::after {
 @keyframes holo-blink { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .holo__dot { animation: none; } }
 
-/* ---------- Cambio de idioma: el texto se apaga y el nuevo se vuelve a imprimir ----------
-   Primero se desvanece lo visible; tras el cambio, los textos en pantalla aparecen en cascada. */
 :root.is-lang-out :is(.page, .bar [data-l], .prefs [data-l], [data-here]) {
   opacity: 0; filter: blur(4px); transform: translateY(-0.4rem);
   transition: opacity 0.3s ease-in, filter 0.3s ease-in, transform 0.3s ease-in;
@@ -1032,19 +945,14 @@ body::after {
 }
 
 
-/* =====================================================================
-   Proyectos: listado en fichas y detalle por proyecto
-   ===================================================================== */
 :root[data-view][data-project] .page > .plist[data-key='2'] { display: none; }
 .pd .chapter__body { min-width: 0; }
 
-/* ---------- Listado ---------- */
 .pl-summary { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; color: var(--ink); }
 .pl-summary .sep { color: var(--rule-2); }
 .plist .h3 { margin-bottom: 1.25rem; }
 .plist .chapter__head { margin-bottom: clamp(1rem, 2 * var(--sh), 1.75rem); }
 
-/* Fichas: marco fino, nada redondeado; el foco o el puntero encienden el borde. */
 .pcard {
   position: relative;
   background: var(--ground-2);
@@ -1062,7 +970,6 @@ body::after {
   color: var(--phos); text-wrap: balance;
 }
 .pcard__sub { color: var(--ink-2); text-wrap: pretty; }
-/* El enlace cubre toda la ficha: cualquier punto la abre. */
 .pcard__more {
   display: inline-flex; align-items: center; gap: 0.55rem; justify-content: center;
   min-height: 48px; padding: 0 1.1rem;
@@ -1078,7 +985,6 @@ body::after {
 .pcard__more .ico { transition: transform 0.25s var(--ease-out); }
 .pcard:hover .pcard__more .ico { transform: translateX(3px); }
 
-/* Fila ancha (destacados): estado | título y subtítulo | tecnologías | ver más. */
 .pl-wide { display: grid; gap: 1rem; }
 .pcard--wide {
   display: grid;
@@ -1091,7 +997,6 @@ body::after {
 .pcard--wide .pcard__title { font-size: clamp(1.5rem, 1.1rem + 1.1 * var(--sw), 2.25rem); }
 .pcard--wide .pcard__sub { margin-top: 0.5rem; font-size: 1.0625rem; max-width: 56ch; }
 
-/* Pestañas del listado: todos, destacados, archivados y en curso. Siguen bajo la barra al bajar. */
 .pl-tabs {
   position: sticky; top: var(--bar-h); z-index: 29;
   display: flex; gap: 0.25rem;
@@ -1113,7 +1018,6 @@ body::after {
 .pl-tabs__n { min-width: 1.6rem; padding: 0.05rem 0.35rem; text-align: center; font-size: var(--fs-xs); color: var(--ink-2); border: 1px solid var(--rule-2); }
 .pl-tabs__tab:is([aria-pressed='true'], [aria-selected='true']) .pl-tabs__n { color: var(--ground); background: var(--phos); border-color: var(--phos); text-shadow: none; }
 
-/* Rejilla: tres fichas por fila en pantallas anchas. */
 .pl-archive { margin-top: clamp(0.5rem, 2 * var(--sh), 1.5rem); }
 .pl-archive .pl-archive__head { margin: 1rem 0 1.25rem; align-items: center; }
 .pl-archive .pl-count { margin: 0; }
@@ -1129,7 +1033,6 @@ body::after {
 .pcard--grid .pcard__badges { margin-top: auto; padding-top: 0.5rem; }
 .pcard--grid .pcard__more { align-self: flex-start; min-height: 44px; }
 
-/* Insignias: tecnologías en línea sólida, arquitecturas en línea discontinua y fósforo. */
 .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .badge {
   display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0.15rem 0.55rem;
@@ -1139,7 +1042,6 @@ body::after {
 .badge--arch { color: var(--phos); border-style: dashed; background: transparent; }
 .badges--lg .badge { font-size: var(--fs-sm); min-height: 2.1rem; padding: 0.25rem 0.75rem; }
 
-/* Filtros */
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chips[hidden] { display: none; }
 .chip {
@@ -1151,7 +1053,6 @@ body::after {
 .chip:hover { color: var(--phos); border-color: var(--phos); }
 .chip[aria-pressed='true'] { background: var(--phos); border-color: var(--phos); color: var(--ground); }
 
-/* ---------- Detalle ---------- */
 .pd-back { margin-bottom: clamp(0.75rem, 2 * var(--sh), 1.5rem); }
 .pd-back .link { text-decoration: none; font-family: var(--mono); font-size: var(--fs-sm); letter-spacing: 0.08em; text-transform: uppercase; }
 .pd-back .link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
@@ -1173,7 +1074,6 @@ body::after {
 .pd-band { padding-block: clamp(2rem, 5.5 * var(--sh), 3.5rem) 0; }
 .pd-band > .h3 { margin: 0 0 clamp(1.25rem, 3 * var(--sh), 2rem); }
 
-/* Del problema al resultado: tres pasos en fila unidos por flechas. */
 .pd-flow { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr) 2.75rem minmax(0, 1fr); align-items: stretch; }
 .pd-step { padding: 1.1rem 0 0; border-top: 1px solid var(--rule-2); }
 .pd-step__label { color: var(--ink-2); display: flex; align-items: baseline; gap: 0.6rem; }
@@ -1186,7 +1086,6 @@ body::after {
 .pd-flow__arrow { display: grid; place-items: start center; padding-top: 0.15rem; color: var(--rule-2); transform: translateY(-0.6rem); }
 .pd-flow__arrow svg { display: block; width: 2.25rem; }
 
-/* Arquitectura: patrones y tecnologías a la izquierda, el diagrama grande a la derecha. */
 .pd-arch { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); gap: 1.5rem clamp(1.75rem, 3.5 * var(--sw), 4rem); align-items: start; }
 .pd-arch__side { display: grid; gap: 1.75rem; position: sticky; top: calc(var(--bar-h) + 4.5rem); }
 .pd-group > .data { margin-bottom: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--rule); }
@@ -1214,7 +1113,6 @@ body::after {
 
 .pd-use { max-width: 72ch; font-family: var(--serif); font-size: clamp(1.1875rem, 1rem + 0.5 * var(--sw), 1.5rem); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
 
-/* Botón «siguiente sección» (ver .pd-next). */
 .pd-pager__link {
   display: grid; gap: 0.35rem; align-content: start; padding: 1rem 1.25rem; min-height: 44px;
   text-decoration: none; border: 1px solid var(--rule); transition: border-color 0.2s, background-color 0.2s;
@@ -1222,7 +1120,6 @@ body::after {
 .pd-pager__link:hover { border-color: var(--phos); background: var(--ground-2); }
 .pd-pager__name { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; line-height: 1.2; color: var(--phos); }
 
-/* ---------- Cristal intermedio ---------- */
 @container screen (max-width: 1100px) {
   .pcard--wide { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'meta more' 'text text' 'badges badges'; }
   .pcard--wide .pcard__meta { grid-area: meta; flex-direction: row; align-items: center; gap: 0.25rem 1rem; }
@@ -1255,12 +1152,9 @@ body::after {
   .badge, .pcard { border-color: var(--ink-2); }
 }
 
-/* Títulos que reciben el foco por código al cambiar de vista: sin anillo. */
 .plist h2[tabindex='-1']:focus, .pd h2[tabindex='-1']:focus { outline: none; }
 
-/* ---------- Detalle en pestañas: problema, decisiones, arquitectura e imágenes ---------- */
 .pd-tabs { margin-top: clamp(1.25rem, 3 * var(--sh), 2rem); }
-/* La raya de la pestaña activa crece desde el centro en vez de aparecer de golpe. */
 .pd-tabs .pl-tabs__tab { position: relative; }
 .pd-tabs .pl-tabs__tab[aria-selected='true'] { box-shadow: none; }
 .pd-tabs .pl-tabs__tab::after {
@@ -1275,20 +1169,16 @@ body::after {
 .pd-panel:focus-within h3[tabindex='-1']:focus { outline: none; }
 .pd-flow--2 { grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr); }
 .pd-block { margin-top: clamp(2rem, 5 * var(--sh), 3rem); }
-/* Decisiones: el enfoque a la izquierda; rol, patrones y tecnologías a la derecha. */
 .pd-decisions { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr); gap: 2rem clamp(2rem, 4 * var(--sw), 5rem); align-items: start; }
 .pd-decisions__side { display: grid; gap: 1.75rem; }
 .pd-role { color: var(--ink); font-size: 1.0625rem; }
-/* Acceso a la siguiente pestaña, al pie de cada panel. */
 .pd-next { display: flex; justify-content: center; margin-top: clamp(2.5rem, 6 * var(--sh), 4rem); padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-/* Relleno de fósforo: se distingue de anterior/siguiente proyecto, que van solo con borde. */
 .pd-next .pd-pager__link { min-width: min(100%, 22rem); text-align: center; justify-items: center; background: var(--phos); border-color: var(--phos); }
 .pd-next .pd-pager__link .data, .pd-next .pd-pager__name, .pd-next__n { color: var(--ground); }
 .pd-next .pd-pager__link .data { font-weight: 600; }
 .pd-next .pd-pager__link:hover { background: var(--ground); border-color: var(--phos); box-shadow: 0 0 0 1px var(--phos) inset, 0 8px 28px -10px var(--phos-glow); }
 .pd-next .pd-pager__link:hover :is(.data, .pd-pager__name, .pd-next__n) { color: var(--phos); }
 .pd-next__n { font-family: var(--pixel); font-weight: 400; margin-right: 0.15em; }
-/* Imágenes: capturas en dos columnas, o el aviso de que aún no hay. */
 .pd-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .pd-shot { margin: 0; }
 .pd-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); }
@@ -1311,11 +1201,7 @@ body::after {
 .pd-end > .pd-band { padding-top: 0; }
 .pd-facts dd.pd-up { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-sm); }
 
-/* Detalle visible según el proyecto abierto (data-project en <html>): las reglas, una por proyecto,
-   las genera ProjectsContent.astro a partir de proyectos.json. */
 
-/* ---------- Certificaciones: lista a la izquierda, holograma de la puerta a la derecha ----------
-   Mismo reparto 60/40 que el perfil; en pantallas angostas solo queda la lista. */
 .vdoor { display: none; margin: 0; }
 @container screen (min-width: 46rem) {
   .certs {

@@ -1,14 +1,8 @@
-// Intro del Pip-Boy en la portada: calco del script de la vista index.html.
 (function () {
   var root = document.documentElement;
-  // ---------- Intro del Pip-Boy ----------
-  // Anima la escena del marco: el dispositivo sube, se enciende y la cámara se acerca desde el
-  // plano general hasta el encuadre permanente (transformación identidad), donde se enciende la
-  // pantalla. data-intro="play" mientras corre y "done" al terminar u omitirse.
   var intro = document.querySelector('.intro');
   var camera = document.querySelector('.stage__camera');
   if (root.dataset.boot !== 'run' || !intro || !camera) return;
-  // Debe coincidir con la consulta del CSS que muestra .pp-scene y fija --glass-*.
   var PHONE = '(max-width: 720px), (hover: none) and (pointer: coarse) and (orientation: portrait)';
   var scene = camera.querySelector(window.matchMedia(PHONE).matches ? '.pp-scene' : '.pb-scene');
   var q = function (s) { return scene.querySelector(s); };
@@ -26,12 +20,10 @@
   }
   function onKey(ev) { if ([' ', 'Enter', 'Escape'].indexOf(ev.key) > -1) { ev.preventDefault(); ev.stopPropagation(); finish(); } }
 
-  // Plano general: la escena completa cabe en la ventana.
   var box = scene.getBoundingClientRect();
   var s = Math.min(innerWidth / box.width, innerHeight / box.height);
   var x = (innerWidth - box.width * s) / 2 - box.left * s;
   var y = (innerHeight - box.height * s) / 2 - box.top * s;
-  // 1.3–2.3 s: acercamiento hasta el marco.
   play(camera, [{ transform: 'translate(' + x + 'px, ' + y + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 1000, delay: 1300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
 
   var rig = q('.pb-rig');

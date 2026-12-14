@@ -1,17 +1,10 @@
-// GeoScope de la portada: calco del script de la vista index.html.
-/* Contornos del mundo: Natural Earth 1:110m vía world-atlas (dominio público / ISC). */
 import GEO_WORLD from '@data/geo/mundo.json';
 (function () {
-  // ---------- Globo terráqueo de fósforo (GeoScope) ----------
-  // Proyección ortográfica dibujada en canvas: tierra, costas y fronteras de Natural Earth 1:110m
-  // (world-atlas, dominio público), retícula, barrido de escaneo, anillo graduado y un satélite.
-  // Gira sobre su eje inclinado; solo se anima cuando está a la vista en el menú.
   var root = document.documentElement;
   var canvases = Array.prototype.slice.call(document.querySelectorAll('.geo__canvas'));
   if (!canvases.length) return;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Anillos codificados: "x,y,dx,dy,…" en décimas de grado; los anillos se separan con ";".
   function decode(str) {
     return str.split(';').map(function (ring) {
       var n = ring.split(',').map(Number), pts = [], x = 0, y = 0;
@@ -28,19 +21,18 @@ import GEO_WORLD from '@data/geo/mundo.json';
   for (var lat = -60; lat <= 60; lat += 30) { var p = []; for (var lo = -180; lo <= 180; lo += 3) p.push([lo * Math.PI / 180, lat * Math.PI / 180]); GRID.push(p); }
 
   var VIEW_LAT = 18 * Math.PI / 180, AXIS = -23.4 * Math.PI / 180, PERIOD = 40000;
-  var sinV, cosV; // inclinación de la vista: cambia al arrastrar el globo
+  var sinV, cosV;
   var PHOS = '27, 255, 128';
 
   function project(pt, rot, out) {
     var l = pt[0] + rot, cp = Math.cos(pt[1]), sp = Math.sin(pt[1]), cl = Math.cos(l);
     out[0] = cp * Math.sin(l);
     out[1] = cosV * sp - sinV * cp * cl;
-    out[2] = sinV * sp + cosV * cp * cl; // > 0: cara visible
+    out[2] = sinV * sp + cosV * cp * cl;
     return out;
   }
   var P = [0, 0, 0];
 
-  // Trazos: solo los tramos de la cara pedida (front = 1 visible, -1 trasera).
   function strokeRings(ctx, rings, rot, R, front) {
     ctx.beginPath();
     for (var i = 0; i < rings.length; i++) {
@@ -55,31 +47,25 @@ import GEO_WORLD from '@data/geo/mundo.json';
     }
     ctx.stroke();
   }
-  // Relleno de tierra recortado contra el horizonte (como el clipCircle de d3): cada anillo se parte
-  // en tramos visibles que empiezan y terminan en el borde, y se vuelven a unir siguiendo el borde
-  // en sentido horario (los anillos de tierra van en sentido horario, con la tierra a la derecha).
-  // Llevar los puntos ocultos al borde de forma radial no sirve: cerca del antípoda la dirección
-  // salta 180° y el polígono envuelve todo el disco, invirtiendo mar y tierra.
   var TAU = Math.PI * 2, XS = [], YS = [], ZS = [];
   function fillLand(ctx, rot, R) {
     ctx.beginPath();
     for (var i = 0; i < LAND.length; i++) {
       var ring = LAND[i], n = ring.length, j, h = -1, vis = false;
       var last = ring[n - 1];
-      if (n > 1 && last[0] === ring[0][0] && last[1] === ring[0][1]) n--; // anillo cerrado: sin el punto repetido
+      if (n > 1 && last[0] === ring[0][0] && last[1] === ring[0][1]) n--;
       for (j = 0; j < n; j++) {
         project(ring[j], rot, P);
         XS[j] = P[0]; YS[j] = P[1]; ZS[j] = P[2];
         if (P[2] > 0) vis = true; else if (h < 0) h = j;
       }
-      if (!vis) continue;              // anillo entero en la cara oculta
-      if (h < 0) {                     // anillo entero en la cara visible
+      if (!vis) continue;
+      if (h < 0) {
         ctx.moveTo(XS[0] * R, -YS[0] * R);
         for (j = 1; j < n; j++) ctx.lineTo(XS[j] * R, -YS[j] * R);
         ctx.closePath();
         continue;
       }
-      // Tramos visibles, empezando a recorrer desde un punto oculto.
       var segs = [], cur = null;
       for (var k = 1; k <= n; k++) {
         var a = (h + k - 1) % n, b = (h + k) % n;
@@ -93,7 +79,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
         }
         if (cur !== null) cur.pts.push(XS[b], YS[b]);
       }
-      // Unión: desde la salida de un tramo se sigue el borde (horario) hasta la entrada más cercana.
       var used = [];
       for (var s0 = 0; s0 < segs.length; s0++) {
         if (used[s0]) continue;
@@ -109,7 +94,7 @@ import GEO_WORLD from '@data/geo/mundo.json';
             var d = ((a1 - segs[q].a0) % TAU + TAU) % TAU;
             if (d < best) { best = d; next = q; }
           }
-          ctx.arc(0, 0, R, -a1, -a1 + best, false); // ángulo de canvas = −ángulo matemático
+          ctx.arc(0, 0, R, -a1, -a1 + best, false);
           if (next === s0) break;
           s = next;
         }
@@ -132,7 +117,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
     ctx.save();
     ctx.translate(w / 2, h / 2);
 
-    // Anillo graduado (gira despacio en sentido contrario) y anillo interior.
     var dial = -(t / 90000) * Math.PI * 2;
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.32)';
     ctx.lineWidth = Math.max(1, R * 0.012);
@@ -145,7 +129,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.18)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(0, 0, R * 1.32, 0, Math.PI * 2); ctx.stroke();
 
-    // Órbita (mitad trasera antes del globo).
     var orbitA = R * 1.3, orbitB = R * 0.34, orbitTilt = 0.24, sat = (t / 11000) * Math.PI * 2;
     function orbit(from, to) {
       ctx.save(); ctx.rotate(orbitTilt); ctx.setLineDash([3, 5]);
@@ -155,7 +138,7 @@ import GEO_WORLD from '@data/geo/mundo.json';
     }
     function satellite(front) {
       var sy = Math.sin(sat), sx = Math.cos(sat);
-      if ((sy > 0) !== front) return; // y > 0: delante del globo
+      if ((sy > 0) !== front) return;
       ctx.save(); ctx.rotate(orbitTilt);
       ctx.fillStyle = 'rgba(' + PHOS + ', 0.18)'; ctx.beginPath(); ctx.arc(sx * orbitA, sy * orbitB, R * 0.07, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgb(' + PHOS + ')'; ctx.beginPath(); ctx.arc(sx * orbitA, sy * orbitB, Math.max(2, R * 0.028), 0, Math.PI * 2); ctx.fill();
@@ -164,7 +147,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
     orbit(Math.PI, Math.PI * 2);
     satellite(false);
 
-    // Globo con el eje inclinado.
     ctx.save();
     ctx.rotate(AXIS);
     var g = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
@@ -174,19 +156,18 @@ import GEO_WORLD from '@data/geo/mundo.json';
 
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.07)'; ctx.lineWidth = 1;
-    strokeRings(ctx, LAND, rot, R, -1);                      // costas de la cara trasera
+    strokeRings(ctx, LAND, rot, R, -1);
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.16)'; ctx.lineWidth = 0.8;
-    strokeRings(ctx, GRID, rot, R, 1);                       // retícula
+    strokeRings(ctx, GRID, rot, R, 1);
     ctx.fillStyle = 'rgba(' + PHOS + ', 0.14)';
-    fillLand(ctx, rot, R);                                    // tierra
+    fillLand(ctx, rot, R);
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.45)'; ctx.lineWidth = Math.max(0.6, R * 0.004);
-    strokeRings(ctx, BORDERS, rot, R, 1);                    // fronteras de países
+    strokeRings(ctx, BORDERS, rot, R, 1);
     if (crt) { ctx.shadowColor = 'rgba(' + PHOS + ', 0.6)'; ctx.shadowBlur = 6; }
     ctx.strokeStyle = 'rgba(' + PHOS + ', 0.9)'; ctx.lineWidth = Math.max(0.9, R * 0.006);
-    strokeRings(ctx, LAND, rot, R, 1);                       // costas
+    strokeRings(ctx, LAND, rot, R, 1);
     ctx.shadowBlur = 0;
 
-    // Barrido de escaneo.
     if (!reduced) {
       var sweepY = -R + ((t % 5500) / 5500) * (R * 2.6);
       var sg = ctx.createLinearGradient(0, sweepY - R * 0.4, 0, sweepY);
@@ -195,7 +176,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
     }
     ctx.restore();
 
-    // Borde del globo.
     if (crt) { ctx.shadowColor = 'rgba(' + PHOS + ', 0.7)'; ctx.shadowBlur = 12; }
     ctx.strokeStyle = 'rgb(' + PHOS + ')'; ctx.lineWidth = Math.max(1.2, R * 0.008);
     ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
@@ -217,18 +197,17 @@ import GEO_WORLD from '@data/geo/mundo.json';
     }
   }
   function visible(c) { return root.dataset.view === 'home' && c.cv.getClientRects().length > 0; }
-  // Giro: automático (una vuelta cada PERIOD) y arrastrable con el puntero, con inercia al soltar.
-  var AUTO = (Math.PI * 2) / PERIOD;              // rad/ms
-  var spin = reduced ? 1.2 * Math.PI * 2 : 0;      // sin movimiento: Sudamérica de frente
+  var AUTO = (Math.PI * 2) / PERIOD;
+  var spin = reduced ? 1.2 * Math.PI * 2 : 0;
   var tilt = VIEW_LAT, vel = AUTO, drag = null;
   var MAX_TILT = 75 * Math.PI / 180;
   var t0 = performance.now(), last = 0, prev = t0;
   function tick(now) {
     var dt = Math.min(now - prev, 100); prev = now;
     if (drag || reduced) return;
-    vel += (AUTO - vel) * Math.min(1, dt / 900);          // la inercia se apaga y vuelve el giro automático
+    vel += (AUTO - vel) * Math.min(1, dt / 900);
     spin += vel * dt;
-    tilt += (VIEW_LAT - tilt) * Math.min(1, dt / 2600);   // la inclinación regresa despacio
+    tilt += (VIEW_LAT - tilt) * Math.min(1, dt / 2600);
   }
   function paint(now) { states.forEach(function (c) { if (visible(c)) { fit(c); if (c.w) draw(c, reduced ? 0 : now - t0); } }); }
   function frame(now) {
@@ -238,7 +217,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
   }
   function redraw() { paint(performance.now()); }
 
-  // Arrastre: el movimiento en pantalla se lleva al marco del eje inclinado del globo.
   var cosA = Math.cos(AXIS), sinA = Math.sin(AXIS);
   states.forEach(function (c) {
     var cv = c.cv;
@@ -262,7 +240,6 @@ import GEO_WORLD from '@data/geo/mundo.json';
     });
     function end(ev) {
       if (!drag || ev.pointerId !== drag.id) return;
-      // Si el puntero se quedó quieto antes de soltar, no hay impulso.
       vel = performance.now() - drag.t > 80 ? 0 : Math.max(-0.02, Math.min(0.02, drag.v));
       drag = null;
       cv.classList.remove('is-dragging');

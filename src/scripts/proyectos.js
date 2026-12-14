@@ -1,7 +1,3 @@
-// Proyectos: listado y detalle en la misma pantalla (calco del script de la vista proyectos.html).
-// La dirección decide qué se ve: /es/proyectos (listado) o /es/proyectos/<id> (detalle); en inglés,
-// /en/projects. Abrir una ficha cambia la dirección sin recargar; cada dirección también es una
-// página estática que abre directo en ese proyecto (data-project en <html>).
 (function () {
   var root = document.documentElement;
   var CFG = JSON.parse(document.getElementById('fic-config').textContent);
@@ -17,7 +13,6 @@
   function beep(f, d) { if (window.__ficBeep) window.__ficBeep(f, d); }
   function current() { return root.dataset.project ? page().querySelector('.pd[data-project="' + root.dataset.project + '"]') : null; }
 
-  // Texto de la barra: el apartado y, en el detalle, el proyecto abierto.
   window.__ficHere = function () {
     var sec = current();
     var name = sec ? sec.querySelector('.pd-title').textContent.trim() : '';
@@ -60,7 +55,6 @@
       var h2 = sec.querySelector('h2'); h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true });
       beep(1180, 0.05);
     } else {
-      // De vuelta al listado: donde se estaba, con el foco en el proyecto que se abrió.
       scroller.scrollTop = listScroll;
       var link = lastOpened && page().querySelector('.plist [data-open="' + lastOpened + '"]');
       if (link) link.focus({ preventScroll: true });
@@ -80,11 +74,8 @@
     ev.preventDefault();
     navigate(a.getAttribute('href'));
   });
-  // [Esc] en el detalle vuelve al listado (ShellScript).
   window.__ficToList = function () { navigate(BASE[lang()]); };
 
-  // ---------- Pestañas y filtros del listado (mejora progresiva: sin JS se ven todos) ----------
-  // La pestaña (todos, destacados, archivados, en curso) y la categoría se combinan.
   var TABS = {
     '*': function () { return true; },
     destacados: function (it) { return it.dataset.destacado === 'true'; },
@@ -121,21 +112,14 @@
     }
   });
 
-  // ---------- Detalle: pestañas de sección (problema, decisiones, arquitectura, imágenes) ----------
-  // Cada panel termina con un acceso a la siguiente pestaña: se puede saltar a una en concreto o
-  // seguir la secuencia. Sin JS las pestañas no aparecen y las secciones se leen seguidas.
   function pdParts(sec) {
     return { bar: sec.querySelector('[data-pdtabs]'), tabs: sec.querySelectorAll('[data-pdtabs] [role="tab"]'), panels: sec.querySelectorAll('[data-pdpanel]') };
   }
-  // Solo con «siguiente sección»: si ya se bajó más allá de las pestañas, se vuelve a ellas para leer
-  // el panel nuevo desde arriba. Las pestañas, en cambio, dejan la vista donde estaba.
   function pdTop(sec) {
     var head = sec.querySelector('.pd-head'), bar = parseFloat(getComputedStyle(root).fontSize) * 3.5;
     var target = head.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + scroller.scrollTop - bar;
     if (scroller.scrollTop > target) scroller.scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' });
   }
-  // Mantener la vista: si el panel nuevo es más corto y el navegador tendría que subir la página, se le
-  // da la altura justa para no moverla; ese hueco se suelta en cuanto se sube y ya no hace falta.
   function holdScroll(sec, panel, top) {
     if (scroller.scrollTop >= top) return;
     var extra = top - scroller.scrollTop;
@@ -150,8 +134,6 @@
     var y = scroller.scrollTop;
     if (y < h.top && y <= scroller.scrollHeight - h.extra - scroller.clientHeight) { h.panel.style.minHeight = ''; sec._pdHold = null; }
   }, { passive: true });
-  // Cambio de panel animado: el actual se apaga rápido y el nuevo entra por partes (título, bloques,
-  // botón), con un destello de fósforo que se asienta. Sin animación si se pide menos movimiento.
   var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   function pdSelect(sec, i, opts) {
     var d = pdParts(sec);
@@ -217,14 +199,12 @@
     });
   });
 
-  // ---------- Diagramas: pestañas con flechas del teclado ----------
   document.querySelectorAll('[data-diagrams]').forEach(function (box) {
     var bar = box.querySelector('[data-dtabs]');
     if (!bar) return;
     var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
     var panels = box.querySelectorAll('[data-dpanel]');
     bar.hidden = false;
-    // Los diagramas tienen distinto alto: al cambiar, la vista se queda donde estaba (holdScroll).
     var sec = box.closest('.pd'), host = box.closest('[data-pdpanel]');
     function select(i, focus) {
       var keep = scroller.scrollTop;

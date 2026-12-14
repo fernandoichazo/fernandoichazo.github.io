@@ -1,4 +1,3 @@
-// Resuelve un nombre de archivo guardado en los JSON a una imagen optimizable de src/images/.
 import type { ImageMetadata } from 'astro';
 
 const imagenes = import.meta.glob<{ default: ImageMetadata }>('/src/images/**/*.{png,jpg,jpeg,webp,avif}', {

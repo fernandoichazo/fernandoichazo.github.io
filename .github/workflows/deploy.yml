@@ -54,7 +54,6 @@ jobs:
         uses: actions/deploy-pages@v5
         continue-on-error: true
 
-      # Pages a veces responde "Deployment failed, try again later" aunque el artefacto esté bien.
       - name: Wait before retrying
         if: steps.deployment.outcome == 'failure'
         run: sleep 30

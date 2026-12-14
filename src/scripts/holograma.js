@@ -1,10 +1,4 @@
-// Holograma del operador (perfil): calco del script de la vista perfil.html.
 (function () {
-  // ---------- Holograma del caminante ----------
-  // Un ranger del yermo en alambre de fósforo: casco y máscara de gas, peto de placas, gabardina
-  // larga de cuello alto con esclavina, vaqueros, botas y el tanque de filtros a la espalda. Se
-  // proyecta en perspectiva sobre un emisor: gira sobre sí mismo, las líneas lejanas se atenúan, la
-  // gabardina se mueve con el viento y flota polvo en el haz. Se gira arrastrando, con inercia al soltar.
   var root = document.documentElement;
   var canvases = Array.prototype.slice.call(document.querySelectorAll('.holo__canvas'));
   if (!canvases.length) return;
@@ -12,10 +6,6 @@
   var PHOS = '27, 255, 128', TAU = Math.PI * 2;
   var sin = Math.sin, cos = Math.cos;
 
-  // --- Malla: líneas y caras 3D (y hacia arriba, z hacia quien mira) ---
-  // Una malla es { l: líneas, q: caras }. Las líneas llevan un tipo de trazo (b normal, h resaltado)
-  // y, si están sobre una superficie, la normal de cada punto. Las caras (cuadriláteros) llevan la
-  // normal y el material: se rellenan con la luz de una lámpara y tapan lo que queda detrás.
   function wear(a, b) { var x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); }
   function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function add(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
@@ -23,7 +13,6 @@
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
   function mesh() { return { l: [], q: [] }; }
-  // Polilínea; con cut > 0 se corta en tramos (desgaste) según un ruido fijo.
   function poly(m, pts, ns, k, seed, cut, two) {
     if (!cut) { m.l.push({ p: pts, n: ns, k: k, two: two }); return; }
     var cp = [pts[0]], cn = ns ? [ns[0]] : null;
@@ -35,7 +24,6 @@
   }
   function line(m, a, b, k) { m.l.push({ p: [a, b], n: null, k: k }); }
   function quad(m, a, b, c, d, n, mat, two) { m.q.push({ p: [a, b, c, d], n: n, mat: mat, two: two }); }
-  // Curva suave entre puntos (Catmull-Rom), para costuras y bordes que no sean rectos.
   function curve(P, per) {
     var out = [];
     for (var i = 0; i < P.length - 1; i++) {
@@ -49,7 +37,6 @@
     out.push(P[P.length - 1].slice());
     return out;
   }
-  // Secciones intermedias suaves entre las dadas: las generatrices salen curvas, no quebradas.
   var KEYS5 = ['y', 'x', 'z', 'rx', 'rz'];
   function smooth(S, per) {
     if (!per || S.length < 2) return S;
@@ -67,10 +54,6 @@
     return out;
   }
 
-  // Superficie por secciones horizontales {y, x, z, rx, rz}. Opciones: gap(y) media abertura al
-  // frente; wob(a, y) arrugas y pliegues (multiplica el radio); drop(a, sec) baja el borde;
-  // mer generatrices; mat material de las caras (false: sin caras); two si se ve por dentro;
-  // arc(y) → [a0, a1] limita la superficie a ese arco (paneles, placas que solo cubren el frente).
   function loft(m, S0, k, o) {
     o = o || {};
     var S = smooth(S0, o.sub == null ? 2 : o.sub), N = o.n || 40, M = o.mer == null ? 10 : o.mer, NQ = o.nq || 24;
@@ -103,7 +86,6 @@
       if (prev) for (q = 0; q < NQ; q++) {
         var a = prev[q], b = prev[q + 1], c = row[q + 1], d = row[q];
         var nn = [a.n[0] + b.n[0] + c.n[0] + d.n[0], 0, a.n[2] + b.n[2] + c.n[2] + d.n[2]];
-        // Inclinación: si la superficie se ensancha hacia abajo, la normal mira un poco arriba.
         var ra = Math.hypot(a.p[0] - prevSec.x, a.p[2] - prevSec.z), rd = Math.hypot(d.p[0] - sec.x, d.p[2] - sec.z), dy = (a.p[1] - d.p[1]) || 1e-3;
         nn[1] = Math.max(-3, Math.min(3, (rd - ra) / dy)) * Math.hypot(nn[0], nn[2]);
         quad(m, a.p, b.p, c.p, d.p, nn, o.mat || 'cloth', o.two);
@@ -111,8 +93,6 @@
       prev = row; prevSec = sec;
     });
   }
-  // Miembro: cadena de puntos con radios. o.cloth da arrugas (anillos ondulados); o.folds agrega
-  // pliegues inclinados [[tramo, t, cantidad], …]; o.mat el material de las caras.
   function limb(m, P, R, k, o) {
     o = o || {};
     var per = o.per || 4, step = o.step || 2, gens = o.gens || 8, NQ = 12, amp = o.cloth || 0, frames = [], i;
@@ -146,7 +126,6 @@
       cols.forEach(function (cc) { var e = pt(cc.c, cc.r, cc.f, ang, cc.ph); gp.push(e.p); gn.push(e.n); });
       poly(m, gp, gn, k);
     }
-    // Pliegues inclinados (arrugas de la tela en codos, rodillas, tobillos).
     (o.folds || []).forEach(function (fd, fi) {
       var seg = fd[0], t0 = fd[1], cnt = fd[2];
       for (var w = 0; w < cnt; w++) {
@@ -180,11 +159,6 @@
     return pts;
   }
 
-  // --- La figura: un ranger del yermo (1 unidad ≈ 0,5 m; suelo en y = -1.1) ---
-  // Casco de acero y máscara de gas de dos lentes con respirador; peto de placas con bandolera;
-  // cinturón y canana cruzada; vaqueros con correa en el muslo; botas de trabajo y guantes; vendas
-  // en los antebrazos; gabardina larga y abierta, de cuello alto con esclavina y abertura atrás, y
-  // el tanque de filtros a la espalda. De pie, en guardia, con los brazos a los costados.
   var HIPX = 0;
   var TORSO = [
     { y: 1.92, x: 0, z: -0.01, rx: 0.37, rz: 0.2 }, { y: 1.75, x: 0, z: 0.01, rx: 0.355, rz: 0.225 },
@@ -204,11 +178,8 @@
     var s = torsoAt(y), u = Math.max(-0.98, Math.min(0.98, (x - s.x) / s.rx));
     return [x, y, s.z + s.rz * Math.sqrt(1 - u * u) * 1.03 + (off || 0.008)];
   }
-  // Trazo sobre la cara frontal del torso, suavizado (las costuras siguen la curva del cuerpo).
   function onTorso(m, xy, k, off, per) { m.l.push({ p: curve(xy, per || 4).map(function (q) { return surf(q[0], q[1], off); }), n: null, k: k }); }
-  // Secciones del torso agrandadas, para piezas que lo envuelven (peto, placas).
   function shellSecs(ys, off) { return ys.map(function (y) { var s = torsoAt(y); return { y: y, x: s.x, z: s.z, rx: s.rx + off, rz: s.rz * 1.03 + off }; }); }
-  // Óvalo sobre un plano (centro y normal): lentes, pernos, agujeros. Devuelve sus puntos.
   function disc(m, c, n, rx, ry, k, seg) {
     n = norm(n);
     var u = norm(cross([0, 1, 0], n)), v = cross(n, u), pts = [], ns = [];
@@ -220,13 +191,11 @@
     m.l.push({ p: pts, n: ns, k: k });
     return pts;
   }
-  // Óvalo relleno (las caras tapan lo de atrás).
   function plate(m, c, n, rx, ry, k, seg, mat) {
     var pts = disc(m, c, n, rx, ry, k, seg);
     for (var i = 0; i < seg; i++) quad(m, c, pts[i], pts[i + 1], c, norm(n), mat);
     return pts;
   }
-  // Anillo horizontal con normales (se oculta lo que da la espalda).
   function ring(m, cx, cy, cz, rx, rz, n, k, a0, a1) {
     var pts = ringPts(cx, cy, cz, rx, rz, n, a0, a1), A0 = a0 || 0, A1 = a1 == null ? TAU : a1;
     m.l.push({ p: pts, n: pts.map(function (p, i) { var a = A0 + (A1 - A0) * i / n; return [sin(a), 0, cos(a)]; }), k: k });
@@ -235,8 +204,6 @@
   var STATIC = mesh();
   (function build(m) {
     var q, a, pts, i;
-    // Casco de acero: cúpula alta y lisa; el ala, con su labio, cae justo sobre los lentes al frente
-    // y baja sobre las orejas y la nuca. Correa de las gafas alrededor y barboquejo a los lados.
     var HZ = 0.03;
     function helmetDrop(a2) { return 0.06 * Math.max(0, -cos(a2)) + 0.03 * Math.abs(sin(a2)); }
     loft(m, [
@@ -246,19 +213,17 @@
       { y: 2.385, x: 0, z: HZ - 0.012, rx: 0.229, rz: 0.249 }
     ], 'b', { n: 36, mer: 12, nq: 28, mat: 'metal', seed: 30, sub: 1,
       drop: function (a2, sec) { return sec.y < 2.4 ? helmetDrop(a2) : 0; } });
-    // Labio del ala: un aro grueso, algo abierto hacia afuera.
     loft(m, [
       { y: 2.39, x: 0, z: HZ - 0.012, rx: 0.231, rz: 0.251, k: 'h' }, { y: 2.37, x: 0, z: HZ - 0.013, rx: 0.243, rz: 0.263, k: 'h' },
       { y: 2.355, x: 0, z: HZ - 0.014, rx: 0.239, rz: 0.259, k: 'h' }
     ], 'b', { n: 40, mer: 0, sub: 0, nq: 30, mat: 'metal', drop: function (a2) { return helmetDrop(a2); } });
-    ring(m, 0, 2.455, HZ - 0.01, 0.223, 0.242, 40, 'b'); // correa de las gafas
+    ring(m, 0, 2.455, HZ - 0.01, 0.223, 0.242, 40, 'b');
     [-1, 1].forEach(function (s) {
       var pts2 = curve([[s * 0.222, 2.36, 0.0], [s * 0.19, 2.25, 0.03], [s * 0.14, 2.14, 0.07], [s * 0.07, 2.08, 0.1], [0, 2.07, 0.105]], 4);
       m.l.push({ p: pts2, n: null, k: 'b' });
-      disc(m, [s * 0.224, 2.36, 0.0], [s, 0, 0], 0.016, 0.016, 'h', 8); // remache del barboquejo
+      disc(m, [s * 0.224, 2.36, 0.0], [s, 0, 0], 0.016, 0.016, 'h', 8);
     });
 
-    // Capucha de goma bajo el casco (la cabeza entera) y, encima, la careta rígida con su borde.
     loft(m, [
       { y: 2.39, x: 0, z: 0.03, rx: 0.152, rz: 0.165 }, { y: 2.3, x: 0, z: 0.035, rx: 0.158, rz: 0.175 },
       { y: 2.22, x: 0, z: 0.04, rx: 0.146, rz: 0.168 }, { y: 2.15, x: 0, z: 0.045, rx: 0.118, rz: 0.145 },
@@ -271,22 +236,19 @@
     ];
     loft(m, FACE, 'b', { n: 30, mer: 8, nq: 22, mat: 'metal', seed: 45, edgeK: 'h',
       arc: function (y) { var hw = 1.45 - Math.max(0, 2.24 - y) * 2.2; return [-hw, hw]; } });
-    // Lentes redondos grandes en su bisel grueso, girados hacia afuera y algo hacia abajo.
     [-1, 1].forEach(function (s) {
       var th = s * 0.42, n = norm([sin(th), -0.08, cos(th)]), c = [s * 0.074, 2.3, 0.218];
-      var o1 = disc(m, c, n, 0.068, 0.064, 'h', 24);                    // borde exterior del bisel
+      var o1 = disc(m, c, n, 0.068, 0.064, 'h', 24);
       var top = add(c, n, 0.022);
-      var o2 = disc(m, top, n, 0.062, 0.058, 'h', 24);                  // canto del bisel
+      var o2 = disc(m, top, n, 0.062, 0.058, 'h', 24);
       for (q = 0; q < 24; q++) { a = TAU * (q + 0.5) / 24; quad(m, o1[q], o1[q + 1], o2[q + 1], o2[q], add(n, [sin(a) * 0.5, cos(a) * 0.5, 0], 1), 'metal'); }
-      var i1 = disc(m, add(top, n, 0.002), n, 0.05, 0.047, 'h', 24);   // aro interior
+      var i1 = disc(m, add(top, n, 0.002), n, 0.05, 0.047, 'h', 24);
       for (q = 0; q < 24; q++) quad(m, o2[q], o2[q + 1], i1[q + 1], i1[q], n, 'metal');
-      plate(m, add(top, n, -0.006), n, 0.049, 0.046, 'b', 24, 'lens'); // cristal, algo hundido
-      disc(m, add(top, n, -0.005), n, 0.043, 0.04, 'h', 20);           // brillo del cristal
-      disc(m, add(top, n, -0.004), n, 0.028, 0.026, 'b', 16);          // reflejo
+      plate(m, add(top, n, -0.006), n, 0.049, 0.046, 'b', 24, 'lens');
+      disc(m, add(top, n, -0.005), n, 0.043, 0.04, 'h', 20);
+      disc(m, add(top, n, -0.004), n, 0.028, 0.026, 'b', 16);
     });
-    // Puente entre los lentes que baja hasta el respirador.
     m.l.push({ p: curve([[0, 2.36, 0.205], [0, 2.31, 0.228], [0, 2.255, 0.245], [0, 2.215, 0.255]], 4), n: null, k: 'h' });
-    // Respirador: cuerpo redondeado que avanza hacia abajo, con fuelle de anillos y rejilla al frente.
     var R0 = [0, 2.205, 0.2], R1 = [0, 2.145, 0.3];
     limb(m, [R0, lerp(R0, R1, 0.5), R1], [0.078, 0.074, 0.066], 'b', { per: 3, step: 3, gens: 12, mat: 'metal' });
     for (i = 0; i < 4; i++) {
@@ -301,7 +263,6 @@
       var gc = add(R1, fn, 0.01);
       m.l.push({ p: [[gc[0] + gx, gc[1] + gh * 0.86, gc[2] + gh * 0.5], [gc[0] + gx, gc[1] - gh * 0.86, gc[2] - gh * 0.5]], n: null, k: 'b' });
     }
-    // Filtros laterales: dos latas cortas bajo los pómulos, apuntando hacia afuera y abajo.
     [-1, 1].forEach(function (s) {
       var F0 = [s * 0.12, 2.2, 0.135], F1 = [s * 0.175, 2.155, 0.17], fd = norm(sub(F1, F0));
       limb(m, [F0, F1], [0.034, 0.038], 'b', { per: 2, step: 2, gens: 10, mat: 'metal' });
@@ -309,23 +270,19 @@
       plate(m, add(F1, fd, 0.002), fd, 0.036, 0.036, 'h', 16, 'metal');
       disc(m, add(F1, fd, 0.004), fd, 0.018, 0.018, 'b', 10);
     });
-    // Mentonera: el borde inferior de la careta se cierra bajo el respirador.
     m.l.push({ p: curve([[-0.1, 2.14, 0.17], [-0.05, 2.105, 0.2], [0, 2.095, 0.21], [0.05, 2.105, 0.2], [0.1, 2.14, 0.17]], 4), n: null, k: 'b' });
 
-    // Cuello de goma y la placa redonda de la garganta (sin número).
     limb(m, [[0, 1.9, -0.01], [0, 2.12, 0.04]], [0.09, 0.08], 'b', { per: 4, step: 4, gens: 8, mat: 'rubber' });
     var gn = [0, 0.35, 1];
     plate(m, [0, 1.99, 0.17], gn, 0.088, 0.072, 'h', 24, 'metal');
     disc(m, [0, 1.991, 0.174], gn, 0.07, 0.056, 'b', 20);
     [-1, 1].forEach(function (s) { disc(m, [s * 0.058, 1.99, 0.176], gn, 0.009, 0.009, 'h', 6); });
 
-    // Torso: camisa de lona con arrugas; se frunce bajo el cinturón.
     loft(m, TORSO, 'b', {
       n: 40, mer: 12, cut: 0.03, nq: 28,
       wob: function (a2, y) { var bunch = y < 1.1 && y > 0.85 ? 1 : 0.35; return 1 + bunch * (0.022 * sin(a2 * 9 + y * 11) + 0.012 * sin(a2 * 15 - y * 7)); }
     });
 
-    // Peto: placa pectoral con quilla al centro y pectorales marcados.
     var CH = shellSecs([1.9, 1.82, 1.72, 1.62, 1.54, 1.49], 0.035);
     CH[0].k = 'h'; CH[CH.length - 1].k = 'h';
     loft(m, CH, 'b', { arc: function () { return [-1.35, 1.35]; }, n: 28, mer: 8, nq: 20, mat: 'metal', edgeK: 'h', sub: 1 });
@@ -335,7 +292,6 @@
       onTorso(m, [[s * 0.06, 1.88], [s * 0.18, 1.84], [s * 0.3, 1.86]], 'b', 0.048);
       [[0.25, 1.56], [0.28, 1.8]].forEach(function (r) { var c = surf(s * r[0], r[1], 0.05); disc(m, c, [s * 0.6, 0, 1], 0.012, 0.012, 'h', 6); });
     });
-    // Tres placas abdominales superpuestas.
     [[1.47, 1.37], [1.35, 1.26], [1.24, 1.15]].forEach(function (b, j) {
       var S2 = shellSecs([b[0], (b[0] + b[1]) / 2, b[1]], 0.03 - j * 0.003);
       S2[0].k = 'h'; S2[2].k = 'h';
@@ -343,7 +299,6 @@
     });
     onTorso(m, [[0, 1.47], [0, 1.15]], 'b', 0.045);
 
-    // Bandolera: del hombro derecho a la cadera izquierda, con hebilla.
     var B0 = [-0.21, 1.92], B1 = [0.31, 1.03], bd = norm([B1[0] - B0[0], B1[1] - B0[1], 0]), bp = [-bd[1], bd[0]];
     [-1, 1].forEach(function (e) {
       pts = []; for (q = 0; q <= 10; q++) { var tq = q / 10; pts.push([B0[0] + (B1[0] - B0[0]) * tq + bp[0] * 0.028 * e, B0[1] + (B1[1] - B0[1]) * tq + bp[1] * 0.028 * e]); }
@@ -356,14 +311,12 @@
     var bkc = surf(-0.08, 1.7, 0.085);
     m.l.push({ p: [[bkc[0] - 0.035, bkc[1] + 0.03, bkc[2]], [bkc[0] + 0.035, bkc[1] + 0.03, bkc[2]], [bkc[0] + 0.035, bkc[1] - 0.03, bkc[2]], [bkc[0] - 0.035, bkc[1] - 0.03, bkc[2]], [bkc[0] - 0.035, bkc[1] + 0.03, bkc[2]]], n: null, k: 'h' });
 
-    // Cinturón ancho con hebilla.
     loft(m, [{ y: 1.0, x: HIPX, z: 0, rx: 0.335, rz: 0.226 }, { y: 0.93, x: HIPX, z: 0, rx: 0.345, rz: 0.232 }], 'h', {
       n: 40, mer: 0, sub: 0, nq: 28, mat: 'leather', drop: function (a2) { return 0.012 * Math.max(0, cos(a2)); }
     });
     var bc = surf(HIPX, 0.95, 0.03);
     m.l.push({ p: [[HIPX - 0.05, 0.985, bc[2]], [HIPX + 0.05, 0.985, bc[2]], [HIPX + 0.05, 0.905, bc[2]], [HIPX - 0.05, 0.905, bc[2]], [HIPX - 0.05, 0.985, bc[2]]], n: null, k: 'h' });
     line(m, [HIPX - 0.02, 0.945, bc[2] + 0.004], [HIPX + 0.045, 0.945, bc[2] + 0.004], 'h');
-    // Canana: cruza la cadera en diagonal, con los cartuchos asomando al frente.
     function cana(a2, dy) { return [HIPX + 0.372 * sin(a2), 0.85 - 0.075 * sin(a2) - 0.03 * Math.max(0, cos(a2)) + dy, 0.252 * cos(a2)]; }
     var ct = [], cb = [], cn = [], NC2 = 40;
     for (q = 0; q <= NC2; q++) { a = TAU * q / NC2; ct.push(cana(a, 0.024)); cb.push(cana(a, -0.024)); cn.push([sin(a), 0, cos(a)]); }
@@ -376,27 +329,23 @@
       m.l.push({ p: [add(c1, nn, 0.006), add(add(c1, [0, 1, 0], 0.012), nn, 0.006)], n: [nn, nn], k: 'h' });
     }
 
-    // Piernas: vaqueros rectos con arrugas en la rodilla y amontonados en el tobillo.
     [-1, 1].forEach(function (s) {
       var P = [[s * 0.155, 0.82, 0], [s * 0.168, 0.42, 0.012], [s * 0.175, 0.02, 0.03], [s * 0.188, -0.42, 0.005], [s * 0.198, -0.82, 0]];
       var R = [0.17, 0.148, 0.12, 0.112, 0.114];
       limb(m, P, R, 'b', { per: 5, step: 2, gens: 10, seed: 200 + s, cloth: 0.04, folds: [[0, 0.1, 2], [1, 0.75, 3], [3, 0.55, 4]] });
       pts = curve(P.map(function (p, j) { return [p[0] + s * R[j] * 1.02, p[1], p[2]]; }), 4);
-      m.l.push({ p: pts, n: pts.map(function () { return [s, 0, 0]; }), k: 'b' }); // costura exterior
+      m.l.push({ p: pts, n: pts.map(function () { return [s, 0, 0]; }), k: 'b' });
       if (s < 0) {
-        // Correa en el muslo derecho con la funda por fuera.
         [0.58, 0.44].forEach(function (y) {
           var tq = (0.82 - y) / 0.4, c = lerp(P[0], P[1], tq), r = 0.17 + (0.148 - 0.17) * tq + 0.008;
           limb(m, [[c[0], y + 0.018, c[2]], [c[0], y - 0.018, c[2]]], [r, r], 'h', { per: 1, step: 1, gens: 8, mat: 'leather' });
         });
         loft(m, [{ y: 0.64, x: -0.33, z: 0.03, rx: 0.03, rz: 0.07 }, { y: 0.5, x: -0.335, z: 0.035, rx: 0.038, rz: 0.08 }, { y: 0.34, x: -0.33, z: 0.035, rx: 0.034, rz: 0.07 }, { y: 0.3, x: -0.325, z: 0.03, rx: 0.02, rz: 0.04 }], 'b', { n: 18, mer: 6, nq: 12, mat: 'leather' });
       } else {
-        // Rotos en el muslo y la rodilla.
         [[0.2, 0.5, 0.15], [0.15, 0.34, 0.158], [0.21, 0.2, 0.148], [0.16, 0.02, 0.148]].forEach(function (r, j) {
           pts = disc(m, [r[0], r[1], r[2]], [0.3 * (r[0] - 0.17) / 0.05, 0, 1], 0.022 + 0.008 * wear(j, 4), 0.011, 'b', 9);
         });
       }
-      // Bota de trabajo baja, con cordones, puntera y suela.
       var bx = s * 0.2, bz = 0;
       loft(m, [
         { y: -0.78, x: bx, z: bz, rx: 0.106, rz: 0.112, k: 'h' }, { y: -0.88, x: bx, z: bz + 0.01, rx: 0.1, rz: 0.115 },
@@ -407,7 +356,6 @@
       ring(m, bx, -1.0, bz + 0.11, 0.096, 0.18, 14, 'b', -1.15, 1.15);
       pts = []; for (q = 0; q <= 6; q++) pts.push([bx + (q % 2 ? 0.032 : -0.032), -0.86 - q * 0.017, bz + 0.118 + q * 0.008]);
       poly(m, pts, null, 'b');
-      // El vaquero se amontona sobre la bota.
       for (i = 0; i < 3; i++) {
         var yb = -0.74 - i * 0.035, ph = wear(i, s) * 6;
         pts = []; for (q = 0; q <= 24; q++) { a = TAU * q / 24; var rr = 0.12 + 0.01 * sin(a * 4 + ph); pts.push([bx + rr * sin(a), yb + 0.018 * sin(a * 3 + ph), bz + 0.005 + rr * 1.05 * cos(a)]); }
@@ -415,7 +363,6 @@
       }
     });
 
-    // Tanque de filtros a la espalda: placa, tres cilindros con bandas, colectores y la manguera.
     var TZ = -0.375;
     m.l.push({ p: [[-0.15, 1.85, -0.31], [0.15, 1.85, -0.31], [0.15, 1.27, -0.31], [-0.15, 1.27, -0.31], [-0.15, 1.85, -0.31]], n: null, k: 'h' });
     quad(m, [-0.15, 1.85, -0.31], [0.15, 1.85, -0.31], [0.15, 1.27, -0.31], [-0.15, 1.27, -0.31], [0, 0, -1], 'metal');
@@ -429,7 +376,6 @@
     limb(m, [[0, 1.81, TZ], [0, 1.94, -0.35], [0, 2.04, -0.26], [0, 2.1, -0.16]], [0.022, 0.022, 0.022, 0.02], 'b', { per: 3, step: 1, gens: 6, mat: 'rubber' });
   })(STATIC);
 
-  // Guante caído junto al muslo: puño, palma hacia adentro, dedos algo cerrados y el pulgar.
   function glove(m, s, wr) {
     limb(m, [add(wr, [0, 1, 0], 0.01), [wr[0] + s * 0.004, wr[1] - 0.05, wr[2] + 0.01]], [0.056, 0.05], 'b', { per: 2, step: 2, gens: 8, mat: 'rubber' });
     ellipsoid(m, [wr[0] + s * 0.004, wr[1] - 0.1, wr[2] + 0.015], 0.036, 0.066, 0.058, 'b', 5, 7, 'rubber');
@@ -445,10 +391,8 @@
   }
   function on(S, a, y, off) { var s = interp(S, y); return [s.x + (s.rx + off) * sin(a), y, s.z + (s.rz + off) * cos(a)]; }
 
-  // Partes que se mueven: la gabardina con el viento, la respiración y los brazos.
   function dynamic(t) {
     var m = mesh(), breath = sin(t / 1700) * 0.008, i, a, pts;
-    // Gabardina larga, abierta al frente (más hacia el ruedo) y con abertura atrás desde la cadera.
     var C = [
       { y: 1.96, rx: 0.36, rz: 0.25 }, { y: 1.88, rx: 0.44, rz: 0.29 }, { y: 1.7, rx: 0.44, rz: 0.3 },
       { y: 1.45, rx: 0.41, rz: 0.29 }, { y: 1.2, rx: 0.39, rz: 0.28 }, { y: 1.0, rx: 0.42, rz: 0.295 },
@@ -464,15 +408,12 @@
     };
     loft(m, C, 'b', Object.assign({}, coat, { seed: 600, arc: function (y) { return [gap(y), Math.PI - slit(y)]; } }));
     loft(m, C, 'b', Object.assign({}, coat, { seed: 640, arc: function (y) { return [Math.PI + slit(y), TAU - gap(y)]; } }));
-    // Costura de la cintura en la espalda y botones en el borde delantero.
     pts = []; var ns = [];
     for (i = 0; i <= 16; i++) { a = Math.PI - 1.3 + 2.6 * i / 16; pts.push(on(C, a, 0.86, 0.012)); ns.push([sin(a), 0, cos(a)]); }
     m.l.push({ p: pts, n: ns, k: 'b' });
     [1.62, 1.38, 1.14, 0.9, 0.66].forEach(function (y) { a = TAU - gap(y) - 0.08; disc(m, on(C, a, y, 0.012), [sin(a), 0, cos(a)], 0.014, 0.014, 'h', 8); });
-    // Agujeros de bala y desgarros.
     [[0.95, 0.3], [1.25, 0.12], [-1.2, -0.1], [2.4, 0.2]].forEach(function (h2) { a = h2[0]; disc(m, on(C, a, h2[1], 0.012), [sin(a), 0, cos(a)], 0.016, 0.013, 'h', 8); });
 
-    // Esclavina: el cuello vuelto cae sobre los hombros y en la espalda llega a media escápula.
     var CP = [
       { y: 2.0, x: 0, z: -0.02, rx: 0.3, rz: 0.25 }, { y: 1.94, x: 0, z: -0.02, rx: 0.49, rz: 0.36 },
       { y: 1.83, x: 0, z: -0.025, rx: 0.575, rz: 0.415 }, { y: 1.72, x: 0, z: -0.03, rx: 0.6, rz: 0.44, k: 'h' }
@@ -482,23 +423,19 @@
       wob: function (a2, y) { return 1 + 0.02 * sin(a2 * 5 + 1) + 0.015 * sin(a2 * 9 + y * 6); },
       drop: function (a2, sec) { return sec.y < 1.78 ? 0.2 * Math.pow(Math.max(0, -cos(a2)), 1.5) + 0.03 * Math.max(0, -cos(a2 * 3)) : 0; } });
     [[0.95, 1.8], [1.1, 1.76], [0.85, 1.75]].forEach(function (h2) { a = h2[0]; disc(m, on(CP, a, h2[1], 0.012), [sin(a), 0.4, cos(a)], 0.017, 0.014, 'h', 8); });
-    // Cuello alto, abierto al frente, que sube por detrás de la cabeza con el forro a la vista.
     loft(m, [
       { y: 1.97, x: 0, z: -0.03, rx: 0.22, rz: 0.205 }, { y: 2.08, x: 0, z: -0.045, rx: 0.24, rz: 0.225 },
       { y: 2.18, x: 0, z: -0.06, rx: 0.285, rz: 0.26 }, { y: 2.24, x: 0, z: -0.07, rx: 0.32, rz: 0.29, k: 'h' }
     ], 'b', { n: 32, mer: 12, seed: 680, nq: 22, two: true, mat: 'fleece', edgeK: 'h',
       gap: function (y) { return 1.0 + (y - 1.97) * 0.7; },
       wob: function (a2, y) { return 1 + 0.03 * sin(a2 * 7 + y * 12); },
-      // Más bajo hacia el frente: sube alto por detrás de la cabeza y se dobla hacia las solapas.
       drop: function (a2, sec) { return (sec.y - 1.97) * 1.3 * Math.pow(Math.max(0, cos(a2)), 0.7); } });
-    // Solapas: se abren desde el cuello hasta el pecho.
     [-1, 1].forEach(function (s) {
       var tip = on(C, s < 0 ? TAU - gap(1.5) : gap(1.5), 1.5, 0.01);
       m.l.push({ p: curve([[s * 0.2, 1.97, 0.13], [s * 0.31, 1.84, 0.17], [s * 0.3, 1.68, 0.22], tip], 4), n: null, k: 'h' });
       m.l.push({ p: curve([[s * 0.16, 1.95, 0.16], [s * 0.2, 1.8, 0.24], tip], 4), n: null, k: 'b' });
     });
 
-    // Brazos: mangas anchas con arrugas en el codo, vendas en el antebrazo y guantes.
     var lift = breath * 2;
     [-1, 1].forEach(function (s) {
       var sh = [s * 0.415, 1.84 + lift, -0.01], el = [s * 0.49, 1.33, -0.03], wr = [s * 0.515, 0.88, 0.03];
@@ -513,7 +450,6 @@
     return m;
   }
 
-  // Polvo que flota en el haz.
   function dust(ctx, t) {
     for (var i = 0; i < 18; i++) {
       var life = ((t / 9000) + wear(i, 1)) % 1;
@@ -524,7 +460,6 @@
     }
   }
 
-  // --- Proyección en perspectiva y sombreado ---
   var VIEW_PITCH = 0.12, D = 8, YC = 0.78;
   var cs, sn, cp, sp, K, CX, CY, BOB, BEAM;
   function project(p, out) {
@@ -534,14 +469,12 @@
     out[0] = CX + x * s * K; out[1] = CY - y2 * s * K; out[2] = z2;
     return out;
   }
-  // Normal llevada al espacio de la cámara.
   function toCam(n, out) {
     var x = n[0] * cs + n[2] * sn, z = -n[0] * sn + n[2] * cs;
     var l = Math.hypot(n[0], n[1], n[2]) || 1;
     out[0] = x / l; out[1] = (n[1] * cp - z * sp) / l; out[2] = (n[1] * sp + z * cp) / l;
     return out;
   }
-  // Luz principal arriba a la izquierda y algo al frente; una luz de recorte suave desde atrás.
   var KEY = norm([-0.55, 0.6, 0.58]), RIM = norm([0.7, 0.2, -0.6]);
   var MAT = { skin: 1.12, cloth: 0.9, leather: 0.78, rubber: 0.62, fleece: 1.05, metal: 1.0, lens: 1.9 };
   var LEVELS = 7, SHADES = 10, SLICES = 26;
@@ -560,7 +493,6 @@
       }
       return S[si];
     }
-    // Caras: relleno oscuro (tapa lo de atrás) y luz según la lámpara; por dentro, en sombra.
     for (i = 0; i < M.q.length; i++) {
       var f = M.q[i];
       toCam(f.n, NC);
@@ -579,8 +511,6 @@
       lp.moveTo(Q[0][0], Q[0][1]); lp.lineTo(Q[1][0], Q[1][1]); lp.lineTo(Q[2][0], Q[2][1]); lp.lineTo(Q[3][0], Q[3][1]); lp.closePath();
       b2.any = true;
     }
-    // Líneas: el contorno brilla más; lo que da la espalda a la cámara no se dibuja (queda tapado),
-    // salvo en la capa y la capucha, que se ven por dentro.
     for (i = 0; i < M.l.length; i++) {
       var pl = M.l[i].p, ns = M.l[i].n, kind = M.l[i].k, two = M.l[i].two, fa = ns ? toCam(ns[0], NC)[2] : 0, fb;
       project(pl[0], A);
@@ -603,7 +533,6 @@
         A[0] = B[0]; A[1] = B[1]; A[2] = B[2];
       }
     }
-    // Pintado de atrás hacia adelante, por rebanadas de profundidad.
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (s = 0; s < SLICES; s++) {
       var o = S[s];
@@ -621,7 +550,6 @@
     }
   }
 
-  // --- Emisor: anillos en el suelo, marcas que giran y el haz de luz ---
   function emitter(ctx, t, front) {
     var save = [cs, sn, BOB], dial = -(t / 30000) * TAU;
     BOB = 0;
@@ -642,7 +570,6 @@
     ellipse(1.35, Y, front ? 0.55 : 0.2, front ? 1 : -1);
     ellipse(1.05, Y, front ? 0.35 : 0.14, front ? 1 : -1);
     ellipse(0.7, Y, front ? 0.25 : 0.1, front ? 1 : -1);
-    // Marcas graduadas que giran despacio.
     ctx.beginPath();
     for (var k = 0; k < 48; k++) {
       var a = dial + TAU * k / 48;
@@ -654,7 +581,6 @@
     }
     ctx.strokeStyle = 'rgba(' + PHOS + ', ' + (front ? 0.45 : 0.18) + ')'; ctx.stroke();
     if (!front) {
-      // Haz: un trapecio que se desvanece hacia arriba.
       cs = 1; sn = 0;
       var l0 = project([-1.2, Y, 0], [0, 0, 0]), r0 = project([1.2, Y, 0], [0, 0, 0]);
       var l1 = project([-1.7, 3.3, 0], [0, 0, 0]), r1 = project([1.7, 3.3, 0], [0, 0, 0]);
@@ -679,15 +605,13 @@
     cs = cos(spin); sn = sin(spin); cp = cos(VIEW_PITCH); sp = sin(VIEW_PITCH);
     var crt = root.dataset.crt === 'on';
 
-    // Interferencia ocasional: unas franjas se desplazan y el holograma titila.
     var glitch = !reduced && (t % 7300) < 180, flick = glitch ? 0.55 + Math.random() * 0.4 : 1;
     var band = glitch ? CY + (Math.random() - 0.5) * K * 3 : 0, shift = glitch ? (Math.random() - 0.5) * K * 0.25 : 0;
     function jit(y) { return glitch && Math.abs(y - band) < K * 0.35 ? shift : 0; }
 
-    BOB = 0; // de pie sobre el emisor: no flota
+    BOB = 0;
     ctx.globalAlpha = flick;
     emitter(ctx, t, false);
-    // Sombra de contacto bajo los pies.
     var g0 = project([0, -1.1, 0.05], [0, 0, 0]);
     ctx.save(); ctx.translate(g0[0], g0[1]); ctx.scale(1, 0.3);
     var shg = ctx.createRadialGradient(0, 0, 0, 0, 0, K * 0.85);
@@ -699,7 +623,6 @@
 
     if (!reduced) dust(ctx, t);
 
-    // Barrido de escaneo que sube por el haz.
     if (!reduced) {
       var top = CY - K * 2.6, bottom = CY + K * 2.3, sy = bottom - ((t % 4200) / 4200) * (bottom - top);
       var sg = ctx.createLinearGradient(0, sy, 0, sy + K * 0.5);
@@ -720,7 +643,6 @@
       c.cv.width = Math.round(r.width * dpr); c.cv.height = Math.round(r.height * dpr);
     }
   }
-  // Visible: mostrado (idioma y pantalla actuales) y dentro de la parte visible del desplazamiento.
   var scroller = document.getElementById('pantalla');
   function visible(c) {
     if (!c.cv.getClientRects().length) return false;
@@ -728,7 +650,6 @@
     return r.height > 0 && r.bottom > v.top && r.top < v.bottom;
   }
 
-  // Giro: automático (una vuelta cada PERIOD) y arrastrable, con inercia al soltar.
   var PERIOD = 22000, AUTO = TAU / PERIOD, spin = reduced ? -0.45 : 0, vel = AUTO, drag = null;
   var t0 = performance.now(), last = 0, prev = t0;
   function tick(now) {

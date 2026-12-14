@@ -1,9 +1,8 @@
 ---
-// Portada: bienvenida y menú de las cuatro directivas, con la intro del Pip-Boy la primera vez.
 import RobcoLayout from '@layouts/RobcoLayout.astro';
 import LanguagePage from '@components/robco/LanguagePage.astro';
 import HomeMenu from '@components/inicio/HomeMenu.astro';
-import { IDIOMAS, rutasPorIdioma } from '@i18n';
+import { IDIOMAS, rutasPorIdioma } from '@langs';
 
 export const getStaticPaths = rutasPorIdioma;
 ---

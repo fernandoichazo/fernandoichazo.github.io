@@ -1,13 +1,11 @@
 ---
-// Certificaciones: una lista por categoría (técnicas, competencias, cursos e idiomas), las destacadas
-// primero y después la más reciente. A la derecha, en pantallas anchas, el holograma de la puerta.
 import Chapter from '@components/robco/Chapter.astro';
 import VaultDoor from '@components/certificaciones/VaultDoor.astro';
 import { directives } from '@data/site';
 import type { CredencialDetalle } from '@interfaces/certificaciones';
 import { CredencialService } from '@services/certificaciones';
 import { formatearFecha } from '@lib/fechas';
-import { rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   idioma: Idioma;
@@ -18,7 +16,6 @@ const t = traducir(idioma);
 const slug = directives.find((d) => d.id === 'certificaciones')!.slugs[idioma];
 const grupos = await CredencialService.getAgrupadas(idioma);
 
-/** Lo que se muestra a la derecha: avance si sigue en curso, resultado o duración. */
 function detalle(credencial: CredencialDetalle): { texto: string; ejemplo: boolean } {
   if (credencial.progreso !== null && credencial.progreso < 100) {
     return { texto: t.certificaciones.enCurso(credencial.progreso), ejemplo: false };

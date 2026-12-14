@@ -6,7 +6,6 @@ export interface CategoriaHabilidad {
 export interface Habilidad {
   id: string;
   nombre: string;
-  /** Debe coincidir con un id de categorias-habilidad.json. */
   categoriaId: string;
 }
 

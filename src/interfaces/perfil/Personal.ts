@@ -14,7 +14,6 @@ export interface Personal {
   resumen: string;
   ubicacion: Ubicacion;
   contacto: Contacto;
-  /** Nombre de archivo dentro de src/images/perfil/, o null para mostrar la silueta. */
   foto: string | null;
 }
 

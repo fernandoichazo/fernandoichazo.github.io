@@ -1,11 +1,5 @@
 ---
-// Documento de la raíz "/": decide el idioma antes de pintar y redirige a /<idioma>/.
-// El sitio es estático (sin servidor que lea Accept-Language), así que se decide en el navegador:
-//   1. la elección guardada con el selector de idioma (localStorage),
-//   2. el primer idioma de navigator.languages que esté contemplado (es-BO -> es),
-//   3. el idioma por defecto.
-// location.replace evita que el botón "atrás" vuelva aquí y redirija otra vez.
-import { CLAVE_IDIOMA, IDIOMAS, IDIOMA_POR_DEFECTO, NOMBRES_NATIVOS, rutaDe } from '@i18n';
+import { CLAVE_IDIOMA, IDIOMAS, IDIOMA_POR_DEFECTO, NOMBRES_NATIVOS, rutaDe } from '@langs';
 import { PersonalService } from '@services/perfil';
 
 const personal = await PersonalService.getPersonal(IDIOMA_POR_DEFECTO);

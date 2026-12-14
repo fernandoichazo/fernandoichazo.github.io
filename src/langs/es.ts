@@ -1,4 +1,3 @@
-// Textos de interfaz en español. Las claves las define en.ts (tipo Diccionario).
 import type { Diccionario } from './en';
 
 export const es: Diccionario = {

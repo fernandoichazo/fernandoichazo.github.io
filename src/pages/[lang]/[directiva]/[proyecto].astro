@@ -1,12 +1,10 @@
 ---
-// Detalle de cada proyecto en cada idioma: /es/proyectos/<id>, /en/projects/<id>.
-// Es la misma pantalla de proyectos, abierta directo en ese proyecto (data-project en <html>).
 import RobcoLayout from '@layouts/RobcoLayout.astro';
 import LanguagePage from '@components/robco/LanguagePage.astro';
 import ProjectsContent from '@components/proyectos/ProjectsContent.astro';
 import { directives } from '@data/site';
 import { ProyectoService } from '@services/proyectos';
-import { IDIOMAS, paginaProyecto } from '@i18n';
+import { IDIOMAS, paginaProyecto } from '@langs';
 
 export function getStaticPaths() {
   const proyectos = directives.find((directive) => directive.id === 'proyectos')!;

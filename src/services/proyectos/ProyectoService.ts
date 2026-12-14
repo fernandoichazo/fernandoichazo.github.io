@@ -1,5 +1,3 @@
-// Proyectos y sus categorías. Única puerta de acceso a proyectos.json y categorias.json
-// de src/data/<idioma>/proyectos/.
 import type { ImageMetadata } from 'astro';
 import type {
   CategoriaProyecto,
@@ -9,7 +7,7 @@ import type {
   ProyectoDetalle,
   ResumenProyectos,
 } from '@interfaces/proyectos';
-import { cadaIdioma, enIdioma, verificarIds, IDIOMA_POR_DEFECTO, type Idioma, type PorIdioma } from '@i18n';
+import { cadaIdioma, enIdioma, verificarIds, IDIOMA_POR_DEFECTO, type Idioma, type PorIdioma } from '@langs';
 import { resolverImagen } from '@lib/imagenes';
 import proyectosEs from '@data/es/proyectos/proyectos.json';
 import categoriasEs from '@data/es/proyectos/categorias.json';
@@ -18,7 +16,6 @@ import categoriasEn from '@data/en/proyectos/categorias.json';
 import diagramasEs from '@data/es/proyectos/diagramas.json';
 import diagramasEn from '@data/en/proyectos/diagramas.json';
 
-// El JSON infiere `estado` como string; la interfaz lo acota a la unión.
 const proyectos: PorIdioma<Proyecto[]> = {
   es: proyectosEs as Proyecto[],
   en: proyectosEn as Proyecto[],
@@ -28,8 +25,6 @@ const categorias: PorIdioma<CategoriaProyecto[]> = { es: categoriasEs, en: categ
 verificarIds('proyectos/proyectos.json', proyectos);
 verificarIds('proyectos/categorias.json', categorias);
 
-// El JSON infiere `tipo` como string y atributos distintos por elemento; la interfaz los acota
-// (unknown: TypeScript no ve solapamiento entre la unión inferida y Record<string, …>).
 const diagramas: PorIdioma<DiagramasProyecto[]> = {
   es: diagramasEs as unknown as DiagramasProyecto[],
   en: diagramasEn as unknown as DiagramasProyecto[],
@@ -44,10 +39,8 @@ for (const [idioma, lista] of cadaIdioma(diagramas)) {
   }
 }
 
-// El id es el segmento de URL del detalle: minúsculas, números y guiones.
 const ID_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Integridad referencial: una categoría inexistente o un id inválido detienen el build.
 for (const [idioma, lista] of cadaIdioma(proyectos)) {
   const categoriasIdioma = enIdioma(categorias, idioma);
   for (const proyecto of lista) {
@@ -66,14 +59,12 @@ for (const [idioma, lista] of cadaIdioma(proyectos)) {
 
 const PESO_ESTADO = { online: 0, desarrollo: 1, archivado: 2 } as const;
 
-/** Destacados primero; luego online > en desarrollo > archivado; después el más reciente. */
 const porRelevancia = (a: Proyecto, b: Proyecto) => {
   if (a.destacado !== b.destacado) return a.destacado ? -1 : 1;
   if (a.estado !== b.estado) return PESO_ESTADO[a.estado] - PESO_ESTADO[b.estado];
   return b.fecha.localeCompare(a.fecha);
 };
 
-/** Solo por fecha, el más reciente primero (archivo completo). */
 const porFecha = (a: Proyecto, b: Proyecto) => b.fecha.localeCompare(a.fecha);
 
 function detallar(idioma: Idioma, lista: Proyecto[]): ProyectoDetalle[] {
@@ -90,12 +81,10 @@ export const ProyectoService = {
     return detallar(idioma, enIdioma(proyectos, idioma).filter((p) => p.destacado).sort(porRelevancia));
   },
 
-  /** Los que no son destacados, del más reciente al más antiguo. */
   async getArchivo(idioma: Idioma): Promise<ProyectoDetalle[]> {
     return detallar(idioma, enIdioma(proyectos, idioma).filter((p) => !p.destacado).sort(porFecha));
   },
 
-  /** Categorías en el orden del JSON; con `soloCon`, solo las que tienen algún proyecto de esa lista. */
   async getCategorias(idioma: Idioma, soloCon?: Proyecto[]): Promise<CategoriaProyecto[]> {
     const lista = enIdioma(categorias, idioma);
     if (!soloCon) return [...lista];
@@ -113,7 +102,6 @@ export const ProyectoService = {
     };
   },
 
-  /** Ids de todos los proyectos (iguales en cada idioma): generan las rutas de detalle. */
   getIds(): string[] {
     return enIdioma(proyectos, IDIOMA_POR_DEFECTO).map((proyecto) => proyecto.id);
   },
@@ -124,12 +112,10 @@ export const ProyectoService = {
     return detallar(idioma, [proyecto])[0];
   },
 
-  /** Diagramas de arquitectura del proyecto (lista vacía si no tiene). */
   async getDiagramas(idioma: Idioma, id: string): Promise<Diagrama[]> {
     return enIdioma(diagramas, idioma).find((item) => item.id === id)?.diagramas ?? [];
   },
 
-  /** Capturas del proyecto desde src/images/proyectos/; lista vacía si no tiene. */
   async getImagenes(proyecto: Proyecto): Promise<ImageMetadata[]> {
     return (proyecto.imagenes ?? []).map((archivo) => resolverImagen('proyectos', archivo)!);
   },

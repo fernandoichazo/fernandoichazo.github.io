@@ -1,10 +1,9 @@
 ---
-// Cierre de "Acerca de mí": la pregunta final, LinkedIn o los proyectos, y el colofón.
 import ChapterIcon from '@components/robco/ChapterIcon.astro';
 import { directives } from '@data/site';
 import { BiografiaService } from '@services/acerca-de-mi';
 import { PersonalService } from '@services/perfil';
-import { rutaDe, traducir, type Idioma } from '@i18n';
+import { rutaDe, traducir, type Idioma } from '@langs';
 
 interface Props {
   idioma: Idioma;

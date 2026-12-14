@@ -1,8 +1,6 @@
-// Datos personales y fortalezas. Única puerta de acceso a personal.json y fortalezas.json
-// de src/data/<idioma>/perfil/.
 import type { ImageMetadata } from 'astro';
 import type { Fortaleza, Personal } from '@interfaces/perfil';
-import { enIdioma, verificarIds, type Idioma, type PorIdioma } from '@i18n';
+import { enIdioma, verificarIds, type Idioma, type PorIdioma } from '@langs';
 import { resolverImagen } from '@lib/imagenes';
 import personalEs from '@data/es/perfil/personal.json';
 import fortalezasEs from '@data/es/perfil/fortalezas.json';
@@ -23,7 +21,6 @@ export const PersonalService = {
     return [...enIdioma(fortalezas, idioma)];
   },
 
-  /** Foto de perfil desde src/images/perfil/, o null si aún no hay una. */
   async getFoto(idioma: Idioma): Promise<ImageMetadata | null> {
     return resolverImagen('perfil', enIdioma(personal, idioma).foto);
   },
