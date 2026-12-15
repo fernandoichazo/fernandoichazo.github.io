@@ -38,10 +38,10 @@ const s = {
 };
 const pestanas = [
   [s.resumen, t.perfil.resumen],
+  [s.formacion, t.perfil.formacion],
   [s.experiencia, t.perfil.experiencia],
   [s.habilidades, t.perfil.habilidades],
   [s.fortalezas, t.perfil.fortalezas],
-  [s.formacion, t.perfil.formacion],
 ];
 ---
 
@@ -100,6 +100,23 @@ const pestanas = [
     >
   </p>
   <Hologram textos={t.perfil.cinta} nombre={personal.nombreCompleto} titular={personal.titular} />
+  <div class="pfile">
+    <section class="psec" id={s.formacion} aria-labelledby={`${s.formacion}-h`}>
+      <h3 class="h3" id={`${s.formacion}-h`}>{t.perfil.formacion}</h3>
+      <ul class="plain plain--edu plain--cols" role="list">
+        {
+          formacion.map((estudio) => (
+            <li>
+              <span>{estudio.titulo}</span>
+              <span class="data dim">
+                {estudio.institucion} · {formatearPeriodo(estudio.inicio, estudio.fin, idioma)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
   <section class="psec" id={s.experiencia} aria-labelledby={`${s.experiencia}-h`}>
     <h3 class="h3" id={`${s.experiencia}-h`}>{t.perfil.experiencia}</h3>
     <ol class="ledger" role="list">
@@ -141,21 +158,6 @@ const pestanas = [
       <h3 class="h3" id={`${s.fortalezas}-h`}>{t.perfil.fortalezas}</h3>
       <ul class="plain plain--cols" role="list">
         {fortalezas.map((fortaleza) => <li>{fortaleza.nombre}</li>)}
-      </ul>
-    </section>
-    <section class="psec" id={s.formacion} aria-labelledby={`${s.formacion}-h`}>
-      <h3 class="h3" id={`${s.formacion}-h`}>{t.perfil.formacion}</h3>
-      <ul class="plain plain--edu plain--cols" role="list">
-        {
-          formacion.map((estudio) => (
-            <li>
-              <span>{estudio.titulo}</span>
-              <span class="data dim">
-                {estudio.institucion} · {formatearPeriodo(estudio.inicio, estudio.fin, idioma)}
-              </span>
-            </li>
-          ))
-        }
       </ul>
     </section>
   </div>

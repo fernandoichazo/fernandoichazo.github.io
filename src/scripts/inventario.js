@@ -5,6 +5,18 @@
 // la imagen del detalle: si no entra, se desplaza y se difumina abajo (y arriba al bajar).
 (function () {
   function beep(f, d) { if (window.__ficBeep) window.__ficBeep(f, d); }
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  // Enciende elementos en cascada (como las pestañas del expediente de proyectos).
+  function boot(els, step, from) {
+    if (reduced) return [];
+    return els.filter(function (el) { return el && el.animate; }).map(function (el, n) {
+      return el.animate([
+        from || { opacity: 0, transform: 'translateY(12px)', filter: 'brightness(1.9) blur(3px)' },
+        { opacity: 1, transform: 'none', filter: 'none' }
+      ], { duration: 420, delay: Math.min(n, 8) * step, easing: EASE, fill: 'backwards' });
+    });
+  }
 
   document.querySelectorAll('[data-inv]').forEach(function (inv) {
     var tabs = Array.prototype.slice.call(inv.querySelectorAll('[data-inv-tab]'));
@@ -31,7 +43,8 @@
     inv.querySelector('[data-inv-tabs]').hidden = false;
     inv.querySelector('[data-inv-hint]').hidden = false;
     inv.setAttribute('data-inv-ready', '');
-    var current = 0;
+    var current = 0, catAnims = [], itemAnims = [];
+    function stop(list) { list.forEach(function (an) { an.cancel(); }); return []; }
     groups.forEach(function (g, i) { selectItem(i, 0, false); });
     selectCat(0, false);
     // Transiciones solo tras el primer cuadro, para que activar la vista al cargar no parpadee.
@@ -60,7 +73,7 @@
       else if (bottom > list.scrollTop + list.clientHeight - h) list.scrollTop = bottom - list.clientHeight + h;
     }
 
-    function selectCat(i, focusTab) {
+    function selectCat(i, focusTab, animate) {
       current = i;
       tabs.forEach(function (tab, j) {
         var on = j === i;
@@ -74,6 +87,13 @@
         bar.scrollLeft = Math.max(0, tab.offsetLeft - bar.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2);
       }
       fit(i);
+      catAnims = stop(catAnims);
+      if (animate) {
+        var cat = cats[i];
+        catAnims = boot([cat.querySelector('.inv__intro')], 0)
+          .concat(boot(groups[i].items, 40, { opacity: 0, transform: 'translateX(-10px)', filter: 'brightness(1.9)' }))
+          .concat(boot([cat.querySelector('.inv__sum')], 0));
+      }
     }
 
     function selectItem(i, k, animate) {
@@ -91,6 +111,10 @@
           det.classList.remove('is-tracing');
           void det.offsetWidth;
           det.classList.add('is-tracing');
+          itemAnims = stop(itemAnims);
+          var info = det.querySelector('.inv__info');
+          itemAnims = boot([det.querySelector('.inv__art')], 0, { opacity: 0, filter: 'brightness(2.2) blur(2px)' })
+            .concat(boot(info ? Array.prototype.slice.call(info.children) : [], 60));
         }
       });
       if (!cats[i].hidden) { fit(i); reveal(g, btn); fade(g.list); }
@@ -101,7 +125,7 @@
     tabs.forEach(function (tab, i) {
       tab.addEventListener('click', function () {
         if (i === current) return;
-        selectCat(i, false);
+        selectCat(i, false, true);
         selectItem(i, groups[i].chosen, true);
         beep(990);
       });
@@ -114,7 +138,7 @@
         else if (ev.key === 'ArrowDown') { ev.preventDefault(); groups[i].items[groups[i].chosen].focus(); return; }
         if (next === null) return;
         ev.preventDefault();
-        selectCat(next, true);
+        selectCat(next, true, true);
         selectItem(next, groups[next].chosen, true);
         beep(990);
       });
@@ -139,7 +163,7 @@
           else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
             ev.preventDefault();
             var c = (i + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-            selectCat(c, false);
+            selectCat(c, false, true);
             selectItem(c, groups[c].chosen, true);
             groups[c].items[groups[c].chosen].focus();
             beep(990);

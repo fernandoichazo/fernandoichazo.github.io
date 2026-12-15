@@ -5,6 +5,7 @@
   var BASE = CFG.proyectos;
   var TITLE = CFG.proyectosTitulo;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   var scroller = document.getElementById('pantalla');
   var listScroll = 0, lastOpened = null;
 
@@ -85,12 +86,37 @@
   document.querySelectorAll('[data-filter-list]').forEach(function (list) {
     var tabs = list.querySelector('[data-tabs]'), bar = list.querySelector('[data-filters]');
     var items = list.querySelectorAll('[data-cat]'), count = list.querySelector('[data-count]'), empty = list.querySelector('[data-empty]');
-    var tab = '*', cat = '*';
-    function apply() {
+    var tab = '*', cat = '*', grid = list.querySelector('.pl-grid'), anims = [];
+    function show() {
       var n = 0, test = TABS[tab] || TABS['*'];
       items.forEach(function (it) { var v = test(it) && (cat === '*' || it.dataset.cat === cat); it.hidden = !v; if (v) n++; });
       count.textContent = count.dataset.template.replace('{a}', n).replace('{b}', items.length);
       if (empty) empty.hidden = n > 0;
+    }
+    // Sin animar al cargar; al cambiar de pestaña o filtro: la lista se apaga y las
+    // tarjetas visibles vuelven a encenderse en cascada.
+    function apply(animate) {
+      anims.forEach(function (an) { an.cancel(); });
+      anims = [];
+      if (!animate || reduced || !grid.animate) { show(); return; }
+      var out = grid.animate([
+        { opacity: 1, transform: 'none', filter: 'none' },
+        { opacity: 0, transform: 'translateY(-6px)', filter: 'blur(2px)' }
+      ], { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      anims.push(out);
+      out.onfinish = function () {
+        out.cancel();
+        show();
+        var n = 0;
+        items.forEach(function (it) {
+          if (it.hidden) return;
+          anims.push(it.animate([
+            { opacity: 0, transform: 'translateY(14px)', filter: 'brightness(1.9) blur(3px)' },
+            { opacity: 1, transform: 'none', filter: 'none' }
+          ], { duration: 420, delay: Math.min(n++, 8) * 55, easing: EASE, fill: 'backwards' }));
+        });
+        if (empty && !empty.hidden) anims.push(empty.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: EASE }));
+      };
     }
     function press(group, b) { group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
     apply();
@@ -99,7 +125,7 @@
       tabs.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-tab]');
         if (!b || b.getAttribute('aria-pressed') === 'true') return;
-        press(tabs, b); tab = b.dataset.tab; apply(); beep();
+        press(tabs, b); tab = b.dataset.tab; apply(true); beep();
       });
     }
     if (bar) {
@@ -107,7 +133,7 @@
       bar.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-filter]');
         if (!b) return;
-        press(bar, b); cat = b.dataset.filter; apply(); beep();
+        press(bar, b); cat = b.dataset.filter; apply(true); beep();
       });
     }
   });
@@ -134,7 +160,6 @@
     var y = scroller.scrollTop;
     if (y < h.top && y <= scroller.scrollHeight - h.extra - scroller.clientHeight) { h.panel.style.minHeight = ''; sec._pdHold = null; }
   }, { passive: true });
-  var EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   function pdSelect(sec, i, opts) {
     var d = pdParts(sec);
     if (!d.tabs.length || d.bar.hidden) return;
