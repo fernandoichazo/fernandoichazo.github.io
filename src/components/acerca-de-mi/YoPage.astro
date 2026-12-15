@@ -122,6 +122,7 @@ const contador = (i: number) => t.contador.replace('{a}', canales[i].n).replace(
       }
       <div class="tv__static" aria-hidden="true"></div>
       <div class="tv__glass" aria-hidden="true"></div>
+      <div class="tv__progress" aria-hidden="true"></div>
       <div class="tv__zbar">
         <button type="button" class="tv__step" data-tv-step="-1" aria-label={t.anterior}>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
@@ -131,6 +132,12 @@ const contador = (i: number) => t.contador.replace('{a}', canales[i].n).replace(
         <button type="button" class="tv__step" data-tv-step="1" aria-label={t.siguiente}>
           CH
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+        </button>
+        <button type="button" class="tv__step tv__step--knob tv__step--power" data-tv-power aria-pressed="true" title={t.encender} hidden>
+          <span class="tv__dot" aria-hidden="true"></span>{t.power}
+        </button>
+        <button type="button" class="tv__step tv__step--knob tv__step--auto" data-tv-auto aria-pressed="false" title={t.automatico} hidden>
+          <span class="tv__dot" aria-hidden="true"></span>{t.auto}
         </button>
         <button type="button" class="tv__step tv__step--close" data-tv-close>{t.cerrar} [ESC]</button>
       </div>

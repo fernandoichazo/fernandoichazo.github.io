@@ -1446,6 +1446,7 @@ body::after {
 }
 .tv__zcap > * { max-width: 62rem; }
 .tv__zcap:focus { outline: none; }
+.tv__zoom[data-anim] .tv__zcap { overflow: hidden; }
 .tv__zcap .tv__meta { font-size: clamp(0.8125rem, 1.6cqw, 1.125rem); }
 .tv__ztitle {
   margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 6.5cqw, 5.5rem);
@@ -1461,6 +1462,17 @@ body::after {
 .tv__step--close { margin-left: auto; }
 @container (max-width: 34rem) { .tv__step--close { margin-left: 0; } }
 .tv__zoom .tv__static, .tv__zoom .tv__glass { z-index: 1; }
+/* ON/OFF y AUTO en la pantalla ampliada: el piloto se enciende como en el panel del televisor. */
+.tv__step[hidden] { display: none; }
+.tv__dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--rule-2); background: var(--ground); transition: background-color 0.2s, border-color 0.2s; }
+.tv__step[aria-pressed='true'] { color: var(--phos); }
+.tv__step[aria-pressed='true'] .tv__dot { background: var(--phos); border-color: var(--phos); }
+:root[data-crt='on'] .tv__step[aria-pressed='true'] .tv__dot { box-shadow: 0 0 6px var(--phos); }
+.tv[data-tv-auto] .tv__step--auto .tv__dot { animation: tv-blink-dot 1s steps(2, jump-none) infinite; }
+@keyframes tv-blink-dot { 50% { background: var(--ground); } }
+.tv__step:hover .tv__dot { border-color: var(--ground); }
+.tv__step[aria-pressed='true']:hover { color: var(--ground); }
+.tv__zoom .tv__progress { inset: 0 0 auto; height: 0.5cqi; z-index: 2; }
 
 
 @container inv (max-width: 36rem) {

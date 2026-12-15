@@ -23,18 +23,18 @@
     var znoise = dialog && dialog.querySelector('.tv__static');
     var zcount = dialog && dialog.querySelector('[data-tv-zcount]');
     var screen = tv.querySelector('.tv__screen');
-    var opener = null, zoomAnim = null;
+    var opener = null, zoomAnim = null, zoomAnims = [];
     var chnum = tv.querySelector('.tv__chnum');
-    var powerBtn = tv.querySelector('[data-tv-power]');
-    var autoBtn = tv.querySelector('[data-tv-auto]');
-    var progress = tv.querySelector('.tv__progress');
-    var powerAnim = null, autoAnim = null, AUTO_MS = 6000;
+    // Botones ON/OFF y AUTO: los del panel del televisor y los de la pantalla ampliada.
+    var powerBtns = list(tv, '[data-tv-power]');
+    var autoBtns = list(tv, '[data-tv-auto]');
+    var progress = list(tv, '.tv__progress');
+    var powerAnim = null, autoAnims = [], AUTO_MS = 6000;
     var n = chans.length, cur = 0, anims = [];
     if (!n || n !== panels.length) return;
 
     list(tv, '.tv__hit, .tv__chbtn').forEach(function (b) { b.hidden = false; });
-    if (powerBtn) powerBtn.hidden = false;
-    if (autoBtn) autoBtn.hidden = false;
+    powerBtns.concat(autoBtns).forEach(function (b) { b.hidden = false; });
     tv.setAttribute('data-tv-ready', '');
     show(0, false);
 
@@ -92,7 +92,7 @@
     function visible() { return dialog && dialog.open ? zchans[cur] : feed; }
     function isOff() { return tv.hasAttribute('data-tv-off'); }
     function setPower(on) {
-      if (powerBtn) powerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      powerBtns.forEach(function (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function powerOff() {
       if (isOff()) return;
@@ -125,21 +125,29 @@
       powerAnim.onfinish = function () { powerAnim = null; };
       (dialog && dialog.open ? znoise : noise).animate([{ opacity: 0 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0 }], { duration: 560 });
     }
-    if (powerBtn) powerBtn.addEventListener('click', function () { if (isOff()) powerOn(); else powerOff(); });
+    powerBtns.forEach(function (b) {
+      b.addEventListener('click', function () { if (isOff()) powerOn(); else powerOff(); });
+    });
 
     // --- Modo automático ---
     function stopAuto() {
       if (!tv.hasAttribute('data-tv-auto')) return;
       tv.removeAttribute('data-tv-auto');
-      if (autoBtn) autoBtn.setAttribute('aria-pressed', 'false');
-      if (autoAnim) { autoAnim.cancel(); autoAnim = null; }
+      autoBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      autoAnims.forEach(function (a) { a.cancel(); });
+      autoAnims = [];
     }
     function runAuto() {
       if (!tv.hasAttribute('data-tv-auto')) return;
       if (!tv.offsetParent || document.hidden) { stopAuto(); return; }
-      autoAnim = progress.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: AUTO_MS, easing: 'linear' });
-      autoAnim.onfinish = function () {
-        autoAnim = null;
+      // La misma barra en el televisor y en la pantalla ampliada, sincronizadas.
+      autoAnims = progress.map(function (bar) {
+        return bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: AUTO_MS, easing: 'linear' });
+      });
+      if (!autoAnims.length) return;
+      autoAnims[0].onfinish = function () {
+        autoAnims.forEach(function (a) { a.cancel(); });
+        autoAnims = [];
         if (!tv.hasAttribute('data-tv-auto')) return;
         step(1, true);
         runAuto();
@@ -148,36 +156,57 @@
     function startAuto() {
       if (isOff()) powerOn();
       tv.setAttribute('data-tv-auto', '');
-      if (autoBtn) autoBtn.setAttribute('aria-pressed', 'true');
+      autoBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'true'); });
       beep(1320, 0.05);
       runAuto();
     }
-    if (autoBtn) autoBtn.addEventListener('click', function () {
-      if (tv.hasAttribute('data-tv-auto')) { stopAuto(); beep(880, 0.05); } else startAuto();
+    autoBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (tv.hasAttribute('data-tv-auto')) { stopAuto(); beep(880, 0.05); } else startAuto();
+      });
     });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stopAuto(); });
 
 
-    // Abre (o cierra) la pantalla ampliada como una ventana que crece desde la pantalla del
-    // televisor: se anima un recorte (clip-path), no una escala, para no deformar el contenido.
-    function flip(from, to, reverse, done) {
-      // Limpia cualquier animación previa de la pantalla (incluida la del cierre anterior, que
-      // queda fija en su último cuadro hasta que se cancela).
-      zscreen.getAnimations().forEach(function (a) { a.cancel(); });
+    // Abre (o cierra) la pantalla ampliada creciendo desde la pantalla del televisor: se animan
+    // su posición y su tamaño reales (no una escala), así el contenido, medido en unidades del
+    // contenedor (cqw/cqh), crece con ella sin deformarse. El fondo del diálogo se funde a la vez.
+    function flip(reverse, done) {
+      // Limpia cualquier animación previa (incluida la del cierre anterior, que queda fija en su
+      // último cuadro hasta que se cancela).
+      zoomAnims.forEach(function (a) { a.cancel(); });
+      zoomAnims = [];
       zoomAnim = null;
+      dialog.removeAttribute('data-anim');
       if (reduced || !zscreen.animate) { if (done) done(); return; }
-      var r = Math.round(from.width * 0.086);
+      dialog.setAttribute('data-anim', '');
+      var from = screen.getBoundingClientRect(), to = zscreen.getBoundingClientRect();
+      var radius = getComputedStyle(zscreen).borderTopLeftRadius;
       var small = {
-        clipPath: 'inset(' + (from.top - to.top) + 'px ' + (to.right - from.right) + 'px ' +
-          (to.bottom - from.bottom) + 'px ' + (from.left - to.left) + 'px round ' + r + 'px)',
-        filter: 'brightness(1.6)'
+        top: (from.top - to.top) + 'px', left: (from.left - to.left) + 'px',
+        width: from.width + 'px', height: from.height + 'px',
+        borderRadius: (from.width * 0.086) + 'px / ' + (from.height * 0.128) + 'px',
+        filter: 'brightness(1.5)'
       };
-      var big = { clipPath: 'inset(0px 0px 0px 0px round ' + getComputedStyle(zscreen).borderTopLeftRadius + ')', filter: 'none' };
-      zoomAnim = zscreen.animate(reverse ? [big, small] : [small, big], {
-        duration: reverse ? 320 : 520, easing: reverse ? 'cubic-bezier(0.4, 0, 1, 1)' : EASE, fill: reverse ? 'forwards' : 'none'
-      });
+      var big = {
+        top: '0px', left: '0px', width: to.width + 'px', height: to.height + 'px',
+        borderRadius: radius, filter: 'none'
+      };
+      var opts = {
+        duration: reverse ? 340 : 560, easing: reverse ? 'cubic-bezier(0.5, 0, 0.75, 0)' : EASE, fill: reverse ? 'forwards' : 'none'
+      };
+      zoomAnim = zscreen.animate(reverse ? [big, small] : [small, big], opts);
+      zoomAnims.push(zoomAnim);
+      // Fondo oscuro y controles: aparecen (o se van) con la pantalla.
+      var fade = reverse ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }];
+      try { zoomAnims.push(dialog.animate(fade, Object.assign({}, opts, { pseudoElement: '::backdrop' }))); } catch (e) { /* sin soporte */ }
+      var bar = zscreen.querySelector('.tv__zbar');
+      if (bar) zoomAnims.push(bar.animate(reverse ? [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], opts));
       var anim = zoomAnim;
-      anim.onfinish = function () { if (zoomAnim === anim) zoomAnim = null; if (done) done(anim); };
+      anim.onfinish = function () {
+        if (zoomAnim === anim) { zoomAnim = null; if (!reverse) dialog.removeAttribute('data-anim'); }
+        if (done) done(anim);
+      };
     }
     function openZoom(from) {
       if (!dialog || dialog.open) return;
@@ -187,15 +216,17 @@
       // Apagado, el texto no se ve: el foco queda en el primer botón del diálogo.
       if (!isOff()) zchans[cur].querySelector('.tv__zcap').focus({ preventScroll: true });
       tv.setAttribute('data-tv-zoomed', '');
-      flip(screen.getBoundingClientRect(), zscreen.getBoundingClientRect(), false);
+      flip(false);
       beep(1480, 0.06);
     }
     function closeZoom() {
       if (!dialog || !dialog.open || dialog.hasAttribute('data-closing')) return;
       dialog.setAttribute('data-closing', '');
-      flip(screen.getBoundingClientRect(), zscreen.getBoundingClientRect(), true, function (anim) {
+      flip(true, function (anim) {
         dialog.close();
-        if (anim) anim.cancel();
+        zoomAnims.forEach(function (a) { a.cancel(); });
+        zoomAnims = [];
+        dialog.removeAttribute('data-anim');
       });
       beep(990, 0.05);
     }
