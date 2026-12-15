@@ -102,6 +102,10 @@ export const es: Diccionario = {
     figura: (lugar) => `Fig. 1 — El operador, en ${lugar}.`,
     disponible: 'Disponible para nuevas oportunidades',
     escribirme: 'Escribirme en LinkedIn',
+    nivelesHabilidad: {
+      etiquetas: ['Básico', 'Funcional', 'Sólido', 'Avanzado', 'Referente'],
+      nivel: (n: number, etiqueta: string) => `Nivel ${n} de 5: ${etiqueta}`,
+    },
     cinta: {
       titulo: 'RobCo Holo-Deck',
       fuera: 'Holocinta expulsada',
@@ -184,6 +188,20 @@ export const es: Diccionario = {
   acerca: {
     nota: 'Lo que no cabe en un CV.',
     directiva: '— Directiva principal',
+    yo: {
+      contador: 'CH {a} / {b}',
+      anterior: 'Canal anterior',
+      siguiente: 'Canal siguiente',
+      sinSenal: 'Sin señal',
+      fin: 'Fin de la transmisión',
+      ampliar: 'Ampliar pantalla',
+      cerrar: 'Cerrar',
+      ampliada: 'Pantalla del televisor ampliada',
+      power: 'ON/OFF',
+      auto: 'Auto',
+      encender: 'Encender o apagar el televisor',
+      automatico: 'Cambiar de canal automáticamente',
+    },
     inventario: {
       titulo: 'Inventario',
       categorias: 'Categorías del inventario',

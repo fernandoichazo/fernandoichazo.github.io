@@ -19,6 +19,9 @@ for (const [idioma, lista] of cadaIdioma(habilidades)) {
         `${idioma}/perfil/habilidades.json: "${habilidad.id}" usa la categoría "${habilidad.categoriaId}", que no existe en categorias-habilidad.json.`,
       );
     }
+    if (habilidad.nivel !== undefined && (!Number.isInteger(habilidad.nivel) || habilidad.nivel < 1 || habilidad.nivel > 5)) {
+      throw new Error(`${idioma}/perfil/habilidades.json: "${habilidad.id}" tiene nivel ${habilidad.nivel}; debe ser un entero de 1 a 5.`);
+    }
   }
 }
 

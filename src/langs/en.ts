@@ -104,6 +104,10 @@ export const en = {
     figura: (lugar: string) => `Fig. 1 — The operator, in ${lugar}.`,
     disponible: 'Open to new opportunities',
     escribirme: 'Message me on LinkedIn',
+    nivelesHabilidad: {
+      etiquetas: ['Basic', 'Working', 'Solid', 'Advanced', 'Expert'],
+      nivel: (n: number, etiqueta: string) => `Level ${n} of 5: ${etiqueta}`,
+    },
     cinta: {
       titulo: 'RobCo Holo-Deck',
       fuera: 'Holotape ejected',
@@ -186,6 +190,20 @@ export const en = {
   acerca: {
     nota: "What doesn't fit on a CV.",
     directiva: '— Prime directive',
+    yo: {
+      contador: 'CH {a} / {b}',
+      anterior: 'Previous channel',
+      siguiente: 'Next channel',
+      sinSenal: 'No signal',
+      fin: 'End of transmission',
+      ampliar: 'Zoom into screen',
+      cerrar: 'Close',
+      ampliada: 'Television screen, zoomed in',
+      power: 'ON/OFF',
+      auto: 'Auto',
+      encender: 'Turn the television on or off',
+      automatico: 'Change channels automatically',
+    },
     inventario: {
       titulo: 'Inventory',
       categorias: 'Inventory categories',

@@ -1,0 +1,143 @@
+---
+// Pestaña "Yo": un televisor grande cuyos canales son la presentación, cada anécdota y el cierre.
+// En pantalla van el título y el cuándo/dónde; el texto completo se lee al ampliar la pantalla
+// (clic en ella: <dialog> a toda la ventana). Todo se controla desde el panel del televisor.
+import { Image } from 'astro:assets';
+import Television from '@components/acerca-de-mi/Television.astro';
+import { YoService } from '@services/acerca-de-mi';
+import { traducir, type Idioma } from '@langs';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).acerca.yo;
+const yo = await YoService.getYo(idioma);
+const canales = [
+  { id: 'inicio', meta: [], titulo: yo.titular, parrafos: [yo.intro], foto: yo.foto },
+  ...yo.anecdotas.map((a) => ({
+    id: a.id,
+    meta: [a.cuando, a.donde].filter((x): x is string => !!x),
+    titulo: a.titulo,
+    parrafos: a.parrafos,
+    foto: a.foto,
+  })),
+  { id: 'cierre', meta: [], titulo: t.fin, parrafos: [yo.cierre], foto: null },
+].map((c, i) => ({ ...c, n: String(i + 1).padStart(2, '0'), imagen: YoService.getImagen(c.foto?.archivo) }));
+const base = `tv-${idioma}`;
+// Carta de ajuste: placeholder de imagen en la pantalla normal y en la ampliada.
+const tarjeta = `<svg class="tv__card" aria-hidden="true" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"> <path class="tv__grid" d="M0 20h160M0 40h160M0 60h160M0 80h160M20 0v100M40 0v100M60 0v100M80 0v100M100 0v100M120 0v100M140 0v100" /> <circle cx="80" cy="50" r="34" /> <circle cx="80" cy="50" r="22" /> <path d="M46 50h68M80 16v68" /> <g class="tv__bars"> <rect x="50" y="62" width="10" height="10" style="opacity: 1" /> <rect x="60" y="62" width="10" height="10" style="opacity: 0.8" /> <rect x="70" y="62" width="10" height="10" style="opacity: 0.6" /> <rect x="80" y="62" width="10" height="10" style="opacity: 0.4" /> <rect x="90" y="62" width="10" height="10" style="opacity: 0.25" /> <rect x="100" y="62" width="10" height="10" style="opacity: 0.1" /> </g> </svg>`;
+const contador = (i: number) => t.contador.replace('{a}', canales[i].n).replace('{b}', String(canales.length).padStart(2, '0'));
+---
+
+<div class="yo tv" data-tv>
+  <div class="tv__body">
+    <Television textos={{ power: t.power, auto: t.auto }} />
+    <div class="tv__screen" aria-hidden="true">
+      <div class="tv__feed">
+        {
+          canales.map((c, i) => (
+            <div class="tv__ch" data-tv-ch hidden={i !== 0}>
+              {c.imagen && c.foto ? (
+                <Image class="tv__img" src={c.imagen} alt="" widths={[480, 960]} sizes="60vw" />
+              ) : (
+                <Fragment set:html={tarjeta} />
+              )}
+              <div class="tv__cap">
+                <p class="tv__meta data">
+                  <span>{contador(i)}</span>
+                  {c.meta.map((m) => (
+                    <>
+                      <span class="sep"> // </span>
+                      <span>{m}</span>
+                    </>
+                  ))}
+                  {!c.imagen && (
+                    <>
+                      <span class="sep"> // </span>
+                      <span>{t.sinSenal}</span>
+                    </>
+                  )}
+                </p>
+                <p class="tv__title">{c.titulo}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="tv__progress"></div>
+      <div class="tv__static"></div>
+      <div class="tv__glass"></div>
+    </div>
+    <button type="button" class="tv__hit" data-tv-zoom aria-haspopup="dialog" aria-label={t.ampliar} hidden></button>
+    <button type="button" class="tv__chbtn tv__chbtn--prev" data-tv-step="-1" aria-label={t.anterior} hidden></button>
+    <button type="button" class="tv__chbtn tv__chbtn--next" data-tv-step="1" aria-label={t.siguiente} hidden></button>
+    <button type="button" class="tv__btn tv__btn--power" data-tv-power aria-pressed="true" aria-label={t.encender} hidden></button>
+    <button type="button" class="tv__btn tv__btn--auto" data-tv-auto aria-pressed="false" aria-label={t.automatico} hidden></button>
+  </div>
+
+  <!-- Texto de cada canal para lectores de pantalla (se anuncia al cambiar de canal). -->
+  <div class="tv__copy sr" aria-live="polite">
+    {
+      canales.map((c) => (
+        <section class="tv__panel" id={`${base}-${c.id}`} data-tv-panel>
+          <h5 class="tv__h">{c.titulo}</h5>
+          {c.meta.length > 0 && <p class="tv__panel-meta data">{c.meta.join(' // ')}</p>}
+          {c.parrafos.map((p) => (
+            <p class="tv__text">{p}</p>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+
+  <dialog class="tv__zoom" aria-label={t.ampliada} data-tv-dialog>
+    <div class="tv__zscreen">
+      {
+        canales.map((c, i) => (
+          <article class="tv__zch" data-tv-zch hidden={i !== 0}>
+            {c.imagen && c.foto ? (
+              <Image class="tv__img" src={c.imagen} alt={c.foto.alt} widths={[960, 1440, 1920]} sizes="100vw" />
+            ) : (
+              <Fragment set:html={tarjeta} />
+            )}
+            <div class="tv__zcap" tabindex="-1">
+              <p class="tv__meta data">
+                <span>{contador(i)}</span>
+                {c.meta.map((m) => (
+                  <>
+                    <span class="sep" aria-hidden="true"> // </span>
+                    <span>{m}</span>
+                  </>
+                ))}
+              </p>
+              <h5 class="tv__ztitle">{c.titulo}</h5>
+              {c.parrafos.map((p) => (
+                <p class="tv__ztext">{p}</p>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+      <div class="tv__static" aria-hidden="true"></div>
+      <div class="tv__glass" aria-hidden="true"></div>
+      <div class="tv__zbar">
+        <button type="button" class="tv__step" data-tv-step="-1" aria-label={t.anterior}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+          CH
+        </button>
+        <p class="tv__zcount data" aria-live="polite" data-tv-zcount>{contador(0)}</p>
+        <button type="button" class="tv__step" data-tv-step="1" aria-label={t.siguiente}>
+          CH
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg>
+        </button>
+        <button type="button" class="tv__step tv__step--close" data-tv-close>{t.cerrar} [ESC]</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import '../../scripts/television.js';
+</script>

@@ -1,0 +1,102 @@
+---
+/**
+ * Televisor retro (diseño propio) en trazo de fósforo, para la pestaña "Yo".
+ * El SVG es el mueble; la pantalla y los botones son HTML superpuesto en las mismas
+ * proporciones (viewBox 1000×548). Panel derecho, de arriba abajo: placa de la marca,
+ * visor del canal, botones de canal, perillas ON/OFF y AUTO, y la rejilla del altavoz.
+ */
+interface Props {
+  /** Marca ficticia del televisor (placa del panel). */
+  marca?: string;
+  modelo?: string;
+  textos: { power: string; auto: string };
+}
+
+const { marca = 'FICVISION', modelo = 'MOD. 26', textos } = Astro.props;
+
+// Perilla de baquelita: falda con escala, borde estriado, cuerpo, tapa y puntero.
+const perilla = (cx: number, cy: number) => {
+  const estrias = Array.from({ length: 24 }, (_, i) => i * 15);
+  const escala = Array.from({ length: 7 }, (_, i) => -135 + i * 45);
+  return { cx, cy, estrias, escala };
+};
+const perillas = [
+  { ...perilla(783, 316), clase: 'power', texto: textos.power },
+  { ...perilla(883, 316), clase: 'auto', texto: textos.auto },
+];
+const listones = Array.from({ length: 18 }, (_, i) => 762 + i * 8.4);
+---
+
+<svg class="tv__set" viewBox="0 0 1000 548" aria-hidden="true" focusable="false">
+  <!-- Mueble -->
+  <rect x="40" y="0" width="920" height="500" rx="38" />
+  <rect class="d" x="56" y="16" width="888" height="468" rx="28" />
+  <!-- Bisel y pantalla -->
+  <rect x="82" y="36" width="616" height="424" rx="44" />
+  <rect class="d" x="98" y="52" width="584" height="392" rx="50" />
+  <!-- Panel de control -->
+  <path class="d" d="M722 36v424" />
+
+  <!-- Placa de la marca -->
+  <rect x="752" y="56" width="162" height="36" rx="4" />
+  <rect class="d" x="757" y="61" width="152" height="26" rx="2" />
+  <text class="tv__brand" x="833" y="75">{marca}</text>
+  <text class="tv__label" x="833" y="106">{modelo}</text>
+
+  <!-- Visor del canal -->
+  <rect class="d" x="783" y="120" width="100" height="52" rx="6" />
+  <rect x="789" y="126" width="88" height="40" rx="3" />
+  <text class="tv__chnum" x="833" y="147">01</text>
+
+  <!-- Botones de canal -->
+  <g class="tv__chart tv__chart--prev">
+    <rect x="752" y="188" width="74" height="44" rx="5" />
+    <path d="M776 202l-8 8 8 8" />
+    <text class="tv__label" x="800" y="211">CH</text>
+  </g>
+  <g class="tv__chart tv__chart--next">
+    <rect x="840" y="188" width="74" height="44" rx="5" />
+    <text class="tv__label" x="866" y="211">CH</text>
+    <path d="M890 202l8 8-8 8" />
+  </g>
+
+  <!-- Perillas ON/OFF y AUTO, con piloto -->
+  {
+    perillas.map((k) => (
+      <>
+        <circle class={`tv__led tv__led--${k.clase}`} cx={k.cx} cy="262" r="4" />
+        <g class="d">
+          {k.escala.map((a) => (
+            <path d={`M${k.cx} ${k.cy - 38}v-5`} transform={`rotate(${a} ${k.cx} ${k.cy})`} />
+          ))}
+        </g>
+        <circle class="d" cx={k.cx} cy={k.cy} r="33" />
+        <g class={`tv__knobart tv__knobart--${k.clase}`}>
+          <g class="tv__knurl">
+            {k.estrias.map((a) => (
+              <path d={`M${k.cx} ${k.cy - 25}v-4`} transform={`rotate(${a} ${k.cx} ${k.cy})`} />
+            ))}
+          </g>
+          <circle cx={k.cx} cy={k.cy} r="25" />
+          <circle class="d" cx={k.cx} cy={k.cy} r="16" />
+          <path class="d" d={`M${k.cx - 14} ${k.cy - 9}a17 17 0 0 1 10 -9`} />
+          <path class="tv__pointer" d={`M${k.cx} ${k.cy - 6}V${k.cy - 21}`} />
+        </g>
+        <text class="tv__label" x={k.cx} y="368">{k.texto}</text>
+      </>
+    ))
+  }
+
+  <!-- Rejilla del altavoz: listones verticales en un marco -->
+  <rect x="752" y="388" width="162" height="58" rx="8" />
+  <g class="d">
+    {listones.map((x) => <path d={`M${x} 396v42`} />)}
+  </g>
+
+  <!-- Tornillos y patas -->
+  <g class="d">
+    <circle cx="66" cy="26" r="4" /><circle cx="934" cy="26" r="4" />
+    <circle cx="66" cy="474" r="4" /><circle cx="934" cy="474" r="4" />
+  </g>
+  <path d="M150 500l-26 44M850 500l26 44M112 544h36M852 544h36" />
+</svg>

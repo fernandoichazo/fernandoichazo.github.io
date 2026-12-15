@@ -1,6 +1,7 @@
 ---
 import InventoryArt from '@components/acerca-de-mi/InventoryArt.astro';
-import { InventarioService } from '@services/acerca-de-mi';
+import YoPage from '@components/acerca-de-mi/YoPage.astro';
+import { InventarioService, YoService } from '@services/acerca-de-mi';
 import { traducir, type Idioma } from '@langs';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 const { idioma } = Astro.props;
 const t = traducir(idioma).acerca.inventario;
 const { categorias } = await InventarioService.getInventario(idioma);
+const yo = await YoService.getYo(idioma);
 const numero = (n: number) => n.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const base = `inv-${idioma}`;
 ---
@@ -18,16 +20,28 @@ const base = `inv-${idioma}`;
   <h3 class="sr" id={`${base}-h`}>{t.titulo}</h3>
   <div class="inv__nav">
     <div class="inv__tabs" role="tablist" aria-label={t.categorias} data-inv-tabs hidden>
+      <button
+        type="button"
+        class="inv__tab"
+        role="tab"
+        id={`${base}-tab-yo`}
+        aria-controls={`${base}-cat-yo`}
+        aria-selected="true"
+        tabindex={0}
+        data-inv-tab
+      >
+        {yo.pestana}
+      </button>
       {
-      categorias.map((categoria, i) => (
+      categorias.map((categoria) => (
         <button
           type="button"
           class="inv__tab"
           role="tab"
           id={`${base}-tab-${categoria.id}`}
           aria-controls={`${base}-cat-${categoria.id}`}
-          aria-selected={i === 0 ? 'true' : 'false'}
-          tabindex={i === 0 ? 0 : -1}
+          aria-selected="false"
+          tabindex={-1}
           data-inv-tab
         >
           {categoria.nombre}
@@ -37,6 +51,10 @@ const base = `inv-${idioma}`;
   </div>
     <p class="inv__hint data dim" aria-hidden="true" data-inv-hint hidden>{t.pista}</p>
   </div>
+  <section class="inv__cat inv__cat--yo" id={`${base}-cat-yo`} data-inv-cat data-inv-page>
+    <h4 class="inv__cat-name">{yo.pestana}</h4>
+    <YoPage idioma={idioma} />
+  </section>
   {
     categorias.map((categoria) => {
       const peso = categoria.items.reduce((total, item) => total + item.peso * item.cantidad, 0);

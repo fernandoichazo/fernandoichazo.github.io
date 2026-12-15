@@ -2,8 +2,9 @@
 import { getImage } from 'astro:assets';
 import Chapter from '@components/robco/Chapter.astro';
 import Hologram from '@components/perfil/Hologram.astro';
+import SkillList from '@components/perfil/SkillList.astro';
 import { directives } from '@data/site';
-import { ExperienciaService, FormacionService, HabilidadService, PersonalService } from '@services/perfil';
+import { ExperienciaService, FormacionService, PersonalService } from '@services/perfil';
 import { formatearPeriodo } from '@lib/fechas';
 import { rutaDe, traducir, type Idioma } from '@langs';
 
@@ -17,7 +18,6 @@ const slug = directives.find((d) => d.id === 'perfil')!.slugs[idioma];
 
 const personal = await PersonalService.getPersonal(idioma);
 const experiencia = await ExperienciaService.getAll(idioma);
-const habilidades = await HabilidadService.getAgrupadasPorCategoria(idioma);
 const fortalezas = await PersonalService.getFortalezas(idioma);
 const formacion = await FormacionService.getAll(idioma);
 const foto = await PersonalService.getFoto(idioma);
@@ -143,16 +143,7 @@ const pestanas = [
   <div class="pfile">
     <section class="psec" id={s.habilidades} aria-labelledby={`${s.habilidades}-h`}>
       <h3 class="h3" id={`${s.habilidades}-h`}>{t.perfil.habilidades}</h3>
-      <dl class="spec spec--wide">
-        {
-          habilidades.map((grupo) => (
-            <>
-              <dt class="data">{grupo.categoria.nombre}</dt>
-              <dd>{grupo.habilidades.map((h) => h.nombre).join(', ')}</dd>
-            </>
-          ))
-        }
-      </dl>
+      <SkillList idioma={idioma} />
     </section>
     <section class="psec" id={s.fortalezas} aria-labelledby={`${s.fortalezas}-h`}>
       <h3 class="h3" id={`${s.fortalezas}-h`}>{t.perfil.fortalezas}</h3>

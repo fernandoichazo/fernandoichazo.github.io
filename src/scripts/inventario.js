@@ -3,6 +3,7 @@
 // Con JS (data-inv-ready) cada categoría es una pestaña, su lista es a su vez un tablist
 // vertical y solo se muestra el detalle del ítem elegido. La lista nunca es más alta que
 // la imagen del detalle: si no entra, se desplaza y se difumina abajo (y arriba al bajar).
+// Las pestañas de página ([data-inv-page], p. ej. "Yo") no tienen lista: son una sola columna.
 (function () {
   function beep(f, d) { if (window.__ficBeep) window.__ficBeep(f, d); }
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,10 +25,11 @@
     if (!tabs.length || tabs.length !== cats.length) return;
 
     var groups = cats.map(function (cat, i) {
-      var list = cat.querySelector('[data-inv-list]');
-      var items = Array.prototype.slice.call(cat.querySelectorAll('[data-inv-item]'));
       cat.setAttribute('role', 'tabpanel');
       cat.setAttribute('aria-labelledby', tabs[i].id);
+      if (cat.hasAttribute('data-inv-page')) return { page: cat.querySelector('.yo') || cat, items: [], chosen: 0 };
+      var list = cat.querySelector('[data-inv-list]');
+      var items = Array.prototype.slice.call(cat.querySelectorAll('[data-inv-item]'));
       list.setAttribute('role', 'tablist');
       list.setAttribute('aria-orientation', 'vertical');
       list.setAttribute('aria-label', tabs[i].textContent.trim());
@@ -59,6 +61,7 @@
     // Iguala la altura de la lista a la de la imagen cuando están lado a lado.
     function fit(i) {
       var g = groups[i];
+      if (g.page) return;
       var det = document.getElementById(g.items[g.chosen].getAttribute('aria-controls'));
       var art = det && det.querySelector('.inv__art');
       var side = art && getComputedStyle(g.body).gridTemplateColumns.split(' ').length > 1;
@@ -88,7 +91,9 @@
       }
       fit(i);
       catAnims = stop(catAnims);
-      if (animate) {
+      if (animate && groups[i].page) {
+        catAnims = boot(Array.prototype.slice.call(groups[i].page.children), 70);
+      } else if (animate) {
         var cat = cats[i];
         catAnims = boot([cat.querySelector('.inv__intro')], 0)
           .concat(boot(groups[i].items, 40, { opacity: 0, transform: 'translateX(-10px)', filter: 'brightness(1.9)' }))
@@ -135,7 +140,7 @@
         else if (ev.key === 'ArrowLeft') next = (i - 1 + n) % n;
         else if (ev.key === 'Home') next = 0;
         else if (ev.key === 'End') next = n - 1;
-        else if (ev.key === 'ArrowDown') { ev.preventDefault(); groups[i].items[groups[i].chosen].focus(); return; }
+        else if (ev.key === 'ArrowDown') { if (groups[i].page) return; ev.preventDefault(); groups[i].items[groups[i].chosen].focus(); return; }
         if (next === null) return;
         ev.preventDefault();
         selectCat(next, true, true);
@@ -165,7 +170,7 @@
             var c = (i + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
             selectCat(c, false, true);
             selectItem(c, groups[c].chosen, true);
-            groups[c].items[groups[c].chosen].focus();
+            if (groups[c].page) tabs[c].focus(); else groups[c].items[groups[c].chosen].focus();
             beep(990);
             return;
           }

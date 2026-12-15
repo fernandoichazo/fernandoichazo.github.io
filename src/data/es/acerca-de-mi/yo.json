@@ -1,0 +1,41 @@
+{
+  "provisional": true,
+  "pestana": "Yo",
+  "titular": "Hola, soy Fernando.",
+  "intro": "Fuera del código soy alguien que camina mucho, pregunta demasiado y guarda historias. Aquí van algunas, con las fotos que las acompañan.",
+  "foto": null,
+  "anecdotas": [
+    {
+      "id": "primer-programa",
+      "cuando": "2014",
+      "donde": "Tarija",
+      "titulo": "Una calculadora en Excel",
+      "parrafos": [
+        "Mi primer \"programa\" fue una calculadora hecha con macros de Excel. No hacía nada que la calculadora del sistema no hiciera mejor, pero era mía y entendía cada línea.",
+        "Ahí aprendí que lo divertido no era el resultado, sino entender cómo funcionaba por dentro."
+      ],
+      "foto": null
+    },
+    {
+      "id": "caminar",
+      "cuando": null,
+      "donde": null,
+      "titulo": "Pienso mejor caminando",
+      "parrafos": [
+        "Cuando un problema no sale frente a la pantalla, salgo a caminar. Casi siempre la solución aparece a mitad de camino, lejos del teclado."
+      ],
+      "foto": null
+    },
+    {
+      "id": "pestanas",
+      "cuando": null,
+      "donde": null,
+      "titulo": "Demasiadas pestañas abiertas",
+      "parrafos": [
+        "Tengo más pestañas abiertas de las que admitiría en una entrevista. Cada una es una pregunta que todavía no terminé de responder."
+      ],
+      "foto": null
+    }
+  ],
+  "cierre": "Si alguna de estas historias te sonó familiar, escríbeme: seguro tenemos algo de qué hablar."
+}

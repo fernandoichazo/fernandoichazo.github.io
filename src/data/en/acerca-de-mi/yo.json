@@ -1,0 +1,41 @@
+{
+  "provisional": true,
+  "pestana": "Me",
+  "titular": "Hi, I'm Fernando.",
+  "intro": "Away from code I walk a lot, ask too many questions and collect stories. Here are a few, with the photos that go with them.",
+  "foto": null,
+  "anecdotas": [
+    {
+      "id": "primer-programa",
+      "cuando": "2014",
+      "donde": "Tarija",
+      "titulo": "A calculator in Excel",
+      "parrafos": [
+        "My first \"program\" was a calculator built with Excel macros. It did nothing the system calculator didn't do better, but it was mine and I understood every line.",
+        "That's where I learned the fun wasn't the result, but understanding how it worked inside."
+      ],
+      "foto": null
+    },
+    {
+      "id": "caminar",
+      "cuando": null,
+      "donde": null,
+      "titulo": "I think better walking",
+      "parrafos": [
+        "When a problem won't crack in front of the screen, I go for a walk. The answer almost always shows up halfway, far from the keyboard."
+      ],
+      "foto": null
+    },
+    {
+      "id": "pestanas",
+      "cuando": null,
+      "donde": null,
+      "titulo": "Too many open tabs",
+      "parrafos": [
+        "I keep more tabs open than I'd admit in an interview. Each one is a question I haven't finished answering."
+      ],
+      "foto": null
+    }
+  ],
+  "cierre": "If any of these stories sounded familiar, write to me: we probably have something to talk about."
+}

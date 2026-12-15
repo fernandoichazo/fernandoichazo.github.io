@@ -1,0 +1,48 @@
+---
+// Habilidades del perfil: lenguajes y frameworks con medidor de nivel (1-5) a todo el ancho;
+// las categorías sin nivel (metodologías y conceptos) se listan solo por nombre.
+import { HabilidadService } from '@services/perfil';
+import { traducir, type Idioma } from '@langs';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).perfil.nivelesHabilidad;
+const grupos = await HabilidadService.getAgrupadasPorCategoria(idioma);
+const SEGMENTOS = [1, 2, 3, 4, 5];
+---
+
+<dl class="skills">
+  {
+    grupos.map((grupo) => (
+      <>
+        <dt class="data">{grupo.categoria.nombre}</dt>
+        <dd>
+          <ul class="skills__rows" role="list">
+            {grupo.habilidades.map((h) =>
+              h.nivel ? (
+                <li class="skills__row">
+                  <span class="skills__name">{h.nombre}</span>
+                  <span class="skills__gauge" role="img" aria-label={t.nivel(h.nivel, t.etiquetas[h.nivel - 1])}>
+                    {SEGMENTOS.map((n) => (
+                      <span class:list={['skills__seg', { 'is-on': n <= h.nivel! }]} />
+                    ))}
+                  </span>
+                  <span class="skills__lvl data" aria-hidden="true">
+                    {t.etiquetas[h.nivel - 1]}
+                  </span>
+                </li>
+              ) : (
+                <li class="skills__row skills__row--plain">
+                  <span class="skills__name">{h.nombre}</span>
+                </li>
+              ),
+            )}
+          </ul>
+        </dd>
+      </>
+    ))
+  }
+</dl>
