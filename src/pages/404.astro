@@ -1,0 +1,16 @@
+---
+import RobcoLayout from '@layouts/RobcoLayout.astro';
+import LanguagePage from '@components/robco/LanguagePage.astro';
+import ErrorChapter from '@components/error/ErrorChapter.astro';
+import { IDIOMAS } from '@langs';
+---
+
+<RobcoLayout vista="404" meta="error">
+  {
+    IDIOMAS.map((idioma) => (
+      <LanguagePage idioma={idioma}>
+        <ErrorChapter idioma={idioma} />
+      </LanguagePage>
+    ))
+  }
+</RobcoLayout>

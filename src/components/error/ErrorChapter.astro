@@ -1,0 +1,177 @@
+---
+import { rutaDe, traducir, type Idioma } from '@langs';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = traducir(idioma).error;
+const tecla = idioma === 'es' ? { disparar: 'Espacio', volver: 'Esc', repetir: 'R' } : { disparar: 'Space', volver: 'Esc', repetir: 'R' };
+const id = `h-404-${idioma}`;
+
+type Objetivo = 'espoleta' | 'carcasa' | 'soporte';
+/** Etiquetas de mira: posición en % de la caja del escenario (viewBox 1000×640) y línea guía hasta la pieza. */
+const objetivos: { id: Objetivo; prob: number; estilo: string; guia: string; punto: [number, number] }[] = [
+  { id: 'espoleta', prob: 40, estilo: 'right:70%;top:19%', guia: 'M300 122 H486', punto: [500, 142] },
+  { id: 'carcasa', prob: 4, estilo: 'right:70%;top:47%', guia: 'M300 301 H420', punto: [440, 301] },
+  { id: 'soporte', prob: 95, estilo: 'left:64%;top:82%', guia: 'M640 525 H580', punto: [566, 525] },
+];
+const seleccionado: Objetivo = 'soporte';
+
+const nubeCopa: [number, number, number][] = [
+  [-150, 38, 36], [150, 38, 36], [-125, 12, 56], [125, 12, 56], [-70, -24, 70],
+  [72, -22, 70], [0, -40, 78], [-62, 26, 60], [64, 26, 60], [0, 22, 70],
+];
+const nubeBase: [number, number, number][] = [
+  [-175, -12, 28], [175, -12, 28], [-125, -22, 40], [125, -22, 40], [-62, -28, 46], [62, -28, 46], [0, -32, 50],
+];
+const restos = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<section class="nuke" data-key="404" data-state="armed" data-target={seleccionado} aria-labelledby={id}>
+  <p class="nuke__top data">
+    <span><b class="nuke__vats">V.A.T.S.</b> · {t.objetivo}</span>
+    <span class="dim nuke__dist">{t.distancia}</span>
+  </p>
+
+  <div class="nuke__stage">
+    <a class="btn btn--ghost nuke__back" href={rutaDe(idioma, 'inicio')} data-home
+      ><span class="key nuke__key">[{tecla.volver}]</span>{t.volver}</a
+    >
+    <div class="nuke__box">
+      <svg class="nuke__svg" viewBox="0 0 1000 640" aria-hidden="true" focusable="false">
+        <defs>
+          <g id={`nk-copa-${idioma}`}>{nubeCopa.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+          <g id={`nk-base-${idioma}`}>{nubeBase.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+        </defs>
+
+        <g class="nk-ground">
+          <path d="M0 600 H1000" />
+          <path
+            class="nk-hatch"
+            d="M60 600 l-14 14 M120 600 l-14 14 M180 600 l-14 14 M240 600 l-14 14 M300 600 l-14 14 M360 600 l-14 14 M640 600 l-14 14 M700 600 l-14 14 M760 600 l-14 14 M820 600 l-14 14 M880 600 l-14 14 M940 600 l-14 14"
+          ></path>
+        </g>
+
+        <g class="nk-ped">
+          <path class="nk-fill" d="M410 600 L436 470 H564 L590 600 Z"></path>
+          <path class="nk-fill" d="M424 440 H576 V470 H424 Z"></path>
+          <path class="nk-soft" d="M440 520 H560 M432 560 H568"></path>
+        </g>
+
+        <g class="nk-bomb">
+          <path class="nk-fill" d="M462 408 L444 440 H556 L538 408"></path>
+          <ellipse class="nk-fill" cx="500" cy="290" rx="92" ry="130"></ellipse>
+          <path class="nk-soft" d="M408 290 Q408 405 500 420 Q592 405 592 290"></path>
+          <path d="M432 200 Q500 184 568 200 M416 244 Q500 230 584 244"></path>
+          <path class="nk-fill" d="M478 162 V136 H522 V162"></path>
+          <path d="M500 136 V120"></path>
+          <circle class="nk-led" cx="500" cy="112" r="7"></circle>
+          <circle class="nk-dot" cx="452" cy="336" r="4"></circle>
+          <circle class="nk-dot" cx="548" cy="336" r="4"></circle>
+          <text class="nk-label" x="500" y="310" text-anchor="middle">404</text>
+        </g>
+
+        <g class="nk-guides">
+          {
+            objetivos.map((o) => (
+              <g class="nk-guide" data-for={o.id}>
+                <path d={o.guia} />
+                <g class="nk-reticle" transform={`translate(${o.punto[0]} ${o.punto[1]})`}>
+                  <circle r="16" />
+                  <path d="M0 -26 V-10 M0 10 V26 M-26 0 H-10 M10 0 H26" />
+                </g>
+              </g>
+            ))
+          }
+        </g>
+
+        <path class="nk-tracer" d="M1000 700 L500 300" pathLength="1"></path>
+        <g class="nk-spark">
+          <path d="M-22 0 H-8 M8 0 H22 M0 -22 V-8 M0 8 V22 M-15 -15 L-6 -6 M6 6 L15 15 M15 -15 L6 -6 M-6 6 L-15 15"></path>
+        </g>
+
+        <g class="nk-boom" transform="translate(500 600)">
+          <ellipse class="nk-wave" cx="0" cy="0" rx="46" ry="7"></ellipse>
+          <g class="nk-stem">
+            <path class="nk-fill" d="M-58 0 C-30 -70 -24 -210 -36 -330 H36 C24 -210 30 -70 58 0 Z"></path>
+            <path class="nk-soft" d="M-14 -40 C-6 -120 -18 -200 -8 -300 M16 -70 C8 -150 20 -230 12 -310"></path>
+          </g>
+          <ellipse class="nk-collar" cx="0" cy="-250" rx="118" ry="16"></ellipse>
+          <g class="nk-dust">
+            <use class="nk-out" href={`#nk-base-${idioma}`}></use>
+            <use class="nk-in" href={`#nk-base-${idioma}`}></use>
+          </g>
+          <g class="nk-cap" transform="translate(0 -380)">
+            <g class="nk-billow">
+              <use class="nk-out" href={`#nk-copa-${idioma}`}></use>
+              <use class="nk-in" href={`#nk-copa-${idioma}`}></use>
+              <path
+                class="nk-soft"
+                d="M-152 40 q22 -24 50 -6 M-92 -18 q18 -24 46 -12 M8 -56 q26 -20 54 2 M74 24 q22 -18 48 -2 M-24 44 q14 -14 32 -4"
+              ></path>
+            </g>
+          </g>
+          <circle class="nk-ball" cx="0" cy="-60" r="70"></circle>
+          <g class="nk-debris">{restos.map(() => <path d="M0 0 L12 0" />)}</g>
+        </g>
+      </svg>
+
+      <button type="button" class="nuke__hit" data-fire tabindex="-1" aria-hidden="true"></button>
+
+      <ul class="nuke__targets" role="list">
+        {
+          objetivos.map((o) => (
+            <li>
+              <button
+                type="button"
+                class="nuke__tgt"
+                style={o.estilo}
+                data-pick={o.id}
+                aria-pressed={o.id === seleccionado ? 'true' : 'false'}
+                aria-label={t.apuntar(t.objetivos[o.id], o.prob)}
+              >
+                <b>{o.prob}%</b>
+                {t.objetivos[o.id]}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="nuke__foot">
+    <div class="nuke__copy">
+      <h1 id={id} class="display nuke__title">{t.titulo}</h1>
+      <p class="nuke__say" aria-live="polite">
+        <span data-when="armed">{t.armada}</span><span data-when="done">{t.detonada}</span>
+      </p>
+      <p class="nuke__sub dim">
+        <span data-when="armed">{t.instruccion}</span><span data-when="done">{t.despues}</span>
+      </p>
+      <p class="nuke__path data dim">{t.ruta}: <span class="nuke__url" data-path></span></p>
+    </div>
+    <div class="nuke__cmd">
+      <p class="data dim nuke__ap-label">{t.puntos} · <span data-ap>72</span>/100</p>
+      <div class="nuke__ap" aria-hidden="true"><i></i></div>
+      <div class="nuke__btns">
+        <button type="button" class="btn btn--primary" data-fire data-when="armed"
+          ><span class="key nuke__key">[{tecla.disparar}]</span>{t.disparar}</button
+        >
+        <button type="button" class="btn btn--primary" data-again data-when="done"
+          ><span class="key nuke__key">[{tecla.repetir}]</span>{t.repetir}</button
+        >
+      </div>
+      <p class="nuke__keys data dim" data-when="armed">{t.teclas}</p>
+    </div>
+  </div>
+
+  <div class="nuke__flash" aria-hidden="true"></div>
+  <div class="nuke__emp" aria-hidden="true"><p class="nuke__emp-msg data">{t.interferencia}</p></div>
+</section>
+
+<script>
+  import '../../scripts/nuclear.js';
+</script>

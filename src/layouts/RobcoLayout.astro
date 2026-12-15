@@ -6,6 +6,7 @@ import { ProyectoService } from '@services/proyectos';
 import { PersonalService } from '@services/perfil';
 import {
   alternativasDe,
+  CLAVE_IDIOMA,
   idiomaDe,
   IDIOMAS,
   IDIOMA_POR_DEFECTO,
@@ -15,17 +16,18 @@ import {
   type Pagina,
 } from '@langs';
 
-type Meta = 'inicio' | 'perfil' | 'proyectos' | 'certificaciones' | 'acerca-de-mi';
+type Meta = 'inicio' | 'perfil' | 'proyectos' | 'certificaciones' | 'acerca-de-mi' | 'error';
 
 interface Props {
-  pagina: Pagina;
-  vista: 'home' | '1' | '2' | '3' | '4';
+  /** Sin página (la 404): sin canonical ni alternativas, y el idioma se detecta en el cliente. */
+  pagina?: Pagina;
+  vista: 'home' | '1' | '2' | '3' | '4' | '404';
   meta: Meta;
   proyecto?: string;
 }
 
 const { pagina, vista, meta, proyecto } = Astro.props;
-const idioma = idiomaDe(Astro);
+const idioma = pagina ? idiomaDe(Astro) : IDIOMA_POR_DEFECTO;
 const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
 
 const metas = Object.fromEntries(
@@ -37,6 +39,7 @@ const metas = Object.fromEntries(
   ),
 ) as Record<Idioma, { titulo: string; descripcion: string }>;
 
+const titulos = Object.fromEntries(IDIOMAS.map((l) => [l, metas[l].titulo]));
 const porIdioma = <T,>(fn: (l: Idioma) => T) => Object.fromEntries(IDIOMAS.map((l) => [l, fn(l)])) as Record<Idioma, T>;
 const config = {
   i18n: porIdioma((l) => {
@@ -51,7 +54,7 @@ const config = {
       gear: ui.ajustes,
     };
   }),
-  rutas: alternativasDe(pagina),
+  rutas: pagina ? alternativasDe(pagina) : null,
   inicio: porIdioma((l) => rutaDe(l, 'inicio')),
   ...(vista === '2' && {
     proyectos: porIdioma((l) => rutaDe(l, 'proyectos')),
@@ -77,19 +80,42 @@ const boot = vista === 'home';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{metas[idioma].titulo}</title>
     <meta name="description" content={metas[idioma].descripcion} />
-    <link rel="canonical" href={absoluta(rutaDe(idioma, pagina))} />
-    {Object.entries(config.rutas).map(([l, ruta]) => <link rel="alternate" hreflang={l} href={absoluta(ruta)} />)}
-    <link rel="alternate" hreflang="x-default" href={absoluta(rutaDe(IDIOMA_POR_DEFECTO, pagina))} />
+    {
+      pagina ? (
+        <>
+          <link rel="canonical" href={absoluta(rutaDe(idioma, pagina))} />
+          {Object.entries(alternativasDe(pagina)).map(([l, ruta]) => (
+            <link rel="alternate" hreflang={l} href={absoluta(ruta)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={absoluta(rutaDe(IDIOMA_POR_DEFECTO, pagina))} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
     <meta name="theme-color" content="#050a07" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preload" href="/fonts/cutive-mono.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline>
+    <script is:inline define:vars={{ detectar: !pagina, idiomas: IDIOMAS, clave: CLAVE_IDIOMA, titulos }}>
       (function () {
         var r = document.documentElement, crt, snd, booted;
         try { crt = localStorage.getItem('fic:crt'); snd = localStorage.getItem('fic:sound'); booted = sessionStorage.getItem('fic:booted'); } catch (e) {}
         r.dataset.crt = crt === 'off' ? 'off' : 'on';
         r.dataset.sound = snd === 'on' ? 'on' : 'off';
+        if (detectar) {
+          var l = (location.pathname.split('/')[1] || '').toLowerCase(), saved;
+          try { saved = localStorage.getItem(clave); } catch (e) {}
+          if (idiomas.indexOf(l) === -1) l = idiomas.indexOf(saved) !== -1 ? saved : '';
+          if (!l) {
+            var pedidos = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            for (var i = 0; i < pedidos.length && !l; i++) {
+              var base = String(pedidos[i]).toLowerCase().split('-')[0];
+              if (idiomas.indexOf(base) !== -1) l = base;
+            }
+          }
+          if (l) { r.dataset.lang = l; r.lang = l; document.title = titulos[l]; }
+        }
         if (r.dataset.boot === 'pending') {
           var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           r.dataset.boot = !reduced && !booted ? 'run' : 'skip';

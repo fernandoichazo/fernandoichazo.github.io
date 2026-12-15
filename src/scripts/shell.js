@@ -9,7 +9,7 @@
   function lang() { return root.dataset.lang === 'en' ? 'en' : 'es'; }
   function page() { return document.querySelector('.page[data-l="' + lang() + '"]'); }
   function home() { return CFG.inicio[lang()]; }
-  function urlFor(l) { return root.dataset.project && CFG.proyectos ? CFG.proyectos[l] + '/' + root.dataset.project : CFG.rutas[l]; }
+  function urlFor(l) { return root.dataset.project && CFG.proyectos ? CFG.proyectos[l] + '/' + root.dataset.project : CFG.rutas ? CFG.rutas[l] : location.pathname + location.search + location.hash; }
 
   var audio;
   function beep(freq, dur) {
@@ -42,7 +42,7 @@
   function updateHere() {
     if (isHome) { hereEl.textContent = ''; return; }
     if (window.__ficHere) { hereEl.textContent = window.__ficHere(); return; }
-    var h = page().querySelector('.chapter h2');
+    var h = page().querySelector('.chapter h2, .nuke h1');
     hereEl.textContent = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
   }
   function applyLang(l, save) {
@@ -175,8 +175,8 @@
 
   var sec = root.dataset.view === '2'
     ? page().querySelector(root.dataset.project ? '.pd[data-project="' + root.dataset.project + '"]' : '.plist')
-    : page().querySelector('.chapter');
-  var h2 = sec.querySelector('h2'); h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true });
+    : page().querySelector('.chapter, .nuke');
+  var h2 = sec.querySelector('h1, h2'); h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true });
   if (!reduced) {
     sec.classList.add('is-scan');
     if (scroller.animate) scroller.animate([

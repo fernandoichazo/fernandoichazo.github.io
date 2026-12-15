@@ -24,6 +24,10 @@ export const en = {
       titulo: `About me · ${nombre}`,
       descripcion: `About ${nombre}, ${titular.toLowerCase()}: who I am, how I work and what I am up to.`,
     }),
+    error: (nombre: string, _titular: string) => ({
+      titulo: `Error 404 · ${nombre}`,
+      descripcion: `This route does not exist in the portfolio of ${nombre}.`,
+    }),
   },
   ui: {
     saltar: 'Skip to content',
@@ -221,6 +225,25 @@ export const en = {
     verProyectos: 'See projects',
     colofon: (nombre: string, lugar: string, anio: number) =>
       `Printed in phosphor by RobCo Industries for ${nombre}. ${lugar}, ${anio}.`,
+  },
+  error: {
+    objetivo: 'Target acquired · Lost page',
+    distancia: 'Distance 12 m · Time stopped',
+    titulo: 'Error 404',
+    ruta: 'Requested route',
+    armada: 'This route does not exist in the archive.',
+    instruccion: 'Pick a target and fire to bring it down.',
+    detonada: 'Route vaporized.',
+    despues: 'Nothing left to load here. Head back to the main menu.',
+    objetivos: { soporte: 'Support', espoleta: 'Fuse', carcasa: 'Casing' },
+    apuntar: (parte: string, prob: number) => `Fire at: ${parte}, ${prob}% hit chance`,
+    bomba: 'Fire at the selected target',
+    puntos: 'Action points',
+    disparar: 'Fire',
+    repetir: 'Run the test again',
+    volver: 'Back to the menu',
+    teclas: 'Arrows pick a target · Space or click fires',
+    interferencia: 'Electromagnetic pulse · Unstable signal',
   },
 };
 

@@ -1490,3 +1490,152 @@ body::after {
   .inv-art .d { stroke: var(--ink-2); }
   .inv__list { mask-image: none !important; }
 }
+
+/* ===== 404 · Objetivo V.A.T.S. ===== */
+.nuke {
+  position: relative;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.5rem, 2 * var(--sh), 1.5rem);
+  min-height: calc(var(--win-h) - var(--bar-h));
+  padding-block: clamp(0.75rem, 2.5 * var(--sh), 1.75rem) clamp(1rem, 3 * var(--sh), 2rem);
+  --ap: 72%;
+  --fx: 50%;
+}
+.nuke:focus { outline: none; }
+.nuke__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; }
+.nuke__vats { font-weight: 400; color: var(--amber); }
+:root[data-crt='on'] .nuke__vats { text-shadow: 0 0 6px rgb(255 176 0 / 0.33); }
+
+.nuke__stage { position: relative; container-type: size; min-height: 15rem; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); justify-items: center; align-items: end; row-gap: 0.5rem; }
+.nuke__back { position: relative; z-index: 2; width: auto; max-width: 100%; justify-content: center; font-family: var(--mono); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; background: rgb(5 10 7 / 0.8); }
+.nuke__back .key { color: var(--ink-2); }
+.nuke__back:hover .key { color: var(--phos); }
+.nuke__box { position: relative; width: min(100cqw, calc((100cqh - 60px) * 1.5625)); aspect-ratio: 1000 / 640; }
+.nuke__svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  fill: none; stroke: var(--phos); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;
+}
+:root[data-crt='on'] .nuke__svg { filter: drop-shadow(0 0 5px var(--phos-glow)); }
+.nuke__svg .nk-fill { fill: var(--ground); }
+.nuke__svg .nk-soft { stroke: var(--ink-2); stroke-width: 1.6; }
+.nuke__svg .nk-ground { stroke: var(--rule-2); stroke-width: 2; }
+.nuke__svg .nk-hatch { stroke-width: 1.5; }
+.nuke__svg .nk-led, .nuke__svg .nk-dot { fill: var(--phos); stroke: none; }
+.nuke__svg .nk-label { fill: var(--phos); stroke: none; font-family: var(--mono); font-size: 46px; letter-spacing: 4px; }
+.nuke__svg .nk-bomb, .nuke__svg .nk-ped { transform-box: view-box; }
+.nuke[data-state='armed'] .nk-led { animation: nk-blink 1.1s steps(1) infinite; }
+@keyframes nk-blink { 50% { opacity: 0.2; } }
+
+.nuke__svg .nk-guide { stroke: var(--amber); stroke-width: 1.5; opacity: 0.55; transition: opacity 0.2s; }
+.nuke__svg .nk-reticle { opacity: 0; transition: opacity 0.2s; }
+.nuke__svg .nk-reticle circle { stroke-width: 2; }
+.nuke[data-target='espoleta'] .nk-guide[data-for='espoleta'],
+.nuke[data-target='carcasa'] .nk-guide[data-for='carcasa'],
+.nuke[data-target='soporte'] .nk-guide[data-for='soporte'] { opacity: 1; }
+.nuke[data-target='espoleta'] .nk-guide[data-for='espoleta'] .nk-reticle,
+.nuke[data-target='carcasa'] .nk-guide[data-for='carcasa'] .nk-reticle,
+.nuke[data-target='soporte'] .nk-guide[data-for='soporte'] .nk-reticle { opacity: 1; }
+.nuke:not([data-state='armed']) .nk-guides, .nuke:not([data-state='armed']) .nuke__targets { opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+
+.nuke__svg .nk-tracer { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.nuke__svg .nk-spark { stroke: var(--ink); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+.nuke__svg .nk-boom > * { opacity: 0; }
+.nuke[data-state='done'] .nk-boom > * { opacity: 1; }
+.nuke[data-state='done'] .nk-ball, .nuke[data-state='done'] .nk-wave, .nuke[data-state='done'] .nk-debris { opacity: 0; }
+.nuke__svg .nk-out { fill: var(--phos); stroke: var(--phos); stroke-width: 6; }
+.nuke__svg .nk-in { fill: var(--ground); stroke: none; }
+.nuke__svg .nk-ball { fill: var(--phos); stroke: #eafff3; stroke-width: 4; transform-box: fill-box; transform-origin: center; }
+.nuke__svg .nk-wave { stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.nuke__svg .nk-stem { transform-box: fill-box; transform-origin: 50% 100%; }
+.nuke__svg .nk-cap { transform-box: view-box; transform-origin: 0 0; }
+.nuke__svg .nk-dust { transform-box: fill-box; transform-origin: 50% 100%; }
+.nuke__svg .nk-collar { stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 10 8; transform-box: fill-box; transform-origin: center; }
+.nuke__svg .nk-debris path { stroke-width: 2.5; }
+.nuke__svg .nk-billow { transform-box: fill-box; transform-origin: 50% 70%; }
+.nuke.is-idle .nk-billow { animation: nk-billow 3.6s ease-in-out infinite alternate; }
+.nuke.is-idle .nk-stem .nk-soft { animation: nk-rise 2.4s linear infinite; }
+@keyframes nk-billow { to { transform: scale(1.035, 1.05) translateY(-4px); } }
+@keyframes nk-rise { to { stroke-dashoffset: -36; } }
+.nuke__svg .nk-stem .nk-soft { stroke-dasharray: 24 12; }
+
+.nuke__hit { position: absolute; left: 40%; top: 15%; width: 20%; height: 79%; padding: 0; border: 0; background: transparent; cursor: crosshair; }
+.nuke:not([data-state='armed']) .nuke__hit { display: none; }
+
+.nuke__targets { position: absolute; inset: 0; transition: opacity 0.2s; }
+.nuke__tgt {
+  position: absolute; translate: 0 -50%;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: 44px; padding: 0.35rem 0.9rem 0.4rem 0.8rem;
+  font: inherit; font-family: var(--mono); font-size: clamp(0.75rem, 2.4cqh, 1rem); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2;
+  color: var(--amber); background: rgb(5 10 7 / 0.72);
+  border: 2px solid var(--amber); border-right: 0;
+  cursor: crosshair; white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.nuke__tgt b { font-weight: 400; font-size: 1.7em; line-height: 1; }
+.nuke__tgt:hover { background: rgb(255 176 0 / 0.14); }
+.nuke__tgt[aria-pressed='true'] { background: var(--amber); color: var(--ground); }
+:root[data-crt='on'] .nuke__tgt:not([aria-pressed='true']) { text-shadow: 0 0 6px rgb(255 176 0 / 0.33); }
+.nuke__tgt:focus-visible { outline-color: var(--phos); }
+
+.nuke__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 3rem; }
+.nuke__copy { min-width: 0; max-width: 40rem; }
+.nuke__title { font-size: clamp(2.75rem, 1.2rem + calc(4 * var(--sw)), 5rem); }
+.nuke__say { margin-top: 0.75rem; font-size: 1.125rem; color: var(--ink); }
+.nuke__sub { margin-top: 0.25rem; }
+.nuke__path { margin-top: 0.6rem; overflow-wrap: anywhere; }
+.nuke__url { color: var(--phos); text-transform: none; }
+.nuke[data-state='done'] [data-when='armed'], .nuke:not([data-state='done']) [data-when='done'] { display: none; }
+.nuke__cmd { display: grid; justify-items: end; gap: 0.5rem; }
+.nuke__ap { width: min(22rem, 100%); height: 14px; border: 1px solid var(--rule-2); }
+.nuke__ap i { display: block; height: 100%; width: var(--ap); background: var(--phos); transition: width 0.5s var(--ease-out); }
+.nuke__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+.nuke__btns .btn { font-family: var(--mono); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+.nuke__btns .btn[disabled] { opacity: 0.5; }
+.nuke__btns .btn--ghost .key { color: var(--ink-2); }
+.nuke__key { font-size: 1em; }
+.nuke__keys { margin-top: 0.25rem; }
+@media (hover: none) { .nuke__key, .nuke__keys { display: none; } }
+
+.nuke__flash {
+  position: absolute; inset: calc(-1 * var(--bar-h)) calc(-1 * var(--gutter)) 0; z-index: 25; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--fx) 70%, #eafff3 0, var(--phos) 28%, rgb(27 255 128 / 0.35) 60%, transparent 85%);
+}
+
+.nuke__emp {
+  position: absolute; inset: calc(-1 * var(--bar-h)) calc(-1 * var(--gutter)) 0; z-index: 24; pointer-events: none; opacity: 0;
+  display: grid; place-items: start center; padding-top: calc(var(--bar-h) + clamp(0.5rem, 2 * var(--sh), 1.25rem));
+  background:
+    linear-gradient(180deg, transparent 0, rgb(27 255 128 / 0.22) 45%, transparent 100%) 0 -30% / 100% 22% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 5px, rgb(27 255 128 / 0.1) 5px 7px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 1 0 0 0 0 0.5 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.nuke.is-emp .nuke__emp { animation: nk-emp-roll 0.85s linear infinite, nk-emp-noise 0.24s steps(3) infinite; }
+@keyframes nk-emp-roll { to { background-position: 0 130%, 0 0, 0 0; } }
+@keyframes nk-emp-noise { 33% { background-position: 0 30%, 0 3px, 47px 91px; } 66% { background-position: 0 60%, 0 -2px, 133px 12px; } }
+.nuke__emp-msg { max-width: calc(100% - 2 * var(--gutter)); text-align: center; padding: 0.4rem 0.9rem; color: var(--ground); background: var(--phos); letter-spacing: 0.14em; }
+.nuke.is-emp .nuke__emp-msg { animation: nk-emp-msg 0.3s steps(2, jump-none) infinite; }
+@keyframes nk-emp-msg { 50% { translate: 6px -2px; } }
+.nuke.is-emp .nuke__btns, .nuke.is-emp .nuke__back { pointer-events: none; }
+
+@container screen (max-width: 640px) {
+  .nuke__foot { flex-direction: column; align-items: stretch; }
+  .nuke__cmd { justify-items: stretch; }
+  .nuke__ap { width: 100%; }
+  .nuke__btns { justify-content: stretch; }
+  .nuke__btns .btn { flex: 1 1 100%; justify-content: center; }
+  .nuke__dist { display: none; }
+  .nuke__stage { min-height: 17rem; overflow-x: clip; }
+  .nuke__box { width: min(130cqw, calc((100cqh - 60px) * 1.5625)); }
+  .nuke__tgt { padding: 0.25rem 0.55rem 0.3rem 0.5rem; letter-spacing: 0.05em; }
+  .nuke__tgt b { font-size: 1.45em; }
+  .nuke__tgt[data-pick='soporte'] { left: 60% !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nuke.is-idle .nk-billow, .nuke.is-idle .nk-stem .nk-soft, .nuke[data-state='armed'] .nk-led { animation: none; }
+}
+@media (prefers-contrast: more) {
+  .nuke__svg { filter: none !important; }
+  .nuke__tgt { background: var(--ground); }
+}
